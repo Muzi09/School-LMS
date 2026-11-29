@@ -48,6 +48,7 @@ describe("SchoolLogo and header/login placement", () => {
     expect(screen.getByText("Ignite")).toBeDefined()
     expect(screen.getByText("Innovate")).toBeDefined()
     expect(screen.getByText("Initiate")).toBeDefined()
+    expect(screen.queryByText(/Principal & Staff Portal/i)).toBeNull()
 
     const emailInput = screen.getByLabelText("Email address")
     const passwordInput = screen.getByLabelText("Password")

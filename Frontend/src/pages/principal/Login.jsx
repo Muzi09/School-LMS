@@ -207,10 +207,7 @@ export function PrincipalLogin() {
         <div className="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-center">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-primary">
-                Principal &amp; Staff Portal
-              </span>
-              <h2 className="text-2xl font-bold tracking-tight text-foreground mt-2.5">
+              <h2 className="text-2xl font-bold tracking-tight text-foreground">
                 Welcome back
               </h2>
               <p className="text-sm text-muted-foreground mt-0.5">
