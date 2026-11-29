@@ -9,8 +9,10 @@ from app.api.deps import (
     get_current_user,
     get_db,
     require_manage_timetable,
+    require_export_timetable,
     require_view_timetable,
 )
+from app.core.permissions import Permission, effective_permissions
 from app.core.exceptions import BadRequestException
 from app.models.user import User
 from app.schemas.common import MessageResponse
@@ -73,7 +75,7 @@ def get_timetable_service(db: Annotated[Session, Depends(get_db)]) -> TimetableS
 )
 def list_periods(
     service: Annotated[TimetableService, Depends(get_timetable_service)],
-    current_user: Annotated[User, Depends(require_view_timetable)],
+    current_user: Annotated[User, Depends(require_manage_timetable)],
 ):
     school_id = current_user.school_id
     if not school_id:
@@ -181,7 +183,7 @@ def delete_period(
 )
 def list_eligible_teachers(
     service: Annotated[TimetableService, Depends(get_timetable_service)],
-    current_user: Annotated[User, Depends(require_view_timetable)],
+    current_user: Annotated[User, Depends(require_manage_timetable)],
 ):
     school_id = current_user.school_id
     if not school_id:
@@ -203,7 +205,7 @@ def list_eligible_teachers(
 def get_timetable(
     section_id: Annotated[UUID, Query(..., description="Target section UUID")],
     service: Annotated[TimetableService, Depends(get_timetable_service)],
-    current_user: Annotated[User, Depends(require_view_timetable)],
+    current_user: Annotated[User, Depends(require_manage_timetable)],
 ):
     school_id = current_user.school_id
     if not school_id:
@@ -352,7 +354,7 @@ def delete_timetable_entry(
 def get_teacher_schedule(
     teacher_id: UUID,
     service: Annotated[TimetableService, Depends(get_timetable_service)],
-    current_user: Annotated[User, Depends(require_view_timetable)],
+    current_user: Annotated[User, Depends(require_manage_timetable)],
 ):
     school_id = current_user.school_id
     if not school_id:
@@ -369,7 +371,7 @@ def get_teacher_schedule(
 )
 def get_free_teachers(
     service: Annotated[TimetableService, Depends(get_timetable_service)],
-    current_user: Annotated[User, Depends(require_view_timetable)],
+    current_user: Annotated[User, Depends(require_manage_timetable)],
     day_of_week: Annotated[str | None, Query(description="Optional filter by day of week")] = None,
     timetable_id: Annotated[UUID | None, Query(description="Optional filter by timetable ID")] = None,
 ):
@@ -388,7 +390,7 @@ def get_free_teachers(
 )
 def get_master_timetable(
     service: Annotated[TimetableService, Depends(get_timetable_service)],
-    current_user: Annotated[User, Depends(require_view_timetable)],
+    current_user: Annotated[User, Depends(require_manage_timetable)],
 ):
     school_id = current_user.school_id
     if not school_id:
@@ -405,7 +407,7 @@ def get_master_timetable(
 )
 def get_timetable_insights(
     service: Annotated[TimetableService, Depends(get_timetable_service)],
-    current_user: Annotated[User, Depends(require_view_timetable)],
+    current_user: Annotated[User, Depends(require_manage_timetable)],
 ):
     school_id = current_user.school_id
     if not school_id:
@@ -427,7 +429,7 @@ def get_timetable_insights(
 )
 def list_timetables(
     service: Annotated[TimetableService, Depends(get_timetable_service)],
-    current_user: Annotated[User, Depends(require_view_timetable)],
+    current_user: Annotated[User, Depends(require_manage_timetable)],
 ):
     school_id = current_user.school_id
     if not school_id:
@@ -443,7 +445,7 @@ def list_timetables(
 )
 def get_active_timetable(
     service: Annotated[TimetableService, Depends(get_timetable_service)],
-    current_user: Annotated[User, Depends(require_view_timetable)],
+    current_user: Annotated[User, Depends(require_manage_timetable)],
 ):
     school_id = current_user.school_id
     if not school_id:
@@ -477,7 +479,7 @@ def create_timetable(
 def get_timetable(
     timetable_id: UUID,
     service: Annotated[TimetableService, Depends(get_timetable_service)],
-    current_user: Annotated[User, Depends(require_view_timetable)],
+    current_user: Annotated[User, Depends(require_manage_timetable)],
 ):
     school_id = current_user.school_id
     if not school_id:
@@ -604,7 +606,7 @@ def delete_timetable(
 def list_setups(
     timetable_id: Annotated[UUID, Query(..., description="Target Timetable UUID")],
     service: Annotated[TimetableService, Depends(get_timetable_service)],
-    current_user: Annotated[User, Depends(require_view_timetable)],
+    current_user: Annotated[User, Depends(require_manage_timetable)],
 ):
     school_id = current_user.school_id
     if not school_id:
@@ -783,6 +785,31 @@ def move_classes(
 # ===========================================================================
 
 
+@router.get("/published", summary="Current published school timetable")
+def get_published_timetable(
+    service: Annotated[TimetableService, Depends(get_timetable_service)],
+    current_user: Annotated[User, Depends(require_view_timetable)],
+    compact: bool = False,
+):
+    if not current_user.school_id:
+        raise BadRequestException("User does not belong to a school.")
+    edition = service.published_timetable(current_user.school_id)
+    if compact:
+        return {key: edition[key] for key in ("id", "version", "published", "slots") if key in edition}
+    return edition
+
+
+@router.get("/live-dashboard", summary="School-wide timetable dashboard")
+def get_live_dashboard(
+    timetable_id: UUID,
+    service: Annotated[TimetableService, Depends(get_timetable_service)],
+    current_user: Annotated[User, Depends(require_manage_timetable)],
+):
+    if not current_user.school_id:
+        raise BadRequestException("User does not belong to a school.")
+    return service.live_dashboard(current_user.school_id, timetable_id)
+
+
 @router.get(
     "/class-wise",
     response_model=ClassWiseTimetableResponse,
@@ -791,7 +818,7 @@ def move_classes(
 )
 def get_class_wise_timetable(
     service: Annotated[TimetableService, Depends(get_timetable_service)],
-    current_user: Annotated[User, Depends(require_view_timetable)],
+    current_user: Annotated[User, Depends(require_manage_timetable)],
     timetable_id: Optional[UUID] = Query(None, description="Optional target timetable ID"),
     wing_id: Optional[UUID] = Query(None, description="Optional filter by wing ID"),
 ):
@@ -810,7 +837,7 @@ def get_class_wise_timetable(
 def check_conflict(
     data: ConflictCheckRequest,
     service: Annotated[TimetableService, Depends(get_timetable_service)],
-    current_user: Annotated[User, Depends(require_view_timetable)],
+    current_user: Annotated[User, Depends(require_manage_timetable)],
 ):
     school_id = current_user.school_id
     if not school_id:
@@ -854,22 +881,34 @@ def export_timetable_excel(
     timetable_id: UUID,
     data: TimetableExportRequest,
     db: Annotated[Session, Depends(get_db)],
-    current_user: Annotated[User, Depends(require_view_timetable)],
+    current_user: Annotated[User, Depends(require_export_timetable)],
 ):
     school_id = current_user.school_id
     if not school_id:
         raise BadRequestException("User does not belong to a school.")
+
+    grid = None
+    if data.published_version is not None or Permission.MANAGE_TIMETABLE not in effective_permissions(current_user):
+        edition = TimetableService(db).published_timetable(school_id)
+        if (not edition.get("grid") or edition["id"] != timetable_id
+                or data.published_version not in (None, edition["version"])):
+            raise BadRequestException("Refresh the published timetable before exporting.")
+        grid = edition["grid"]
+
+    def ids(values):
+        return [str(value) for value in values] if grid is not None and values is not None else values
 
     export_service = TimetableExportService(db=db)
     file_stream = export_service.export_timetable_excel(
         school_id=school_id,
         timetable_id=timetable_id,
         scope=data.scope,
-        wing_ids=data.wing_ids,
-        class_ids=data.class_ids,
-        section_ids=data.section_ids,
-        teacher_ids=data.teacher_ids,
+        wing_ids=ids(data.wing_ids),
+        class_ids=ids(data.class_ids),
+        section_ids=ids(data.section_ids),
+        teacher_ids=ids(data.teacher_ids),
         color_coded=data.color_coded,
+        published_grid=grid,
     )
 
     filename = f"Timetable_Export_{data.scope}.xlsx"

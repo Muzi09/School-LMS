@@ -1,13 +1,13 @@
 import { scheduleGroups as groupsForSetup, lessonPeriod } from "../sectionSchedule"
-import React, { useLayoutEffect, useMemo, useRef, useState, memo } from "react"
+import React, { useMemo, useRef, memo } from "react"
 import {
   User,
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { classLessonRoomLabel } from "../rooms"
 import { ClassWiseCell } from "./ClassWiseCell"
-import { getSubjectTheme } from "../subjectTheme"
-import { getShortSubjectName, isAcademicSubject } from "../subjectShortName"
+import { SubjectAllocations } from "./SubjectAllocations"
+import { sectionDisplayName } from "@/lib/sectionNames"
 import { parseTimetableQuery, cellMatchesHighlight } from "../searchUtils"
 import { format12h } from "../bellTiming/timeUtils"
 import { formatPeriodShortLabel, isNonTeachingPeriod } from "../bellTiming/validators"
@@ -20,99 +20,6 @@ const DAY_LABELS = {
   THURSDAY: "THU",
   FRIDAY: "FRI",
   SATURDAY: "SAT",
-}
-
-function SubjectAllocations({ stats }) {
-  const { academic, nonAcademic } = useMemo(() => ({
-    academic: (stats || []).filter(isAcademicSubject),
-    nonAcademic: (stats || []).filter(item => !isAcademicSubject(item)),
-  }), [stats])
-  const allocationsRef = useRef(null)
-  const [firstRowCount, setFirstRowCount] = useState(Infinity)
-  const visibleCount = Math.min(firstRowCount, academic.length)
-
-  useLayoutEffect(() => {
-    const allocations = allocationsRef.current
-    if (!allocations || !academic.length) return
-
-    const firstRow = allocations.firstElementChild
-    const label = firstRow.firstElementChild
-    const tokens = allocations.querySelectorAll("[data-academic-allocation]")
-    const fitAcademicSubjects = () => {
-      const gap = parseFloat(getComputedStyle(firstRow).columnGap) || 0
-      let width = label.getBoundingClientRect().width
-      let count = 0
-      for (const token of tokens) {
-        width += gap + token.getBoundingClientRect().width
-        if (count > 0 && width > firstRow.clientWidth) break
-        count += 1
-      }
-      setFirstRowCount(count)
-    }
-
-    fitAcademicSubjects()
-    if (typeof ResizeObserver === "undefined") return
-    const observer = new ResizeObserver(fitAcademicSubjects)
-    observer.observe(allocations)
-    observer.observe(label)
-    tokens.forEach(token => observer.observe(token))
-    return () => observer.disconnect()
-  }, [academic, visibleCount])
-
-  const labelClass = "shrink-0 select-none text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70"
-  const rowClass = "flex min-h-3 items-center gap-3 overflow-x-auto scrollbar-none"
-
-  return (
-    <div ref={allocationsRef} className="col-span-2 col-start-1 row-start-2 flex min-w-0 flex-col gap-1 md:col-span-1 md:col-start-2 md:row-start-1 md:border-l md:border-border/50 md:pl-2">
-      {(academic.length > 0 || nonAcademic.length > 0) && (
-        <div className={rowClass}>
-          {academic.length > 0 && <span className={labelClass}>Acad :</span>}
-          {academic.slice(0, visibleCount).map(item => (
-            <AllocationToken key={item.subject_id} item={item} academic />
-          ))}
-        </div>
-      )}
-      {(visibleCount < academic.length || nonAcademic.length > 0) && (
-        <div className={rowClass}>
-          {academic.slice(visibleCount).map(item => (
-            <AllocationToken key={item.subject_id} item={item} academic />
-          ))}
-          {nonAcademic.length > 0 && (
-            <span className={cn(labelClass, visibleCount < academic.length && "ml-1 border-l border-border/50 pl-3")}>
-              Non Acad :
-            </span>
-          )}
-          {nonAcademic.map(item => (
-            <AllocationToken key={item.subject_id} item={item} />
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
-
-function AllocationToken({ item, academic = false }) {
-  const isOver = item.assigned > item.target
-  const isMet = item.assigned === item.target
-
-  return (
-    <span
-      data-academic-allocation={academic || undefined}
-      className="inline-flex shrink-0 select-none items-center gap-1 whitespace-nowrap text-[11px] leading-none"
-    >
-      {academic ? (
-        <span className={cn("size-1.5 shrink-0 rounded-full", isOver ? "bg-amber-500" : isMet ? "bg-emerald-500" : getSubjectTheme(item.name).dot)} />
-      ) : (
-        <span className={cn("shrink-0 text-[9px] font-bold leading-none", isOver ? "text-amber-500" : isMet ? "text-emerald-500" : "text-amber-600/90 dark:text-amber-400/90")}>✦</span>
-      )}
-      <span className={cn("font-normal text-muted-foreground/90 transition-colors hover:text-foreground/90", isOver && "font-medium text-amber-700 dark:text-amber-300")}>
-        {getShortSubjectName(item.name, item.code)}
-      </span>
-      <span className={cn("font-mono text-[10px] text-muted-foreground/75", isOver && "font-semibold text-amber-700 dark:text-amber-300")}>
-        {item.assigned || 0}/{item.target || 0}
-      </span>
-    </span>
-  )
 }
 
 function calculateDuration(startTime, endTime) {
@@ -154,6 +61,7 @@ function PeriodBoundary({ times, atStart = false }) {
  * @property {TimetableSection} section
  * @property {TimetableSetup | null} setup
  * @property {TimetableEntry[]} [entries]
+ * @property {Record<string, { expected: { section_ids: string[] }[] }>} [placements]
  * @property {Record<string, string>} [conflictMap]
  * @property {boolean} [isAssignMode]
  * @property {string | null} [selectedSlot]
@@ -365,7 +273,7 @@ export const ClassWiseCard = memo(function ClassWiseCard(/** @type {ClassWiseCar
               variant="outline"
               className="bg-primary/90 text-primary-foreground font-bold px-1.5 py-0.2 text-[11px] rounded-md shadow-xs shrink-0"
             >
-              {section.name}
+              {sectionDisplayName(section.name)}
             </Badge>
             {section.room_number && (
               <span className="min-w-0 truncate text-[11px] font-medium text-muted-foreground" title={`Room ${section.room_number}`}>

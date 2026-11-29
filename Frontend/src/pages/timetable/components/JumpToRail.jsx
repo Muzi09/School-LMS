@@ -1,3 +1,4 @@
+import { sectionDisplayName } from "@/lib/sectionNames"
 import { useState, useEffect, useRef } from "react"
 import { ArrowUp, Navigation } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -215,9 +216,9 @@ export function JumpToRail({
                     ? "bg-primary text-primary-foreground shadow-xs font-bold"
                     : "bg-muted/50 hover:bg-primary hover:text-primary-foreground text-foreground"
                 )}
-                title={`Jump to ${displayClass.name} - Section ${sec.name}`}
+                title={`Jump to ${displayClass.name} · ${sectionDisplayName(sec.name)}`}
               >
-                {sec.name}
+                {sectionDisplayName(sec.name)}
               </button>
             )
           })}

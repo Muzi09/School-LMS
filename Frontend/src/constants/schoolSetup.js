@@ -1,3 +1,4 @@
+import { sectionDisplayName } from "@/lib/sectionNames"
 export const INDIAN_STATES = [
   "Andaman and Nicobar Islands",
   "Andhra Pradesh",
@@ -81,9 +82,9 @@ export const INITIAL_DEFAULT_CLASSES = [
 ]
 
 export const INITIAL_DEFAULT_SECTIONS = [
-  "Section A",
-  "Section B",
-  "Section C",
+  "A",
+  "B",
+  "C",
 ]
 
 export const SENIOR_SECONDARY_DEFAULT_SECTIONS = [
@@ -171,7 +172,7 @@ export const getDefaultSectionsForClass = (className) => {
 }
 
 export const getDefaultSubjectsForStreamSection = (sectionName) => {
-  const sec = (sectionName || "").trim()
+  const sec = sectionDisplayName(sectionName)
   if (STREAM_DEFAULT_SUBJECTS[sec]) {
     return {
       academic: [...STREAM_DEFAULT_SUBJECTS[sec].academic],

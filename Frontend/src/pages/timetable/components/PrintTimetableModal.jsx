@@ -1,3 +1,4 @@
+import { sectionDisplayName } from "@/lib/sectionNames"
 import { useState, useMemo, useRef, useEffect } from "react"
 import {
   Printer,
@@ -17,6 +18,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { TimetablePrintView } from "./TimetablePrintView"
+import { authService } from "@/api/authService"
+import { hasPermission, Permission } from "@/lib/permissions"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 
@@ -49,9 +52,12 @@ export function PrintTimetableModal({
   })
 
   // Print Settings
-  const [orientation, setOrientation] = useState("landscape") // "landscape" | "portrait"
-  const [pageBreak, setPageBreak] = useState("always") // "always" | "auto"
-  const [colorMode, setColorMode] = useState("color") // "color" | "bw"
+  const [orientation, setOrientation] = useState("portrait") // "landscape" | "portrait"
+  const [arrangement, setArrangement] = useState("stacked")
+  const [margin, setMargin] = useState(5)
+  const [sideMargin, setSideMargin] = useState(0)
+  const [pageCount, setPageCount] = useState(0)
+  const [colorMode, setColorMode] = useState("bw") // "color" | "bw"
   const [includeHeader, setIncludeHeader] = useState(true)
 
   const printAreaRef = useRef(null)
@@ -81,8 +87,9 @@ export function PrintTimetableModal({
     const q = classSearch.toLowerCase().trim()
     return filteredSectionsByWing.filter((s) => {
       const clsName = (s.class_name || "").toLowerCase()
-      const secName = (s.name || "").toLowerCase()
-      return clsName.includes(q) || secName.includes(q) || `${clsName} ${secName}`.includes(q)
+      const storedName = (s.name || "").toLowerCase()
+      const displayName = sectionDisplayName(s.name).toLowerCase()
+      return `${clsName} ${displayName}`.includes(q) || `${clsName} ${storedName}`.includes(q)
     })
   }, [filteredSectionsByWing, classSearch])
 
@@ -182,7 +189,7 @@ export function PrintTimetableModal({
     const stylesReady = []
     for (const styleSheet of document.querySelectorAll("style, link[rel='stylesheet']")) {
       const copy = doc.importNode(styleSheet, true)
-      if (copy.tagName === "LINK" && !copy.disabled) {
+      if (styleSheet instanceof HTMLLinkElement && !styleSheet.disabled) {
         stylesReady.push(new Promise(resolve => {
           copy.addEventListener("load", resolve, { once: true })
           copy.addEventListener("error", resolve, { once: true })
@@ -192,45 +199,22 @@ export function PrintTimetableModal({
     }
     const printStyles = doc.createElement("style")
     printStyles.textContent = `
-            @page {
-              size: ${orientation};
-              margin: 8mm;
-            }
-            body {
-              background: white !important;
-              color: black !important;
-              margin: 0 !important;
-              padding: 0 !important;
-              -webkit-print-color-adjust: exact !important;
-              print-color-adjust: exact !important;
-              font-family: system-ui, -apple-system, sans-serif;
-            }
-            .break-after-page {
-              page-break-after: ${pageBreak === "always" ? "always" : "auto"} !important;
-              break-after: ${pageBreak === "always" ? "page" : "auto"} !important;
-            }
-            .break-inside-avoid {
-              page-break-inside: avoid !important;
-              break-inside: avoid !important;
-            }
-            table {
-              border-collapse: collapse !important;
-              width: 100% !important;
-            }
-            th, td {
-              border: 1px solid #94a3b8 !important;
-            }
+      @page { size: A4 ${orientation}; margin: ${margin}mm ${sideMargin}mm; }
+      html, body { background: white; margin: 0; padding: 0; }
+      .tt-print { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
     `
     doc.head.append(printStyles)
-    const content = doc.createElement("div")
-    content.style.padding = "10px"
-    content.append(...Array.from(printElement.childNodes, node => doc.importNode(node, true)))
-    doc.body.replaceChildren(content)
+    doc.body.replaceChildren(doc.importNode(printElement, true))
 
     try {
       await Promise.all(stylesReady)
       await doc.fonts?.ready
       if (!iframe.isConnected) return
+      if (!hasPermission(await authService.getMe(), Permission.EXPORT_TIMETABLE)) {
+        iframe.remove()
+        toast.error("Print access has been revoked.")
+        return
+      }
       const printWindow = iframe.contentWindow
       printWindow.addEventListener("afterprint", () => iframe.remove(), { once: true })
       printWindow.focus()
@@ -377,25 +361,26 @@ export function PrintTimetableModal({
                   <div className="space-y-1">
                     <span className="text-muted-foreground font-semibold">Orientation</span>
                     <select
-                      value={orientation}
+                      aria-label="Orientation" value={orientation}
                       onChange={(e) => setOrientation(e.target.value)}
                       className="w-full bg-background border border-border/80 rounded-lg px-2.5 py-1.5 font-semibold text-foreground cursor-pointer"
                     >
-                      <option value="landscape">Landscape (Recommended)</option>
-                      <option value="portrait">Portrait</option>
+                      <option value="landscape">A4 landscape</option>
+                      <option value="portrait">A4 portrait</option>
                     </select>
                   </div>
 
                   {/* Page Break */}
                   <div className="space-y-1">
-                    <span className="text-muted-foreground font-semibold">Pagination</span>
+                    <span className="text-muted-foreground font-semibold">Arrangement</span>
                     <select
-                      value={pageBreak}
-                      onChange={(e) => setPageBreak(e.target.value)}
+                      aria-label="Arrangement" value={arrangement}
+                      onChange={(e) => setArrangement(e.target.value)}
                       className="w-full bg-background border border-border/80 rounded-lg px-2.5 py-1.5 font-semibold text-foreground cursor-pointer"
                     >
-                      <option value="always">1 Schedule Per Page</option>
-                      <option value="auto">Continuous Flow</option>
+                      <option value="stacked">Stacked</option>
+                      <option value="two">Two across</option>
+                      <option value="single">One per page</option>
                     </select>
                   </div>
 
@@ -403,12 +388,12 @@ export function PrintTimetableModal({
                   <div className="space-y-1">
                     <span className="text-muted-foreground font-semibold">Color Mode</span>
                     <select
-                      value={colorMode}
+                      aria-label="Colour mode" value={colorMode}
                       onChange={(e) => setColorMode(e.target.value)}
                       className="w-full bg-background border border-border/80 rounded-lg px-2.5 py-1.5 font-semibold text-foreground cursor-pointer"
                     >
                       <option value="color">Full Color (Subject Palettes)</option>
-                      <option value="bw">Black & White (High Contrast)</option>
+                      <option value="bw">Ink-saving</option>
                     </select>
                   </div>
 
@@ -422,10 +407,23 @@ export function PrintTimetableModal({
                       className="size-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                     />
                     <label htmlFor="incl-hdr" className="font-semibold text-foreground cursor-pointer select-none">
-                      School Banner
+                      School details on each slip
                     </label>
                   </div>
                 </div>
+                <details className="mt-2 text-xs">
+                  <summary className="cursor-pointer font-semibold">More options</summary>
+                  <label className="mt-2 flex items-center gap-2">Top and bottom margins
+                    <select value={margin} onChange={e => setMargin(Number(e.target.value))} className="border rounded bg-background p-1">
+                      {[0, 3, 5, 8, 10, 15].map(mm => <option key={mm} value={mm}>{mm} mm</option>)}
+                    </select>
+                  </label>
+                  <label className="mt-2 flex items-center gap-2">Left and right margins
+                    <select value={sideMargin} onChange={e => setSideMargin(Number(e.target.value))} className="border rounded bg-background p-1">
+                      {[0, 3, 5, 8, 10, 15].map(mm => <option key={mm} value={mm}>{mm} mm</option>)}
+                    </select>
+                  </label>
+                </details>
               </div>
 
               {/* 3. Class Selection (if Class-wise or Both) */}
@@ -494,7 +492,7 @@ export function PrintTimetableModal({
                   <div className="max-h-36 overflow-y-auto p-1.5 grid grid-cols-2 sm:grid-cols-4 gap-1.5 border border-border/50 rounded-lg bg-muted/15 scrollbar-thin">
                     {displayedSections.map((sec) => {
                       const isSelected = selectedSectionIds.has(sec.id)
-                      const label = `${sec.class_name || "Class"} ${sec.name}`
+                      const label = `${sec.class_name || "Class"} ${sectionDisplayName(sec.name)}`
                       return (
                         <button
                           key={sec.id}
@@ -617,7 +615,7 @@ export function PrintTimetableModal({
               <div className="flex items-center justify-between p-3 rounded-xl bg-muted/40 border border-border/80 text-xs">
                 <span className="font-semibold text-muted-foreground">
                   Showing preview for <strong>{printableSections.length}</strong> classes and{" "}
-                  <strong>{printableTeachers.length}</strong> teachers in <strong>{orientation}</strong> layout.
+                  <strong>{printableTeachers.length}</strong> teachers · A4 {orientation} · Estimated {pageCount} {pageCount === 1 ? "sheet" : "sheets"}.
                 </span>
                 <Button
                   type="button"
@@ -633,7 +631,7 @@ export function PrintTimetableModal({
             </div>
           )}
 
-          <div className={activeTab === "preview" ? "p-4 border rounded-xl bg-slate-50 overflow-auto max-h-[50vh] shadow-inner" : "hidden"}>
+          <div className={activeTab === "preview" ? "p-4 border rounded-xl bg-slate-50 overflow-auto max-h-[50vh] shadow-inner" : "fixed right-full top-0 invisible pointer-events-none"} aria-hidden={activeTab !== "preview"}>
             <TimetablePrintView
               ref={printAreaRef}
               schoolName={schoolName}
@@ -646,7 +644,12 @@ export function PrintTimetableModal({
               selectedTeachers={printableTeachers}
               setups={setups}
               entries={entries}
-              pageBreak={pageBreak}
+              allTeachers={teachers}
+              arrangement={arrangement}
+              orientation={orientation}
+              margin={margin}
+              sideMargin={sideMargin}
+              onPageCount={setPageCount}
               colorMode={colorMode}
               includeHeader={includeHeader}
             />

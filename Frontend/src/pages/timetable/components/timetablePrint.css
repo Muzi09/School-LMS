@@ -1,0 +1,46 @@
+.tt-print {
+  color: #171717;
+  font: 8pt/1.12 Arial, sans-serif;
+}
+.tt-sheet {
+  box-sizing: border-box;
+  width: var(--tt-width);
+  min-height: var(--tt-height);
+  padding: var(--tt-margin) var(--tt-side-margin);
+  margin: 0 auto 10px;
+  background: white;
+  box-shadow: 0 0 0 1px #c7c7c7;
+}
+.tt-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--tt-columns), minmax(0, 1fr));
+  align-items: start;
+  gap: var(--tt-gap);
+}
+.tt-slip {
+  min-width: 0;
+  border: .2mm solid #666;
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+}
+.tt-slip header, .tt-allocations {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .3mm 2mm;
+  padding: .6mm 1mm;
+}
+.tt-slip header strong { font-size: 9pt; }
+.tt-slip header small { margin-left: auto; font-size: 7.5pt; }
+.tt-allocations { border-top: .15mm solid #aaa; font-size: 7.5pt; }
+.tt-slip table { width: 100%; margin: 0; font: inherit; }
+.tt-slip th, .tt-slip td { border: .15mm solid #999; padding: .45mm .35mm; }
+.tt-slip th { background: white; }
+.tt-slip th:first-child { width: 8mm; }
+.tt-slip td > div { padding: 0; line-height: inherit; }
+.tt-slip td > div + div { border-top: .15mm dotted #aaa; }
+.tt-slip section, .tt-slip p { padding: .5mm 1mm; }
+@media print {
+  .tt-sheet { width: 100%; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+  .tt-sheet + .tt-sheet { break-before: page; }
+}

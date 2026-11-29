@@ -22,11 +22,13 @@ class AuthUserResponse(BaseModel):
     school_name: str | None = None
     school_primary_color: str | None = None
     school_emblem_url: str | None = None
+    permissions: list[str] = Field(default_factory=list)
 
     model_config = ConfigDict(from_attributes=True)
 
 
 class TokenResponse(BaseModel):
+    expires_in: int | None = None
     access_token: str | None = None
     token_type: str = "bearer"
     user: AuthUserResponse

@@ -1,3 +1,4 @@
+import { sectionDisplayName } from "@/lib/sectionNames"
 import { useState, useMemo } from "react"
 import { useSearchParams, useNavigate } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
@@ -307,7 +308,8 @@ export function ManageSchool() {
       toast.error(msg)
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["timetable", "class-wise"] })
+      queryClient.invalidateQueries({ queryKey: ["schoolConfig"] })
+      queryClient.invalidateQueries({ queryKey: ["timetable"] })
       toast.success(
         variables.teacherId
           ? "Class teacher assigned successfully."
@@ -378,6 +380,7 @@ export function ManageSchool() {
       toast.error(msg)
     },
     onSuccess: (data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["schoolConfig"] })
       queryClient.invalidateQueries({ queryKey: ["timetable"] })
       if (data?.warning?.has_conflict) {
         toast.warning("Teacher Assigned with Schedule Conflict", {
@@ -454,8 +457,8 @@ export function ManageSchool() {
   const handleDeleteSection = (clsId, sec) => {
     setConfirmDialog({
       isOpen: true,
-      title: `Delete ${sec.name}?`,
-      description: `Are you sure you want to delete '${sec.name}'? Active students or timetable entries assigned to this section will prevent deletion.`,
+      title: `Delete ${sectionDisplayName(sec.name)}?`,
+      description: `Are you sure you want to delete '${sectionDisplayName(sec.name)}'? Active students or timetable entries assigned to this section will prevent deletion.`,
       confirmLabel: "Delete Section",
       isLoading: false,
       onConfirm: async () => {
@@ -683,6 +686,13 @@ export function ManageSchool() {
         onCreate={handleOpenAddClass}
         createLabel="Add Class"
       />
+      {config?.completion && <section aria-label="School completion" className="rounded-lg border p-4">
+        <h2 className="font-semibold">Manage School completion · {config.completion.percent}%</h2>
+        <p>{config.completion.complete} of {config.completion.total} requirements complete</p>
+        {config.completion.issues.length > 0 && <details><summary>Show missing assignments</summary>
+          <ul className="list-disc pl-5">{config.completion.issues.map((issue, i) => <li key={i}>{issue}</li>)}</ul>
+        </details>}
+      </section>}
 
       {/* Return to timetable banner if redirected from timetable */}
       {targetSubjectId && (

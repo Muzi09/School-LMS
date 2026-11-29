@@ -16,6 +16,7 @@ from app.core.config import settings
 from app.core.exceptions import BadRequestException
 from app.models.enums import Gender
 from app.models.school import School
+from app.models.principal import PrincipalProfile
 from app.models.smtp_configuration import SmtpConfiguration
 from app.models.staff import StaffProfile
 from app.models.user import User
@@ -521,10 +522,18 @@ def _read_staff_rows(file_bytes: bytes) -> list[tuple[int, dict[str, Any]]]:
         wb.close()
 
 
+def school_invitation_smtp(db: Session, school_id: UUID):
+    return db.query(SmtpConfiguration).join(
+        PrincipalProfile, PrincipalProfile.user_id == SmtpConfiguration.admin_id,
+    ).join(User, User.id == PrincipalProfile.user_id).filter(
+        PrincipalProfile.school_id == school_id, User.is_active.is_(True), User.deleted_at.is_(None),
+        SmtpConfiguration.deleted_at.is_(None), SmtpConfiguration.is_active.is_(True),
+    ).first()
+
+
 def parse_and_validate_file(
     file_bytes: bytes,
     school_id: UUID | None,
-    admin_id: UUID,
     db: Session,
 ) -> BulkStaffPreviewResponse:
     """
@@ -556,15 +565,7 @@ def parse_and_validate_file(
         existing_db_mobiles = {m for m in db.scalars(stmt_mobile).all() if m}
 
     # Check SMTP configuration
-    smtp_config = (
-        db.query(SmtpConfiguration)
-        .filter(
-            SmtpConfiguration.admin_id == admin_id,
-            SmtpConfiguration.deleted_at.is_(None),
-            SmtpConfiguration.is_active.is_(True),
-        )
-        .first()
-    )
+    smtp_config = school_invitation_smtp(db, school_id)
     is_smtp_configured = bool(smtp_config and smtp_config.smtp_host)
 
     # Fetch school wings for validation
@@ -784,7 +785,6 @@ def execute_bulk_import(
     preview = parse_and_validate_file(
         file_bytes=file_bytes,
         school_id=school_id,
-        admin_id=current_user.id,
         db=db,
     )
 
@@ -795,15 +795,7 @@ def execute_bulk_import(
         if school and school.name:
             school_name = school.name
 
-    smtp_config = (
-        db.query(SmtpConfiguration)
-        .filter(
-            SmtpConfiguration.admin_id == current_user.id,
-            SmtpConfiguration.deleted_at.is_(None),
-            SmtpConfiguration.is_active.is_(True),
-        )
-        .first()
-    )
+    smtp_config = school_invitation_smtp(db, school_id)
     is_smtp_configured = bool(smtp_config and smtp_config.smtp_host)
 
     # Fetch school wings for wing resolution

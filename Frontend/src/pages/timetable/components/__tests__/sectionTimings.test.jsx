@@ -3,10 +3,11 @@ import { SectionSubjectsDialog } from "@/pages/school-management/Dialogs"
 import { StructureOrderDialog } from "@/pages/school-management/StructureOrderDialog"
 import { LecturePlannerDialog } from "../LecturePlannerDialog"
 import { teacherWeek } from "../../sectionSchedule"
+import { sheetStarts } from "../../sheetStarts"
 import { TimetablePrintView } from "../TimetablePrintView"
 import apiClient from "@/api/client"
 import { afterEach, expect, it, vi } from "vitest"
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query"
 import { MemoryRouter } from "react-router-dom"
 import { format12h } from "../../bellTiming/timeUtils"
@@ -43,6 +44,75 @@ function show(component) {
   return render(<MemoryRouter><QueryClientProvider client={new QueryClient()}>{component}</QueryClientProvider></MemoryRouter>)
 }
 
+it.each([
+  ["Acad only", ["Maths"], "Acad :"],
+  ["Non Acad only", ["Music"], "Non Acad :"],
+  ["both categories", ["Maths", "Music"], "Acad :"],
+])("shows compact Teacherwise allocations for %s", (_scenario, subjects, firstRowLabel) => {
+  const data = fixture()
+  const [schoolClass] = data.wings[0].classes
+  const [section] = schoolClass.sections
+  schoolClass.name = section.class_name = "Class 6"
+  section.name = "Section A"
+  section.subject_stats = subjects.map(name => ({
+    subject_id: name, name, teacher_id: teacher.id, category: name === "Maths" ? "academic" : "non_academic",
+  }))
+  data.wings[0].classes = [schoolClass]
+  data.entries = []
+
+  show(<TeacherWiseGridView timetableData={data} />)
+
+  const firstRow = screen.getByText(firstRowLabel).parentElement
+  for (const subject of subjects) {
+    const token = screen.getByText("6A - " + subject).parentElement
+    expect(within(token).getByText(subject === "Maths" ? "0/6" : "0/3")).toBeTruthy()
+    if (subjects.length === 2 && subject === "Music") {
+      expect(token.parentElement).toBe(firstRow.nextElementSibling)
+    } else {
+      expect(token.parentElement).toBe(firstRow)
+    }
+  }
+  expect(screen.queryByText(/Section A/)).toBeNull()
+})
+
+it("moves Non Acad right only while Acad allocations overflow the first row", () => {
+  const data = fixture()
+  const [schoolClass] = data.wings[0].classes
+  const [section] = schoolClass.sections
+  schoolClass.name = section.class_name = "Grade 6"
+  section.subject_stats = ["Maths", "Physics", "Music"].map(name => ({
+    subject_id: name, name, teacher_id: teacher.id, is_academic: name !== "Music",
+  }))
+  data.wings[0].classes = [schoolClass]
+  data.entries = []
+
+  let width = 100
+  let onResize
+  const rowWidth = vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(() => width)
+  const tokenWidth = vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 40, 12))
+  vi.stubGlobal("ResizeObserver", class {
+    constructor(callback) { onResize = callback }
+    observe() {}
+    disconnect() {}
+  })
+  try {
+    const view = show(<TeacherWiseGridView timetableData={data} />)
+    const secondRow = screen.getByText("Non Acad :").parentElement
+    const overflow = screen.getByText("6A - Phy").parentElement
+    expect(secondRow.firstElementChild).toBe(overflow)
+
+    width = 240
+    act(() => onResize())
+    expect(secondRow.firstElementChild.textContent.trim()).toBe("Non Acad :")
+    expect(screen.getByText("6A - Phy").parentElement.parentElement).toBe(screen.getByText("Acad :").parentElement)
+    view.unmount()
+  } finally {
+    rowWidth.mockRestore()
+    tokenWidth.mockRestore()
+    vi.unstubAllGlobals()
+  }
+})
+
 it("shows class teachers and lists their sections even without subject assignments in the wing", () => {
   const data = fixture()
   const staff = { id: "ct", name: "Zara Khan", first_name: "Zara", last_name: "Khan" }
@@ -75,6 +145,23 @@ it("shows the section room once in Class-wise and each lesson's room in Teacher-
   show(<TeacherWiseGridView timetableData={data} />)
   expect(screen.getByText("Room 204")).toBeTruthy()
   expect(screen.getByText("Room Lab-2")).toBeTruthy()
+})
+
+it("prints the common room in the class heading and only exceptions in lesson cells", () => {
+  const data = fixture()
+  const section = data.wings[0].classes[0].sections[0]
+  section.room_number = "204"
+  data.entries[0].room_number = "204"
+  data.entries[1].room_number = "Lab-2"
+  render(<TimetablePrintView selectedSections={[section]} selectedTeachers={[teacher]}
+    entries={data.entries.filter(e => e.section_id === section.id)} setups={data.setups} />)
+  const [classSlip, teacherSlip] = screen.getAllByRole("article")
+  expect(within(classSlip.querySelector("header")).getByText(/Room 204/)).toBeTruthy()
+  const [regular, lab] = classSlip.querySelectorAll("td")
+  expect(regular.textContent).not.toContain("Room 204")
+  expect(within(lab).getByText("Room Lab-2")).toBeTruthy()
+  expect(within(teacherSlip).getByText("Room 204")).toBeTruthy()
+  expect(within(teacherSlip).getByText("Room Lab-2")).toBeTruthy()
 })
 
 it("offers drag moves and direct position changes in their respective lists", async () => {
@@ -248,6 +335,30 @@ it("keeps inherited rooms and parallel settings visible when a split activity ch
   expect(await screen.findByRole("heading",{name:"Subject room"})).toBeTruthy()
 })
 
+it("packs whole rows at measured heights and honours one slip per page", () => {
+  expect(sheetStarts([40, 55, 60], 1, 100, 5, false)).toEqual([0, 2])
+  expect(sheetStarts([40, 70, 25, 20, 10], 2, 100, 5, false)).toEqual([0, 4])
+  expect(sheetStarts([101, 20], 1, 100, 5, false)).toEqual([0, 1])
+  expect(sheetStarts([20, 20], 1, 100, 5, true)).toEqual([0, 1])
+})
+
+it("identifies cut slips and prints the subject and assignment counts for each role", () => {
+  const { setups, entries, wings } = fixture()
+  const section = wings[0].classes[0].sections[0]
+  section.class_teacher_id = teacher.id
+  Object.assign(section.subject_stats[0], { assigned: 2, target: 6 })
+  render(<TimetablePrintView schoolName="Sample School" allTeachers={[teacher]} selectedTeachers={[teacher]}
+    selectedSections={[section]} entries={entries.filter(e => e.section_id === section.id)} setups={setups}/>)
+  const [classSlip, teacherSlip] = screen.getAllByRole("article").map(node => within(node))
+  expect(screen.getAllByText("Sample School")).toHaveLength(2)
+  expect(classSlip.getByText("Class teacher: Sam Roy")).toBeTruthy()
+  expect(classSlip.getByText("Assigned 2/2")).toBeTruthy()
+  expect(classSlip.getByText("Maths 2/6")).toBeTruthy()
+  expect(teacherSlip.getByText(/Class teacher of Primary/)).toBeTruthy()
+  expect(teacherSlip.getByText(/Maths .*2\/6/)).toBeTruthy()
+  expect(teacherSlip.getByText(/Assigned 2\/2/)).toBeTruthy()
+})
+
 it("prints each section's options and counts a combined lesson once in the teacher's week", () => {
   const {data, sections, opts} = electiveFixture()
   const entries = opts.flatMap(o => o.section_ids.map(id => {
@@ -265,10 +376,10 @@ it("prints each section's options and counts a combined lesson once in the teach
   expect(first.getByText("Music")).toBeTruthy()
   expect(first.getByText("Room 202")).toBeTruthy()
   expect(second.queryByText("Music")).toBeNull()
-  expect(faculty.getByText(/Assigned 1 · 30m teaching/)).toBeTruthy()
+  expect(faculty.getByText(/Assigned 1(?:\/\d+)? · 30m teaching/)).toBeTruthy()
   expect(faculty.getAllByText("Maths")).toHaveLength(1)
   expect(faculty.getByText(/Primary.*A.*[+] Senior.*A/)).toBeTruthy()
-  expect(faculty.getByText(/F1 · 4h 0m free/)).toBeTruthy()
+  expect(faculty.getByText(/7h 30m free/)).toBeTruthy()
   page.rerender(<TimetablePrintView {...props} entries={entries.filter(e => e.option_id !== "music")}/>)
   expect(first.getByText("1 of 2 options scheduled")).toBeTruthy()
   expect(faculty.getByText("1 of 2 options scheduled")).toBeTruthy()
@@ -277,7 +388,7 @@ it("prints each section's options and counts a combined lesson once in the teach
   expect(faculty.getByText(/Primary.*201.*Senior.*B-12/)).toBeTruthy()
   expect(faculty.getAllByText("Maths")).toHaveLength(1)
   page.rerender(<TimetablePrintView {...props} entries={entries.map(e => ({...e, teacher:data.eligible_teachers[0]}))}/>)
-  expect(faculty.getByText(/Assigned 1 · 30m teaching/)).toBeTruthy()
+  expect(faculty.getByText(/Assigned 1(?:\/\d+)? · 30m teaching/)).toBeTruthy()
   expect(faculty.getByText("Maths / Music")).toBeTruthy()
   expect(faculty.getByText(/Senior.*Maths.*Primary.*Music/)).toBeTruthy()
 })
@@ -288,7 +399,7 @@ it.each(["Classwise","Teacherwise"])("places the same elective group through the
   const post = vi.spyOn(apiClient,"post").mockResolvedValue({success:true})
   try {
     if (view === "Classwise") {
-      show(<ClassWiseGridView timetableData={data} isAssignMode />)
+      show(<ClassWiseGridView timetableData={data} isAssignMode canManageSchool />)
       const cell = document.querySelector('[data-slot-key="sec0_MONDAY_PrimaryMONDAY"]')
       fireEvent.click(within(cell).getByText("Assign"))
     } else {
@@ -308,7 +419,9 @@ it.each(["Classwise","Teacherwise"])("places the same elective group through the
       expect(picker.getByRole("link", {name:"Manage School"}).getAttribute("href")).toContain("sectionId=sec0&subjectId=Art")
     } else {
       expect(picker.getByText("Assigned subjects")).toBeTruthy()
-      expect(picker.getByText("Maths")).toBeTruthy()
+      const subjectList = within(picker.getByRole("heading", { name: "Assigned subjects" }).parentElement)
+      expect(subjectList.getByRole("button", { name: /Primary - A.*Maths/ })).toBeTruthy()
+      expect(subjectList.getByRole("button", { name: /Senior - A.*Maths/ })).toBeTruthy()
       expect(picker.queryByText("Art")).toBeNull()
       expect(picker.queryByText("Music")).toBeNull()
       expect(picker.getAllByText("Sam Roy")).toHaveLength(1)

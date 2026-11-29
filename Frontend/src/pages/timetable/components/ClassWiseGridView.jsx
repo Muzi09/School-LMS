@@ -1,3 +1,4 @@
+import { sectionDisplayName } from "@/lib/sectionNames"
 import { setupForSection, scheduleGroups, periodsOn, lessonPeriod } from "../sectionSchedule"
 import { useState, useEffect, useMemo, useCallback, useRef } from "react"
 import {
@@ -46,12 +47,13 @@ export function ClassWiseGridView({
   searchQuery = "",
   unassignedOnly = false,
   conflictsOnly = false,
+  canManageSchool = false,
   isAssignMode = false,
   density = "comfortable",
   zoom = 100,
-  onOpenBellSetup,
-  onCreateNewTimetable,
-  onAssignBarPropsChange,
+  onOpenBellSetup = undefined,
+  onCreateNewTimetable = undefined,
+  onAssignBarPropsChange = undefined,
 }) {
   const [selectedSlotKey, setSelectedSlotKey] = useState(null)
   const [selectedSlotData, setSelectedSlotData] = useState(null)
@@ -533,7 +535,7 @@ export function ClassWiseGridView({
           id: `unassigned_${sec.id}`,
           type: "unassigned",
           title: `${sec.unassigned_slots} period slots unassigned`,
-          sectionName: `${sec.class_name} ${sec.name}`.trim(),
+          sectionName: `${sec.class_name} ${sectionDisplayName(sec.name)}`.trim(),
           day: "Weekly",
           periodLabel: "Slots",
           onJump: () => {
@@ -1417,10 +1419,10 @@ export function ClassWiseGridView({
         <p className="text-sm text-muted-foreground">
           Get started by creating your first timetable draft or copying from an existing schedule.
         </p>
-        <Button onClick={onCreateNewTimetable} className="gap-2">
+        {onCreateNewTimetable && <Button onClick={onCreateNewTimetable} className="gap-2">
           <Plus className="size-4" />
           Create New Timetable
-        </Button>
+        </Button>}
       </div>
     )
   }
@@ -1436,10 +1438,10 @@ export function ClassWiseGridView({
         <p className="text-sm text-muted-foreground">
           Before classes can be scheduled, define your school's period timings, durations, and break schedules.
         </p>
-        <Button onClick={onOpenBellSetup} className="gap-2 bg-amber-600 hover:bg-amber-700 text-white">
+        {onOpenBellSetup && <Button onClick={onOpenBellSetup} className="gap-2 bg-amber-600 hover:bg-amber-700 text-white">
           <Clock className="size-4" />
           Set Bell Timings
-        </Button>
+        </Button>}
       </div>
     )
   }
@@ -1537,7 +1539,7 @@ export function ClassWiseGridView({
         <ErrorBoundary>
           <LecturePlannerDialog data={timetableData} cell={dialogState.cellData}
             onClose={() => setDialogState({isOpen:false,cellData:null})}
-            renderAssignment={dialogState.cellData.currentEntry?.placement_id ? undefined : (groupPanel, preferGroup, groupBusy) => <SlotAssignmentDialog
+            renderAssignment={dialogState.cellData.currentEntry?.placement_id ? undefined : (groupPanel, preferGroup, groupBusy) => <SlotAssignmentDialog canManageSchool={canManageSchool}
             groupPanel={dialogState.cellData.currentEntry ? null : groupPanel}
             preferGroup={preferGroup}
             groupBusy={groupBusy}

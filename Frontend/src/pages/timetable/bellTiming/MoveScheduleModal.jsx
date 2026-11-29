@@ -1,3 +1,4 @@
+import { sectionDisplayName } from "@/lib/sectionNames"
 import { useState } from "react"
 import { Send, Plus, X, AlertTriangle } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -28,7 +29,7 @@ export function MoveScheduleModal({
   } else if (targetType === "CLASS") {
     modalTitle = `Send ${targetInfo.name} (${targetInfo.wingName || "Wing"}) (${pluralClasses}) to`
   } else if (targetType === "SECTION") {
-    modalTitle = `Send ${targetInfo.className || "Class"} - ${targetInfo.name} — ${targetInfo.wingName || "Wing"} (${pluralClasses}) to`
+    modalTitle = `Send ${targetInfo.className || "Class"} - ${sectionDisplayName(targetInfo.name)} — ${targetInfo.wingName || "Wing"} (${pluralClasses}) to`
   } else if (targetType === "MULTI") {
     modalTitle = `Send ${pluralClasses} to`
   }

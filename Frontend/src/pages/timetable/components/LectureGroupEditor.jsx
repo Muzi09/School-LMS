@@ -3,7 +3,7 @@ import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
-export function LectureGroupEditor({ index, initial, onSave, onCancel, busy, scheduled = false }) {
+export function LectureGroupEditor({ index, initial, onSave, onCancel, busy = false, scheduled = false }) {
   const [name, setName] = useState(initial?.name || "")
   const [rows, setRows] = useState(() => (initial?.options || []).flatMap(row => {
     const byClass = new Map()

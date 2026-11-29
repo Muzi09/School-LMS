@@ -1,4 +1,5 @@
-import { moveItem } from "@/components/common/OrderButtons"
+import { sectionDisplayName } from "@/lib/sectionNames"
+import { moveItem } from "@/lib/moveItem"
 import { useState, useEffect, useRef, useCallback } from "react"
 import { useSearchParams, useNavigate, Link } from "react-router-dom"
 import {
@@ -939,19 +940,18 @@ function SchoolSetupForm({ token }) {
 
   const handleStartEditSection = (clsName, index, currentName) => {
     setEditingSectionState({ className: clsName, index })
-    setEditingSectionNameVal(currentName)
+    setEditingSectionNameVal(sectionDisplayName(currentName))
     setAddingSectionForClass(null)
   }
 
   const handleSaveEditSectionForClass = (clsName, index) => {
-    const trimmed = editingSectionNameVal.trim()
+    const trimmed = sectionDisplayName(editingSectionNameVal)
     if (!trimmed) return
     const currentSections = classSectionMap[clsName] || []
     const oldName = currentSections[index]
 
     if (
-      oldName.toLowerCase() !== trimmed.toLowerCase() &&
-      currentSections.some((s) => s.toLowerCase() === trimmed.toLowerCase())
+      currentSections.some((s, idx) => idx !== index && sectionDisplayName(s).toLowerCase() === trimmed.toLowerCase())
     ) {
       setSubmitError(`Section "${trimmed}" already exists in ${clsName}.`)
       return
@@ -1020,10 +1020,10 @@ function SchoolSetupForm({ token }) {
   }
 
   const handleAddSectionToClass = (clsName) => {
-    const trimmed = newSectionForClassName.trim()
+    const trimmed = sectionDisplayName(newSectionForClassName)
     if (!trimmed) return
     const currentSections = classSectionMap[clsName] || []
-    if (currentSections.some((s) => s.toLowerCase() === trimmed.toLowerCase())) {
+    if (currentSections.some((s) => sectionDisplayName(s).toLowerCase() === trimmed.toLowerCase())) {
       setSubmitError(`Section "${trimmed}" already exists in ${clsName}.`)
       return
     }
@@ -1111,7 +1111,7 @@ function SchoolSetupForm({ token }) {
         setUnifyModalState({
           className: cls,
           sections,
-          firstSection: firstSec || sections[0] || "Section A",
+          firstSection: firstSec || sections[0] || "A",
         })
       }
     }
@@ -1977,11 +1977,15 @@ function SchoolSetupForm({ token }) {
       const finalAddress = getFullFormattedAddress()
 
       // 1. Classes payload
-      const classesPayload = classesList.map((cName, i) => ({
-        name: cName.trim(),
-        order_index: i + 1,
-        sections: classSectionMap[cName] && classSectionMap[cName].length > 0 ? classSectionMap[cName] : ["A"],
-      }))
+      const classesPayload = classesList.map((cName, i) => {
+        const savedSections = classSectionMap[cName]
+        const sections = savedSections?.length ? savedSections.map(sectionDisplayName) : ["A"]
+        if (new Set(sections.map(name => name.toLowerCase())).size !== sections.length) {
+          setCurrentStep(4)
+          throw new Error(`Use distinct section names in ${cName}.`)
+        }
+        return { name: cName.trim(), order_index: i + 1, sections }
+      })
 
       // 2. Subjects payload
       const allUniqueSubjects = getAllUniqueSubjectsAcrossAllClasses()
@@ -2008,7 +2012,7 @@ function SchoolSetupForm({ token }) {
               const inAcad = (secConf.academic || []).some((s) => s.toLowerCase() === subLower)
               const inNonAcad = (secConf.nonAcademic || []).some((s) => s.toLowerCase() === subLower)
               if (inAcad || inNonAcad) {
-                assignedSections.push(`${cls}::${sec}`)
+                assignedSections.push(`${cls}::${sectionDisplayName(sec)}`)
               }
             })
           }

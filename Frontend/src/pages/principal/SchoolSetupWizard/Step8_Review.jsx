@@ -1,3 +1,4 @@
+import { sectionDisplayName } from "@/lib/sectionNames"
 import {
   Building2,
   BookOpen,
@@ -113,7 +114,7 @@ export function Step8Review({
             <div className="p-3 rounded-xl bg-muted/20 border border-border">
               <span className="text-muted-foreground block font-medium">Sections</span>
               <strong className="text-foreground text-sm mt-0.5 block">
-                {Array.from(new Set(Object.values(classSectionMap).flat())).join(", ") ||
+                {Array.from(new Set(Object.values(classSectionMap).flat().map(sectionDisplayName))).join(", ") ||
                   [...INITIAL_DEFAULT_SECTIONS, ...SENIOR_SECONDARY_DEFAULT_SECTIONS].join(", ")}
               </strong>
               <span className="text-[11px] text-muted-foreground">Applied across classes</span>

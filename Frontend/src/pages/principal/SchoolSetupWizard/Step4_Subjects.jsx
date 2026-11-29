@@ -1,3 +1,4 @@
+import { sectionDisplayName } from "@/lib/sectionNames"
 import { createPortal } from "react-dom"
 import {
   GraduationCap,
@@ -720,7 +721,7 @@ export function Step4Subjects({
                                   <div className="flex items-center gap-2">
                                     <span className="size-2 rounded-full bg-primary" />
                                     <span className="text-xs font-bold text-foreground">
-                                      {cls} – {sec}
+                                      {cls} – {sectionDisplayName(sec)}
                                     </span>
                                     <Badge variant="outline" className="text-[10px] px-2 py-0.5">
                                       {secTotal} Subjects

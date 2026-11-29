@@ -13,9 +13,11 @@ import {
   useTimetables,
   useActiveTimetable,
   useActivateTimetable,
+  useTimetablePublishDiff,
   useClassWiseTimetable,
 } from "@/hooks/useTimetable"
 
+import { PublishedTimetable } from "./components/PublishedTimetable"
 import { TimetableHeader } from "./components/TimetableHeader"
 import { PerspectiveSelector } from "./components/PerspectiveSelector"
 import { ClassWiseGridView } from "./components/ClassWiseGridView"
@@ -30,8 +32,18 @@ import { CreateTimetableModal } from "./components/CreateTimetableModal"
 import { toast } from "sonner"
 
 export function TimeTable() {
+  const [params, setParams] = useSearchParams()
   const { user } = useAuth()
-  const canManage = hasPermission(user?.role, Permission.MANAGE_TIMETABLE)
+  if (params.get("mode") === "draft" && hasPermission(user, Permission.MANAGE_TIMETABLE)) {
+    return <TimetableEditor />
+  }
+  return <PublishedTimetable params={params} setParams={setParams} user={user} />
+}
+
+function TimetableEditor() {
+  const { user } = useAuth()
+  const canExport = hasPermission(user, Permission.EXPORT_TIMETABLE)
+  const canManage = hasPermission(user, Permission.MANAGE_TIMETABLE)
   const [searchParams, setSearchParams] = useSearchParams()
 
   // 1. Perspective State (synced to URL query param)
@@ -41,6 +53,7 @@ export function TimeTable() {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev)
       next.set("perspective", newPerspective)
+      if (newPerspective === "live-dashboard") next.delete("mode")
       return next
     })
   }
@@ -187,6 +200,7 @@ export function TimeTable() {
     wingId: null, // Load all wings so selector has full wing/class/section data
   })
 
+  const readiness = useTimetablePublishDiff(selectedTimetableId, { enabled: canManage })
   const wingsData = useMemo(() => timetableData?.wings || [], [timetableData?.wings])
 
   const handleOpenBellSetup = async () => {
@@ -272,10 +286,15 @@ export function TimeTable() {
 
   return (
     <div className="space-y-6 animate-in fade-in-0 duration-200 pb-12">
+      <Button variant="outline" onPress={() => setSearchParams({ perspective: "class-wise" })}>View published timetable</Button>
+      {readiness.data?.conflicts_summary?.length > 0 && <details className="rounded-lg border border-destructive/40 p-3">
+        <summary>Draft needs attention · {readiness.data.conflict_count} issues</summary>
+        <ul className="list-disc pl-5">{readiness.data.conflicts_summary.map((issue, i) => <li key={i}>{issue}</li>)}</ul>
+      </details>}
       {/* 1. Common Application Page Header with Description, Refresh, Timetable Selector & Bell Timings */}
       <PageHeader
         icon={CalendarDays}
-        title="Timetable Management"
+        title="Edit timetable draft"
         description="Plan and configure academic bell schedules, manage class-wise timetables, and assign faculty."
         onRefresh={handleRefreshAll}
         isRefreshing={isTimetablesLoading || isClassWiseLoading}
@@ -335,7 +354,7 @@ export function TimeTable() {
         selectedTimetable={currentTimetable}
         selectedTimetableId={selectedTimetableId}
         onSelectTimetable={handleSelectTimetable}
-        onCreateNewTimetable={() => setIsCreateTimetableOpen(true)}
+        onCreateNewTimetable={canManage ? () => setIsCreateTimetableOpen(true) : undefined}
         conflictsCount={assignBarProps?.conflictsCount || 0}
         wings={wingsData}
         selectedWingIds={activeWingId ? [activeWingId] : []}
@@ -343,46 +362,48 @@ export function TimeTable() {
         searchQuery={searchQuery}
         onSearchChange={handleSearchChange}
         canManage={canManage}
-        isAssignMode={isAssignMode}
+        isAssignMode={canManage && isAssignMode}
         onToggleAssignMode={handleToggleAssignMode}
         assignBarProps={assignBarProps}
         zoomLevel={zoomLevel}
         onZoomChange={handleZoomChange}
         onOpenPublish={() => setIsPublishModalOpen(true)}
-        onOpenExport={() => setIsExportOpen(true)}
-        onOpenPrint={() => setIsPrintOpen(true)}
+        onOpenExport={canExport ? () => setIsExportOpen(true) : undefined}
+        onOpenPrint={canExport ? () => setIsPrintOpen(true) : undefined}
       />
 
       {/* 4. Timetable Body Content */}
       {perspective === "teacher-wise" ? (
         <TeacherWiseGridView
+          canManageSchool={hasPermission(user, Permission.MANAGE_SCHOOL)}
           timetableData={timetableData}
           isLoading={isTimetablesLoading || isClassWiseLoading}
           isError={isClassWiseError}
           onRetry={refetchClassWise}
           selectedWingId={activeWingId || "ALL"}
           searchQuery={searchQuery}
-          isAssignMode={isAssignMode}
+          isAssignMode={canManage && isAssignMode}
           onAssignBarPropsChange={setAssignBarProps}
           zoom={zoomLevel}
         />
       ) : (
         <ClassWiseGridView
+          canManageSchool={hasPermission(user, Permission.MANAGE_SCHOOL)}
           timetableData={timetableData}
           isLoading={isTimetablesLoading || isClassWiseLoading}
           isError={isClassWiseError}
           onRetry={refetchClassWise}
           selectedWingId={activeWingId || "ALL"}
           searchQuery={searchQuery}
-          isAssignMode={isAssignMode}
+          isAssignMode={canManage && isAssignMode}
           onAssignBarPropsChange={setAssignBarProps}
           zoom={zoomLevel}
-          onOpenBellSetup={handleOpenBellSetup}
-          onCreateNewTimetable={() => setIsCreateTimetableOpen(true)}
+          onOpenBellSetup={canManage ? handleOpenBellSetup : undefined}
+          onCreateNewTimetable={canManage ? () => setIsCreateTimetableOpen(true) : undefined}
         />
       )}
 
-      {canManage && groupManager && groupManager === timetableData?.timetable?.id && <LecturePlannerDialog data={timetableData} onClose={() => setGroupManager(null)} />}
+      {canManage && groupManager && groupManager === timetableData?.timetable?.id && <LecturePlannerDialog renderAssignment={undefined} data={timetableData} onClose={() => setGroupManager(null)} />}
       {/* 5. Modals */}
       {/* Publish Timetable Modal */}
       {isPublishModalOpen && currentTimetable && (
@@ -392,6 +413,7 @@ export function TimeTable() {
           timetable={currentTimetable}
           conflictsCount={assignBarProps?.conflictsCount || 0}
           onPublished={() => {
+            setSearchParams({ perspective: "class-wise" })
             refetchTimetables()
             refetchActiveTimetable()
             refetchClassWise()
@@ -400,7 +422,7 @@ export function TimeTable() {
       )}
 
       {/* Export Timetable Modal */}
-      {isExportOpen && currentTimetable && (
+      {canExport && isExportOpen && currentTimetable && (
         <ExportTimetableModal
           isOpen={isExportOpen}
           onClose={() => setIsExportOpen(false)}
@@ -413,7 +435,7 @@ export function TimeTable() {
       )}
 
       {/* Print Timetable Modal */}
-      {isPrintOpen && currentTimetable && (
+      {canExport && isPrintOpen && currentTimetable && (
         <PrintTimetableModal
           isOpen={isPrintOpen}
           onClose={() => setIsPrintOpen(false)}

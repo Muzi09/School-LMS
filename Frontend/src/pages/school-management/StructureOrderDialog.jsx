@@ -4,8 +4,9 @@ import { GripVertical } from "lucide-react"
 import { toast } from "sonner"
 import { Dialog, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { moveItem } from "@/components/common/OrderButtons"
+import { moveItem } from "@/lib/moveItem"
 import { schoolConfigService } from "@/api/schoolConfigService"
+import { sectionDisplayName } from "@/lib/sectionNames"
 import { cn } from "@/lib/utils"
 
 export function StructureOrderDialog({ open, onOpenChange, wings, classes }) {
@@ -23,8 +24,9 @@ export function StructureOrderDialog({ open, onOpenChange, wings, classes }) {
     sections: schoolClass?.sections || [],
   }
   const items = itemsByLevel[level]
+  const itemName = item => level === "sections" ? sectionDisplayName(item.name) : item.name
   const save = useMutation({
-    mutationFn: (ids) => schoolConfigService.reorderStructure({
+    mutationFn: (/** @type {string[]} */ ids) => schoolConfigService.reorderStructure({
       wing: level === "classes" ? wing : null,
       schoolClass: level === "sections" ? schoolClass : null,
       ids,
@@ -111,7 +113,7 @@ export function StructureOrderDialog({ open, onOpenChange, wings, classes }) {
                       move(dragIndex, index)
                       clearDrag()
                     }}>
-                    <span aria-hidden="true" title={`Drag ${item.name}`} draggable={items.length > 1 && !save.isPending}
+                    <span aria-hidden="true" title={`Drag ${itemName(item)}`} draggable={items.length > 1 && !save.isPending}
                       className="cursor-grab p-1 text-muted-foreground active:cursor-grabbing"
                       onDragStart={event => {
                         event.dataTransfer.effectAllowed = "move"
@@ -122,8 +124,8 @@ export function StructureOrderDialog({ open, onOpenChange, wings, classes }) {
                       onDragEnd={clearDrag}>
                       <GripVertical className="pointer-events-none size-4" />
                     </span>
-                    <span className="min-w-0 flex-1 break-words font-medium">{item.name}</span>
-                    <select aria-label={`Position of ${item.name}`} value={index + 1}
+                    <span className="min-w-0 flex-1 break-words font-medium">{itemName(item)}</span>
+                    <select aria-label={`Position of ${itemName(item)}`} value={index + 1}
                       disabled={items.length < 2 || save.isPending}
                       className="h-8 min-w-12 rounded-md border border-input bg-background px-1.5 text-sm tabular-nums"
                       onChange={event => move(index, Number(event.target.value) - 1)}>

@@ -1,3 +1,4 @@
+import { sectionDisplayName } from "@/lib/sectionNames"
 import { useCallback, useState, useDeferredValue, useMemo } from "react"
 import { toast } from "sonner"
 import { getStudentByIdApi } from "@/api/studentService"
@@ -23,7 +24,7 @@ import { formatDateTime } from "@/lib/utils"
 
 export function StudentList() {
   const { user } = useAuth()
-  const canManage = hasPermission(user?.role, Permission.MANAGE_STUDENT)
+  const canManage = hasPermission(user, Permission.MANAGE_STUDENT)
   const [globalFilter, setGlobalFilter] = useState("")
   const [statusFilter, setStatusFilter] = useState("")
   const [pagination, setPagination] = useState({
@@ -121,7 +122,7 @@ export function StudentList() {
         header: "Class & Section",
         accessorFn: (row) => {
           const p = row.student_profile || {}
-          return p.class_name ? `${p.class_name} • ${p.section || ""}` : "—"
+          return p.class_name ? [p.class_name, sectionDisplayName(p.section)].filter(Boolean).join(" • ") : "—"
         },
         Cell: ({ cell }) => <span className="text-foreground text-sm">{cell.getValue()}</span>,
       },

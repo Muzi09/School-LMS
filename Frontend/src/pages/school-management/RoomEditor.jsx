@@ -1,3 +1,4 @@
+import { sectionDisplayName } from "@/lib/sectionNames"
 import { useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
@@ -11,7 +12,7 @@ export function RoomEditor({ section, subject, classLabel, allocated = true, onC
   const [value, setValue] = useState(current || "")
   const review = section.room_reviews?.[subject?.id]
   const save = useMutation({
-    mutationFn: room => apiClient.put(
+    mutationFn: (/** @type {string} */ room) => apiClient.put(
       `/school/sections/${section.id}${subject ? "/subjects/" + subject.id : ""}/room`,
       { room_number: room.trim() || null },
     ),
@@ -23,7 +24,7 @@ export function RoomEditor({ section, subject, classLabel, allocated = true, onC
   const title = subject ? "Subject room" : "Section room"
   return <Dialog isOpen onOpenChange={open => { if (!open && !save.isPending) onClose() }} isDismissable={!save.isPending}>
     <DialogHeader><DialogTitle>{title}</DialogTitle>
-      <p className="text-sm text-muted-foreground">{[classLabel, section.name, subject?.name].filter(Boolean).join(" · ")}</p>
+      <p className="text-sm text-muted-foreground">{[classLabel, sectionDisplayName(section.name), subject?.name].filter(Boolean).join(" · ")}</p>
     </DialogHeader>
     <form className="grid gap-4" onSubmit={event => { event.preventDefault(); if (!save.isPending) save.mutate(value) }}>
       {review && <div className="space-y-2">

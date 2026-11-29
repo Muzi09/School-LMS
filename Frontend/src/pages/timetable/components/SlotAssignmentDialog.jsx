@@ -1,3 +1,4 @@
+import { sectionDisplayName } from "@/lib/sectionNames"
 import { AssignmentTabs } from "./AssignmentTabs"
 import { useState, useEffect, useMemo, useRef } from "react"
 import {
@@ -80,6 +81,7 @@ function SlotAssignmentEditor({
   isOpen,
   onClose,
   cellData, // { section, day, period, currentEntry, timetableId, scheduleDays, allDays }
+  canManageSchool = false,
   availableSubjects = [],
   eligibleTeachers = [],
   existingEntries = [],
@@ -259,7 +261,7 @@ function SlotAssignmentEditor({
                 }
               }
               const className = secObj?.class_name || secObj?.className || secObj?.school_class?.name
-              const clsSec = className ? [className, secObj.name].filter(Boolean).join(" ") : formatClassSection(secObj)
+              const clsSec = className ? [className, sectionDisplayName(secObj.name)].filter(Boolean).join(" ") : formatClassSection(secObj)
               const subName = e.subject?.name || "a subject"
               const day = targetDay[0] + targetDay.slice(1).toLowerCase()
               const bookedPeriod = ep.period_number ?? pMap?.get(e.period_id)?.period_number
@@ -320,7 +322,7 @@ function SlotAssignmentEditor({
     currentEntry?.section?.school_class?.name ||
     currentEntry?.section?.class_name ||
     "Class"
-  const sectionName = section?.name || currentEntry?.section?.name || ""
+  const sectionName = sectionDisplayName(section?.name || currentEntry?.section?.name)
 
   const bellGroups = scheduleGroups(setupForSection(section, setups))
   const dayProblems = Object.fromEntries(Object.keys(dayLabels).map(date => {
@@ -538,7 +540,8 @@ function SlotAssignmentEditor({
 
         {matchedSubject && <div className="px-5 py-2 flex flex-wrap items-center gap-2 text-sm">
           <span>{matchedSubject.name}{assignedTeacher?.name && ` · ${assignedTeacher.name}`}</span>
-          {!assignedTeacher && <a className="underline" href={`/manage-school?classId=${section.class_id || section.classId || ""}&sectionId=${section.id}&subjectId=${matchedSubject.id}&highlight=true`}>Manage School</a>}
+          {!assignedTeacher && !canManageSchool && <span>Ask the Principal to assign a subject teacher.</span>}
+          {!assignedTeacher && canManageSchool && <a className="underline" href={`/manage-school?classId=${section.class_id || section.classId || ""}&sectionId=${section.id}&subjectId=${matchedSubject.id}&highlight=true`}>Manage School</a>}
           {isCurrentSubject && <Button variant="ghost" size="xs" onPress={handleClear} isDisabled={isSubmitting}><Trash2 className="size-3" /> Unassign</Button>}
         </div>}
       {/* 3. SCROLLABLE SUBJECTS AREA: Single common scroll for both Academic & Activity columns */}

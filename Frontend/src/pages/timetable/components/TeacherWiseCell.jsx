@@ -1,3 +1,4 @@
+import { sectionDisplayName } from "@/lib/sectionNames"
 import { lessonRoomLabel } from "../rooms"
 import { memo } from "react"
 import { AlertTriangle, Plus, X, Coffee } from "lucide-react"
@@ -17,10 +18,11 @@ function formatTime12h(timeStr) {
 }
 
 
+/** @typedef {import('./ClassWiseCell').TimetableEntry & {sectionLabel?: string, subjectLabel?: string, periodLabels?: string, coverage?: string}} TeacherLesson */
 export const TeacherWiseCell = memo(function TeacherWiseCell(
   /** @type {{
-   * entry?: import("./ClassWiseCell").TimetableEntry,
-   * slotEntries?: import("./ClassWiseCell").TimetableEntry[],
+   * entry?: TeacherLesson,
+   * slotEntries?: TeacherLesson[],
    * day: string, period: import("./ClassWiseCell").TimetablePeriod,
    * teacher: import("./ClassWiseCell").TimetableTeacher, isAssignMode?: boolean,
    * isSelected?: boolean, density?: string, onClick?: React.MouseEventHandler,
@@ -81,7 +83,7 @@ export const TeacherWiseCell = memo(function TeacherWiseCell(
     const conflictClasses = slotEntries
       .map((se) => {
         const cls = se.section?.school_class?.name || se.section?.class_name || ""
-        const sec = se.section?.name || ""
+        const sec = sectionDisplayName(se.section?.name)
         const sub = se.subject?.name || ""
         return `${cls} ${sec} (${sub})`.trim()
       })
@@ -114,7 +116,7 @@ export const TeacherWiseCell = memo(function TeacherWiseCell(
           {slotEntries
             .map((se) => {
               const cls = se.section?.school_class?.name || se.section?.class_name || ""
-              const sec = se.section?.name || ""
+              const sec = sectionDisplayName(se.section?.name)
               return `${cls} ${sec}`.trim()
             })
             .join(" & ")}
@@ -127,7 +129,7 @@ export const TeacherWiseCell = memo(function TeacherWiseCell(
   if (isOccupied) {
     const sec = activeEntry.section
     const clsName = sec?.school_class?.name || sec?.class_name || activeEntry.class_name || ""
-    const secName = sec?.name || activeEntry.section_name || ""
+    const secName = sectionDisplayName(sec?.name || activeEntry.section_name)
     const classSectionLabel = activeEntry.sectionLabel || `${clsName} ${secName}`.trim() || "Class"
     const subjectName = activeEntry.subjectLabel || activeEntry.subject?.name || "Subject"
     const roomLabel = lessonRoomLabel(activeEntry)

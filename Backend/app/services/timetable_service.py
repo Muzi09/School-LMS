@@ -23,7 +23,8 @@ from app.services.bell_timing_validator import (
 from app.models.enums import UserRole
 from app.models.school import School
 from app.models.school_class import SchoolClass
-from app.services.school_order import class_order, section_order
+from app.services.school_readiness import SchoolReadiness
+from app.services.school_order import class_order, section_display_name, section_order
 from app.models.section import Section
 from app.services.section_rooms import effective_room
 from app.models.staff import StaffProfile
@@ -78,9 +79,9 @@ def _format_day_display(day_enum: str) -> str:
 
 def _format_class_section_name(class_name: Optional[str], section_name: Optional[str]) -> str:
     raw_class = (class_name or "").strip()
-    raw_sec = (section_name or "").strip()
+    clean_sec = section_display_name(section_name)
 
-    if not raw_class and not raw_sec:
+    if not raw_class and not clean_sec:
         return "another section"
 
     def format_cls(cls_str: str) -> str:
@@ -97,7 +98,6 @@ def _format_class_section_name(class_name: Optional[str], section_name: Optional
             return f"{num}{suffix}"
         return cls_str
 
-    clean_sec = re.sub(r"^section\s+", "", raw_sec, flags=re.IGNORECASE).strip()
     formatted_cls = format_cls(raw_class)
 
     if not formatted_cls:
@@ -567,7 +567,8 @@ class TimetableService:
             )
             .filter(
                 TimetableEntry.school_id == school_id,
-                TimetableEntry.timetable_id == timetable_id,
+                or_(TimetableEntry.timetable_id == timetable_id,
+                    and_(TimetableEntry.timetable_id.is_(None), TimetableEntry.period.has(timetable_id=timetable_id))),
                 TimetableEntry.deleted_at.is_(None),
             )
             .all()
@@ -634,7 +635,10 @@ class TimetableService:
                         conflict_incidents += 1
                         t_name = f"{cluster[0].teacher.first_name} {cluster[0].teacher.last_name}".strip() if cluster[0].teacher else "Teacher"
                         sec_names = [
-                            f"{ce.section.school_class.name if ce.section and ce.section.school_class else ''} {ce.section.name if ce.section else ''}".strip()
+                            _format_class_section_name(
+                                ce.section.school_class.name if ce.section and ce.section.school_class else None,
+                                ce.section.name if ce.section else None,
+                            )
                             for ce in cluster
                         ]
                         conflict_messages.append(
@@ -642,6 +646,9 @@ class TimetableService:
                         )
 
         return (conflict_incidents > 0, conflict_incidents, conflict_messages)
+
+    def school_readiness(self, school_id):
+        return SchoolReadiness(self.db, school_id, self.list_eligible_teachers(school_id))
 
     def get_publish_diff(
         self, school_id: UUID, timetable_id: UUID
@@ -659,7 +666,8 @@ class TimetableService:
             )
             .filter(
                 TimetableEntry.school_id == school_id,
-                TimetableEntry.timetable_id == timetable_id,
+                or_(TimetableEntry.timetable_id == timetable_id,
+                    and_(TimetableEntry.timetable_id.is_(None), TimetableEntry.period.has(timetable_id=timetable_id))),
                 TimetableEntry.deleted_at.is_(None),
             )
             .all()
@@ -788,6 +796,10 @@ class TimetableService:
                         )
                     )
 
+        readiness = self.school_readiness(school_id)
+        conflict_msgs.extend(readiness.missing)
+        conflict_msgs.extend(readiness.lesson_issues(entries, self._section_schedules(school_id, timetable_id), tt.lecture_plan))
+        conflict_count = len(conflict_msgs)
         affected_teachers.sort(key=lambda t: t.teacher_name.lower())
         next_ver = (tt.version or 1) + 1
 
@@ -815,7 +827,7 @@ class TimetableService:
 
         if not diff.can_publish:
             raise BadRequestException(
-                f"Cannot publish timetable: {diff.conflict_count} schedule conflict(s) detected. Please resolve them first."
+                f"Cannot publish until Manage School and the draft are complete. {diff.conflicts_summary[0]}"
             )
 
         entries = (
@@ -828,7 +840,8 @@ class TimetableService:
             )
             .filter(
                 TimetableEntry.school_id == school_id,
-                TimetableEntry.timetable_id == timetable_id,
+                or_(TimetableEntry.timetable_id == timetable_id,
+                    and_(TimetableEntry.timetable_id.is_(None), TimetableEntry.period.has(timetable_id=timetable_id))),
                 TimetableEntry.deleted_at.is_(None),
             )
             .all()
@@ -868,11 +881,15 @@ class TimetableService:
                 "subject_name": sub_name,
             }
 
+        grid = self.get_class_wise_timetable(school_id, timetable_id, include_timetable_list=False)
+        grid["timetable"].update(version=diff.next_version, status="PUBLISHED")
         snapshot_payload = {
             "published_at": datetime.now(timezone.utc).isoformat(),
             "published_by": str(user_id),
             "version": diff.next_version,
             "teachers": teacher_snapshot,
+            "dashboard": self._dashboard_schedule(school_id, grid),
+            "grid": grid,
         }
 
         now = datetime.now(timezone.utc)
@@ -880,7 +897,7 @@ class TimetableService:
         tt.version = diff.next_version
         tt.published_at = now
         tt.published_by = user_id
-        tt.last_published_entries_json = json.dumps(snapshot_payload)
+        tt.last_published_entries_json = json.dumps(snapshot_payload, default=str)
         tt.updated_at = now
         tt.updated_by = user_id
 
@@ -2074,6 +2091,55 @@ class TimetableService:
     # CLASS-WISE PERSPECTIVE & MASTER DATA
     # =========================================================================
 
+    def _dashboard_schedule(self, school_id: UUID, data: dict) -> dict:
+        wings = []
+        for wing in data["wings"]:
+            sections = [
+                {key: section[key] for key in ("id", "name", "class_name", "setup_id")}
+                for school_class in wing["classes"] for section in school_class["sections"]
+            ]
+            wings.append({"id": wing["id"], "name": wing["name"], "sections": sections})
+        listed = {section["id"] for wing in wings for section in wing["sections"]}
+        sections = (self.db.query(Section.id, Section.name, SchoolClass.name.label("class_name"))
+                    .join(SchoolClass, SchoolClass.id == Section.class_id)
+                    .filter(Section.school_id == school_id, Section.deleted_at.is_(None),
+                            SchoolClass.deleted_at.is_(None))
+                    .order_by(*class_order(), *section_order()).all())
+        setup_ids = {section_id: setup["id"] for setup in data["setups"]
+                     for section_id in setup["assigned_section_ids"]}
+        ungrouped = [dict(id=row.id, name=row.name, class_name=row.class_name, setup_id=setup_ids.get(row.id))
+                     for row in sections if row.id not in listed]
+        if ungrouped:
+            wings.append({"id": "ungrouped", "name": "No wing assigned", "sections": ungrouped})
+        lessons = [{
+            "section_id": entry["section_id"], "period_id": entry["period_id"],
+            "day": entry["day_of_week"], "subject": (entry["subject"] or {}).get("name"),
+            "teacher_id": entry["teacher_user_id"], "teacher": (entry["teacher"] or {}).get("name"),
+            "room": entry["room_number"],
+        } for entry in data["entries"]]
+        teachers = [
+            {key: teacher[key] for key in ("id", "name", "assigned_wing_ids", "working_shifts")}
+            for teacher in data["eligible_teachers"] if teacher["is_academic"]
+        ]
+        return {"wings": wings, "setups": data["setups"], "lessons": lessons, "teachers": teachers}
+
+    def published_timetable(self, school_id: UUID) -> dict:
+        # Draft selection and activation are editor state. Only a publish selects a new edition.
+        timetable = self.db.query(Timetable).filter(
+            Timetable.school_id == school_id, Timetable.deleted_at.is_(None),
+            Timetable.last_published_entries_json.isnot(None),
+        ).order_by(Timetable.published_at.desc().nullslast(), Timetable.id).first()
+        if timetable is None:
+            return {"published": False}
+        return self.live_dashboard(school_id, timetable.id)
+
+    def live_dashboard(self, school_id: UUID, timetable_id: UUID) -> dict:
+        from app.services.published_timetable import published_view
+
+        timetable = self.get_timetable_by_id(school_id, timetable_id)
+        publication = json.loads(timetable.last_published_entries_json or "{}")
+        return published_view(publication, timetable.id)
+
     def get_class_wise_timetable(
         self,
         school_id: UUID,
@@ -2358,7 +2424,7 @@ class TimetableService:
                 c_obj = class_map.get(s.class_id)
                 c_name = c_obj.name if c_obj else "Class"
                 s_name = s.name or ""
-                label = f"{c_name} {s_name}".strip()
+                label = f"{c_name} {section_display_name(s_name)}".strip()
                 teacher_ct_map.setdefault(s.class_teacher_id, []).append({
                     "section_id": s.id,
                     "section_name": s_name,
@@ -2724,7 +2790,7 @@ class TimetableService:
                 options = self._day_periods(schedules, section.id, day)
                 matches = [p for p in options if p["period_number"] == target_period.period_number]
                 if len(matches) != 1:
-                    raise BadRequestException(f"No unique P{target_period.period_number} for section {section.name} on {day.title()}.")
+                    raise BadRequestException(f"No unique P{target_period.period_number} for {section_display_name(section.name)} on {day.title()}.")
                 dest = matches[0]
                 if data.subject_id and (dest["is_break"] or dest["period_type"] in ("LUNCH", "RECESS", "ASSEMBLY")):
                     raise BadRequestException(f"{dest['label']} on {day.title()} is not a teaching period.")
@@ -3395,7 +3461,7 @@ class TimetableService:
         if not is_assigned:
             class_name = section.school_class.name if section.school_class else ""
             raise BadRequestException(
-                f"Subject '{subject.name}' is not assigned to Class {class_name} Section {section.name}."
+                f"Subject '{subject.name}' is not assigned to {_format_class_section_name(class_name, section.name)}."
             )
 
         class_name = section.school_class.name if section.school_class else ""
@@ -3433,7 +3499,7 @@ class TimetableService:
             existing_sub = sec_conflict.subject.name if sec_conflict.subject else "another subject"
             raise ScheduleConflictException(
                 code="SECTION_SCHEDULE_CONFLICT",
-                message=f"Class {class_name}-{section_name} already has {existing_sub} scheduled during {day_display} Period {period.period_number}.",
+                message=f"{_format_class_section_name(class_name, section_name)} already has {existing_sub} scheduled during {day_display} Period {period.period_number}.",
                 details={
                     "class_name": class_name,
                     "section_name": section_name,

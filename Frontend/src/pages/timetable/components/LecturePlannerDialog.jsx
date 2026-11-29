@@ -20,7 +20,7 @@ function scheduledOption({ id, subject_id, teacher_id, section_ids }) {
 const dayName = day => day[0] + day.slice(1).toLowerCase()
 const selectClass = "rounded-md border bg-background px-2 py-1.5 text-sm"
 
-export function LecturePlannerDialog({data, cell = {}, onClose, renderAssignment}) {
+export function LecturePlannerDialog({data, cell = /** @type {{ day?: string, section?: import('./ClassWiseCell').TimetableSection, teacher?: import('./ClassWiseCell').TimetableTeacher, period?: import('./ClassWiseCell').TimetablePeriod, at?: string, currentEntry?: import('./ClassWiseCell').TimetableEntry, remove?: boolean, stretch?: string[] }} */ ({}), onClose, renderAssignment}) {
   const index = useMemo(() => plannerIndex(data), [data])
   const cache = useQueryClient()
   const plan = data.lecture_plan || {}
@@ -34,7 +34,7 @@ export function LecturePlannerDialog({data, cell = {}, onClose, renderAssignment
   const [stage,setStage] = useState(origin ? "preview" : day ? "choose" : "manage")
   const [choice,setChoice] = useState(initialGroup || null)
   const [rows,setRows] = useState(() => origin ? actual(origin) : [])
-  const [days,setDays] = useState(() => day ? {[day]:{time:initialTime || "", id:origin}} : {})
+  const [days,setDays] = useState(() => /** @type {Record<string, {time: string, id?: string}>} */ (day ? {[day]:{time:initialTime || "", id:origin}} : {}))
   const [editing,setEditing] = useState(null)
   const [returnStage,setReturnStage] = useState("choose")
   const [version,setVersion] = useState(data.timetable.version)
@@ -75,7 +75,7 @@ export function LecturePlannerDialog({data, cell = {}, onClose, renderAssignment
     if (updatedGroup && id) return applyOptionChanges(placements[id].expected, updatedGroup.options, local)
     return origin && id && id !== origin ? applyOptionChanges(actual(origin), rows, local) : rows
   }
-  const dayError = ([d,{time,id}]) => !time ? "Choose a common period." : action !== "edit" ? "" : unavailable(index, rowsFor(id), d, time, id)
+  const dayError = (/** @type {[string, {time: string, id?: string}]} */ [d,{time,id}]) => !time ? "Choose a common period." : action !== "edit" ? "" : unavailable(index, rowsFor(id), d, time, id)
   const save = async (path, payload, onSuccess) => {
     if (busy) return
     setBusy(true);setError("")

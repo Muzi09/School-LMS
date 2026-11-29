@@ -1,9 +1,15 @@
-"""Display order for the school hierarchy."""
+"""Display names and order for the school hierarchy."""
+
+import re
 from sqlalchemy import select
 
 from app.models.school_class import SchoolClass
 from app.models.section import Section
 from app.models.wing import Wing, WingClass
+
+
+def section_display_name(name: str | None) -> str:
+    return re.sub(r"^section\s+", "", (name or "").strip(), flags=re.IGNORECASE)
 
 
 def class_order():

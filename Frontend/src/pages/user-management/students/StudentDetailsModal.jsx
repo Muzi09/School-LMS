@@ -1,3 +1,4 @@
+import { sectionDisplayName } from "@/lib/sectionNames"
 import React from "react"
 import {
   X,
@@ -113,7 +114,7 @@ export function StudentDetailsModal({ isOpen, onClose, student, onEdit }) {
               </div>
               <div>
                 <span className="text-xs font-medium text-muted-foreground block mb-0.5">Section</span>
-                <span className="text-sm font-semibold text-foreground">{profile.section || "—"}</span>
+                <span className="text-sm font-semibold text-foreground">{sectionDisplayName(profile.section) || "—"}</span>
               </div>
               <div>
                 <span className="text-xs font-medium text-muted-foreground block mb-0.5">House</span>

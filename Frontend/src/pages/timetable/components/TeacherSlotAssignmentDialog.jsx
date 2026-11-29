@@ -1,3 +1,4 @@
+import { sectionDisplayName } from "@/lib/sectionNames"
 import { AssignmentTabs } from "./AssignmentTabs"
 import { setupForSection, scheduleGroups, periodsOn, isTeachingSlot } from "../sectionSchedule"
 import { useState, useMemo, useRef } from "react"
@@ -62,6 +63,7 @@ export function TeacherSlotAssignmentDialog({
   isOpen,
   onClose,
   cellData, // { teacher, day, period, currentEntry, timetableId, scheduleDays, allDays }
+  canManageSchool = false,
   teacherAllocations = [], // [{ section, subject_id, subject_name, subject_code, category, is_academic, assigned, target }]
   setups = [],
   existingEntries = [],
@@ -154,7 +156,7 @@ export function TeacherSlotAssignmentDialog({
         `${occ.teacher?.first_name || ""} ${occ.teacher?.last_name || ""}`.trim() ||
         "Another teacher"
       const sName = occ.subject?.name || "another subject"
-      return `${selectedItem.section?.class_name || "This class"} ${selectedItem.section?.name || ""} is already scheduled for ${sName} with ${tName} in this period.`
+      return `${selectedItem.section?.class_name || "This class"} ${sectionDisplayName(selectedItem.section?.name)} is already scheduled for ${sName} with ${tName} in this period.`
     }
     return null
   }
@@ -215,7 +217,7 @@ export function TeacherSlotAssignmentDialog({
     const isSelected = selectedAllocationKey === key
     const theme = getSubjectTheme(item.subject_name)
     const clsName = item.section?.school_class?.name || item.section?.class_name || "Class"
-    const secName = item.section?.name || ""
+    const secName = sectionDisplayName(item.section?.name)
     const classSecLabel = `${clsName} - ${secName}`.trim()
 
     const assignedCount = item.assigned ?? 0
@@ -365,8 +367,9 @@ export function TeacherSlotAssignmentDialog({
 
       <AssignmentTabs groupPanel={groupPanel} preferGroup={preferGroup} busy={groupBusy || isSubmitting}>
       {currentEntry && <div className="px-5 py-2 flex flex-wrap items-center gap-2 text-sm">
-        <span>{[currentEntry.section?.class_name, currentEntry.section?.name, currentEntry.subject?.name].filter(Boolean).join(" · ")}</span>
-        {!currentAllocation && <a className="underline" href={`/manage-school?classId=${currentEntry.section?.class_id || ""}&sectionId=${currentSectionId}&subjectId=${currentSubjectId}&highlight=true`}>Manage School</a>}
+        <span>{[currentEntry.section?.class_name, sectionDisplayName(currentEntry.section?.name), currentEntry.subject?.name].filter(Boolean).join(" · ")}</span>
+        {!currentAllocation && !canManageSchool && <span>Ask the Principal to assign a subject teacher.</span>}
+        {!currentAllocation && canManageSchool && <a className="underline" href={`/manage-school?classId=${currentEntry.section?.class_id || ""}&sectionId=${currentSectionId}&subjectId=${currentSubjectId}&highlight=true`}>Manage School</a>}
         <Button variant="ghost" size="xs" onPress={handleUnassignClick} isDisabled={isSubmitting}>
           <Trash2 className="size-3" /> Unassign
         </Button>
@@ -381,8 +384,7 @@ export function TeacherSlotAssignmentDialog({
               No subjects assigned to this teacher in Manage School
             </p>
             <p className="text-[11px] text-muted-foreground">
-              Assign classes & subjects to this faculty member in{" "}
-              <a className="underline" href="/manage-school">Manage School &gt; Subjects</a> to see them here.
+              {canManageSchool ? <a className="underline" href="/manage-school">Assign subjects in Manage School</a> : "Ask the Principal to assign subjects to this teacher."}
             </p>
           </div>
         ) : (
@@ -442,7 +444,7 @@ export function TeacherSlotAssignmentDialog({
 
       {/* 4. SECTION CONFLICT NOTICE */}
       {selectedItem && <label className="mx-4 flex items-center gap-2 text-sm">
-        {selectedItem.section.class_name} {selectedItem.section.name} · {day?.toLowerCase()} period
+        {selectedItem.section.class_name} {sectionDisplayName(selectedItem.section.name)} · {day?.toLowerCase()} period
         <select className="rounded-md border bg-background p-1.5" value={period?.id || ""}
           disabled={Boolean(currentEntry)} onChange={e => setPeriodChoice(e.target.value)}>
           <option value="" disabled>Choose a class period</option>

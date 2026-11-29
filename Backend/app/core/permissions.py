@@ -22,6 +22,7 @@ class Permission(str, Enum):
     STAFF_DASHBOARD_ACCESS = "STAFF_DASHBOARD_ACCESS"
 
     # Timetable
+    EXPORT_TIMETABLE = "EXPORT_TIMETABLE"
     VIEW_TIMETABLE = "VIEW_TIMETABLE"
     MANAGE_TIMETABLE = "MANAGE_TIMETABLE"
 
@@ -43,9 +44,9 @@ ROLE_PERMISSIONS: dict[UserRole, set[Permission]] = {
         Permission.STAFF_DASHBOARD_ACCESS,
         Permission.VIEW_TIMETABLE,
         Permission.MANAGE_TIMETABLE,
-        Permission.MANAGE_SCHOOL,
     },
     UserRole.PRINCIPAL: {
+        Permission.EXPORT_TIMETABLE,
         Permission.MANAGE_STAFF,
         Permission.CREATE_STAFF,
         Permission.VIEW_STAFF,
@@ -62,13 +63,27 @@ ROLE_PERMISSIONS: dict[UserRole, set[Permission]] = {
     },
     UserRole.STAFF: {
         Permission.STAFF_DASHBOARD_ACCESS,
-        Permission.VIEW_STUDENTS,
         Permission.VIEW_TIMETABLE,
-        # NOTE: Staff has VIEW_TIMETABLE but ZERO MANAGE_TIMETABLE permissions
     },
     UserRole.STUDENT: set(),
     UserRole.SALES_PERSON: set(),
 }
+
+
+def effective_permissions(user) -> set[Permission]:
+    permissions = set(ROLE_PERMISSIONS.get(user.role, ()))
+    if user.role == UserRole.STAFF and user.is_active and user.staff_status == "ACTIVE":
+        profile = user.staff_profile
+        if profile.timetable_level in (1, 2):
+            permissions.add(Permission.EXPORT_TIMETABLE)
+        if profile.timetable_level == 2:
+            permissions.add(Permission.MANAGE_TIMETABLE)
+        if profile.manage_staff:
+            permissions.update({
+                Permission.MANAGE_STAFF, Permission.VIEW_STAFF, Permission.CREATE_STAFF,
+                Permission.UPDATE_STAFF, Permission.DELETE_STAFF, Permission.RESEND_STAFF_SETUP,
+            })
+    return permissions
 
 
 def has_permission(role: UserRole, permission: Permission) -> bool:

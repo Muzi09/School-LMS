@@ -26,7 +26,7 @@ const PERSPECTIVES = [
     shortLabel: "Live Dashboard",
     title: "Live Dashboard",
     iconBg: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-    description: "Real-time timeline, 36 class operations & available faculty",
+    description: "Current lessons, rooms and available teachers across all wings",
     icon: LayoutDashboard,
   },
 ]

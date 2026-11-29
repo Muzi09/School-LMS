@@ -58,7 +58,7 @@ export function PermissionRoute({ permission, redirectTo = "/students" }) {
     )
   }
 
-  if (!hasPermission(user?.role, permission)) {
+  if (!hasPermission(user, permission)) {
     return <Navigate to={redirectTo} replace />
   }
 
@@ -66,11 +66,7 @@ export function PermissionRoute({ permission, redirectTo = "/students" }) {
 }
 
 export function AppIndexRoute() {
-  const { user } = useAuth()
-  if (user?.role === 2) {
-    return <Navigate to="/students" replace />
-  }
-  return <Navigate to="/staff" replace />
+  return <Navigate to="/timetable?perspective=live-dashboard" replace />
 }
 
 export function AdminLoginRoute() {
@@ -108,11 +104,7 @@ export function PrincipalLoginRoute() {
     if (user?.role === 1 && !user?.school_setup_completed) {
       return <Navigate to="/principal/setup-school" replace />
     }
-    // Staff (role 2) lands on /students; Principal lands on /staff
-    if (user?.role === 2) {
-      return <Navigate to="/students" replace />
-    }
-    return <Navigate to="/staff" replace />
+    return <Navigate to="/timetable?perspective=live-dashboard" replace />
   }
 
   return <Outlet />

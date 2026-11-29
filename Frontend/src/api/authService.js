@@ -7,6 +7,7 @@ import apiClient from "./client"
  * @property {string} last_name
  * @property {string | null} [email]
  * @property {string} login_mobile
+ * @property {string[]} permissions
  * @property {number} role
  * @property {boolean} is_active
  * @property {boolean} school_setup_completed

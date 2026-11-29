@@ -33,7 +33,7 @@ class SubjectItem(BaseModel):
     is_academic: bool = Field(default=True, description="Whether this is an academic subject")
     order_index: int = Field(default=0)
     assigned_classes: List[str] = Field(default_factory=list, description="List of class names this subject is assigned to across all sections")
-    assigned_sections: List[str] = Field(default_factory=list, description="List of specific class-section identifiers e.g. 'Class 5::Section A'")
+    assigned_sections: List[str] = Field(default_factory=list, description="List of specific class-section identifiers e.g. 'Class 5::A'")
 
 
 class WingItem(BaseModel):

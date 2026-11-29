@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.models.school import School
 from app.models.school_class import SchoolClass
-from app.services.school_order import class_order, section_order
+from app.services.school_order import class_order, section_display_name, section_order
 from app.models.section import Section
 from app.models.timetable import DayOfWeek
 from app.services.timetable_service import TimetableService
@@ -116,7 +116,7 @@ def _times(period):
 
 
 def _section_name(section):
-    return f"{section['class_name']} {section['name']}".strip()
+    return f"{section['class_name']} {section_display_name(section['name'])}".strip()
 
 
 def _minutes(value):
@@ -228,8 +228,8 @@ class TimetableExportService:
         self.db = db
 
     def export_timetable_excel(self, school_id: UUID, timetable_id=None, scope="both", wing_ids=None,
-                               class_ids=None, section_ids=None, teacher_ids=None, color_coded=True):
-        data = TimetableService(self.db).get_class_wise_timetable(
+                               class_ids=None, section_ids=None, teacher_ids=None, color_coded=True, published_grid=None):
+        data = published_grid or TimetableService(self.db).get_class_wise_timetable(
             school_id, timetable_id=timetable_id, include_timetable_list=False
         )
         timetable = data["timetable"]
@@ -259,7 +259,7 @@ class TimetableExportService:
                             teacher_sections[stat["teacher_id"]].add(sec["id"])
 
         # Schools can configure timetables before assigning their classes to wings.
-        if scope != "teacherwise" and wing_ids is None:
+        if published_grid is None and scope != "teacherwise" and wing_ids is None:
             for sid, name, cid, cname in self.db.query(Section.id, Section.name, SchoolClass.id, SchoolClass.name).join(
                     SchoolClass, SchoolClass.id == Section.class_id).filter(
                     Section.school_id == school_id, Section.deleted_at.is_(None),

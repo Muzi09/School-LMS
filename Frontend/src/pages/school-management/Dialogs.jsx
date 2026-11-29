@@ -1,3 +1,4 @@
+import { sectionDisplayName } from "@/lib/sectionNames"
 import { useState, useMemo, useEffect, useRef } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import apiClient from "@/api/client"
@@ -67,7 +68,7 @@ function AddClassForm({ onClose, onAddClass, wings = [] }) {
   }, [wings])
 
   const handleSaveNewSection = () => {
-    const trimmed = newSectionName.trim()
+    const trimmed = sectionDisplayName(newSectionName)
     if (!trimmed) return
     if (sections.some((s) => s.toLowerCase() === trimmed.toLowerCase())) {
       toast.error(`Section '${trimmed}' is already added.`)
@@ -84,7 +85,7 @@ function AddClassForm({ onClose, onAddClass, wings = [] }) {
   }
 
   const handleSaveEdit = (idx) => {
-    const trimmed = editingName.trim()
+    const trimmed = sectionDisplayName(editingName)
     if (!trimmed) return
     if (sections.some((s, i) => i !== idx && s.toLowerCase() === trimmed.toLowerCase())) {
       toast.error(`Section '${trimmed}' already exists.`)
@@ -115,14 +116,14 @@ function AddClassForm({ onClose, onAddClass, wings = [] }) {
 
     // If currently editing a section when submitting, commit edit
     if (editingIndex !== null && editingName.trim()) {
-      const trimmed = editingName.trim()
+      const trimmed = sectionDisplayName(editingName)
       if (!finalSections.some((s, i) => i !== editingIndex && s.toLowerCase() === trimmed.toLowerCase())) {
         finalSections[editingIndex] = trimmed
       }
     }
 
     // If new section name is pending in input, include it
-    const pendingSection = newSectionName.trim()
+    const pendingSection = sectionDisplayName(newSectionName)
     if (
       pendingSection &&
       !finalSections.some((s) => s.toLowerCase() === pendingSection.toLowerCase())
@@ -250,14 +251,9 @@ function AddClassForm({ onClose, onAddClass, wings = [] }) {
                     key={idx}
                     className="flex items-center justify-between px-3 py-2 rounded-xl border border-border bg-card hover:bg-muted/30 transition-all group"
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="size-7 rounded-lg bg-primary/10 border border-primary/20 text-primary font-mono font-bold text-xs flex items-center justify-center shrink-0">
-                        {secName}
-                      </span>
-                      <span className="text-xs sm:text-sm font-medium text-foreground truncate">
-                        Section {secName}
-                      </span>
-                    </div>
+                    <span className="min-w-0 truncate text-xs font-semibold text-foreground sm:text-sm">
+                      {secName}
+                    </span>
 
                     <div className="flex items-center gap-1 shrink-0">
                       <button
@@ -318,7 +314,7 @@ function AddClassForm({ onClose, onAddClass, wings = [] }) {
               }}
               placeholder="Section name"
               saveTitle="Add section"
-              disableSave={!newSectionName.trim()}
+              disableSave={!sectionDisplayName(newSectionName)}
               autoFocus={focusSectionInput}
             />
           )}
@@ -335,7 +331,7 @@ function AddClassForm({ onClose, onAddClass, wings = [] }) {
           </Button>
           <Button
             type="submit"
-            disabled={!name.trim() || (sections.length === 0 && !newSectionName.trim())}
+            disabled={!name.trim() || (sections.length === 0 && !sectionDisplayName(newSectionName))}
             className="h-10 px-6 text-sm font-semibold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm cursor-pointer"
           >
             Add Class
@@ -391,11 +387,11 @@ function AddSectionForm({ onClose, onAddSection, targetClass }) {
   const [newSectionName, setNewSectionName] = useState("")
 
   const existingSectionNames = useMemo(() => {
-    return (targetClass?.sections || []).map((s) => s.name)
+    return (targetClass?.sections || []).map((s) => sectionDisplayName(s.name))
   }, [targetClass?.sections])
 
   const handleSaveNewSection = () => {
-    const trimmed = newSectionName.trim()
+    const trimmed = sectionDisplayName(newSectionName)
     if (!trimmed) return
     if (
       existingSectionNames.some((s) => s.toLowerCase() === trimmed.toLowerCase()) ||
@@ -417,7 +413,7 @@ function AddSectionForm({ onClose, onAddSection, targetClass }) {
     if (!targetClass) return
 
     let finalSections = [...sections]
-    const pendingSection = newSectionName.trim()
+    const pendingSection = sectionDisplayName(newSectionName)
     if (
       pendingSection &&
       !existingSectionNames.some((s) => s.toLowerCase() === pendingSection.toLowerCase()) &&
@@ -520,7 +516,7 @@ function AddSectionForm({ onClose, onAddSection, targetClass }) {
               }}
               placeholder="Section name"
               saveTitle="Add section"
-              disableSave={!newSectionName.trim()}
+              disableSave={!sectionDisplayName(newSectionName)}
               autoFocus
             />
           )}
@@ -537,7 +533,7 @@ function AddSectionForm({ onClose, onAddSection, targetClass }) {
           </Button>
           <Button
             type="submit"
-            disabled={sections.length === 0 && !newSectionName.trim()}
+            disabled={sections.length === 0 && !sectionDisplayName(newSectionName)}
             className="h-10 px-6 text-sm font-semibold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm cursor-pointer"
           >
             {sections.length > 1 ? `Create ${sections.length} Sections` : "Create Section"}
@@ -569,9 +565,21 @@ export function AddSectionDialog({ isOpen, onClose, onAddSection, targetClass })
 // ==============================================================
 // 3. Add Wing Dialog
 // ==============================================================
+function wingEmptiedBySelection(wings, selectedClassIds, destinationWingId) {
+  const selected = new Set(selectedClassIds)
+  return wings.find(wing =>
+    wing.id !== destinationWingId &&
+    wing.class_ids?.length > 0 &&
+    wing.class_ids.every(id => selected.has(id))
+  )
+}
+
 function AddWingForm({ onClose, onAddWing, classes = [], wings = [] }) {
   const [name, setName] = useState("")
   const [selectedClassIds, setSelectedClassIds] = useState([])
+
+  const emptiedWing = wingEmptiedBySelection(wings, selectedClassIds)
+  const canCreate = name.trim() && selectedClassIds.length > 0 && !emptiedWing
 
   const toggleClass = (cid) => {
     setSelectedClassIds((prev) =>
@@ -581,7 +589,7 @@ function AddWingForm({ onClose, onAddWing, classes = [], wings = [] }) {
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    if (!name.trim()) return
+    if (!canCreate) return
     onAddWing({
       name: name.trim(),
       class_ids: selectedClassIds,
@@ -628,7 +636,7 @@ function AddWingForm({ onClose, onAddWing, classes = [], wings = [] }) {
                   key={cls.id}
                   type="button"
                   onClick={() => toggleClass(cls.id)}
-                  disabled={isCurrentlyHere}
+                  aria-pressed={isChecked}
                   className={`flex items-center justify-between p-2 rounded-lg text-xs text-left cursor-pointer transition-colors ${
                     isChecked
                       ? "bg-primary/10 border border-primary/40 text-primary font-medium"
@@ -659,6 +667,9 @@ function AddWingForm({ onClose, onAddWing, classes = [], wings = [] }) {
           </div>
         </div>
 
+        {emptiedWing && <p role="status" className="text-xs text-destructive">
+          {emptiedWing.name} must keep at least one class.
+        </p>}
         <DialogFooter className="pt-2 flex items-center justify-end gap-3">
           <Button
             type="button"
@@ -670,7 +681,7 @@ function AddWingForm({ onClose, onAddWing, classes = [], wings = [] }) {
           </Button>
           <Button
             type="submit"
-            disabled={!name.trim()}
+            isDisabled={!canCreate}
             className="h-10 px-6 text-sm font-semibold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm cursor-pointer"
           >
             Create Wing
@@ -831,7 +842,6 @@ function SubjectForm({ onClose, subject, onSaveSubject, classes = [] }) {
                   key={cls.id}
                   type="button"
                   onClick={() => toggleClass(cls.id)}
-                  disabled={isCurrentlyHere}
                   className={`flex items-center gap-2 p-1.5 rounded-lg text-xs text-left cursor-pointer transition-colors ${
                     isChecked
                       ? "bg-primary/10 border border-primary/40 text-primary font-medium"
@@ -1048,7 +1058,7 @@ function SectionSubjectsForm({
   }, [optimisticParallelIds, targetSection?.parallel_subject_ids])
 
   const roomModeMutation = useMutation({
-    mutationFn: (singleRoom) => apiClient.put(
+    mutationFn: (/** @type {boolean} */ singleRoom) => apiClient.put(
       `/school/sections/${targetSection.id}/room-mode`, { single_room: singleRoom },
     ),
     onSuccess: () => Promise.all(
@@ -1058,7 +1068,7 @@ function SectionSubjectsForm({
   })
 
   const parallelMutation = useMutation({
-    mutationFn: ({ sectionId, subjectId, enabled }) =>
+    mutationFn: (/** @type {{ sectionId: string, subjectId: string, enabled: boolean }} */ { sectionId, subjectId, enabled }) =>
       apiClient.put(`/school/sections/${sectionId}/parallel/${subjectId}?enabled=${enabled}`),
     onMutate: async ({ subjectId, enabled }) => {
       setOptimisticParallelIds((prev) => {
@@ -1153,7 +1163,7 @@ function SectionSubjectsForm({
         variant="ghost"
         size="xs"
         className="h-6 px-1.5 text-[10px] text-muted-foreground hover:text-foreground cursor-pointer max-w-[110px] truncate shrink-0"
-        aria-label={`Edit room for ${targetClass?.name} ${targetSection?.name} ${subject.name}`}
+        aria-label={`Edit room for ${targetClass?.name} ${sectionDisplayName(targetSection?.name)} ${subject.name}`}
         isDisabled={!assigned}
         title={assigned ? `${label} · ${source}` : "Save the subject assignment to set its room"}
         onPress={() => setRoomEditor({ section: targetSection, subject, allocated: true })}
@@ -1397,7 +1407,7 @@ function SectionSubjectsForm({
           <DialogTitle className="text-base font-bold flex items-center gap-2">
             <span>Manage Subjects</span>
             <span className="text-muted-foreground font-normal text-xs">
-              ({targetClass?.name} · Section {targetSection?.name})
+              ({targetClass?.name} · {sectionDisplayName(targetSection?.name)})
             </span>
           </DialogTitle>
           {targetClass?.same_for_all_sections !== false ? (
@@ -1413,7 +1423,7 @@ function SectionSubjectsForm({
         <DialogDescription className="text-xs">
           {targetClass?.same_for_all_sections !== false
             ? `Subjects and Parallel settings apply to all sections of ${targetClass?.name}. Rooms are set for this section.`
-            : `Organize subjects specifically for ${targetClass?.name} - Section ${targetSection?.name}.`}
+            : `Organize subjects specifically for ${targetClass?.name} - ${sectionDisplayName(targetSection?.name)}.`}
         </DialogDescription>
       </DialogHeader>
 
@@ -1441,7 +1451,7 @@ function SectionSubjectsForm({
               </span>
             </div>
             <p className="text-[11px] text-muted-foreground truncate">
-              Default classroom assigned to {targetClass?.name} – Section {targetSection?.name}
+              Default classroom assigned to {targetClass?.name} – {sectionDisplayName(targetSection?.name)}
             </p>
           </div>
         </div>
@@ -1452,7 +1462,7 @@ function SectionSubjectsForm({
             variant="outline"
             size="xs"
             className="h-8 px-3 text-xs font-semibold gap-1.5 cursor-pointer"
-            aria-label={`Edit room for ${targetClass?.name} ${targetSection?.name}`}
+            aria-label={`Edit room for ${targetClass?.name} ${sectionDisplayName(targetSection?.name)}`}
             onPress={() => setRoomEditor({ section: targetSection, subject: null, allocated: true })}
           >
             <Edit2 className="size-3" />
@@ -1471,7 +1481,7 @@ function SectionSubjectsForm({
             variant="outline"
             size="xs"
             className="h-6 text-[11px] cursor-pointer"
-            aria-label={`Edit room for ${targetClass?.name} ${targetSection?.name} ${pending.name}`}
+            aria-label={`Edit room for ${targetClass?.name} ${sectionDisplayName(targetSection?.name)} ${pending.name}`}
             onPress={() => setRoomEditor({ section: targetSection, subject: { id, name: pending.name }, allocated: false })}
           >
             Review
@@ -2073,7 +2083,10 @@ export function ConfirmDeleteDialog({
 function ChangeClassWingForm({ onClose, targetClass, wings = [], onSaveWingAssignment }) {
   const [selectedWingId, setSelectedWingId] = useState(targetClass?.wing_id || "")
 
+  const emptiedWing = wingEmptiedBySelection(wings, [targetClass.id], selectedWingId)
+
   const handleSave = () => {
+    if (!selectedWingId || emptiedWing) return
     onSaveWingAssignment(targetClass.id, selectedWingId)
     onClose()
   }
@@ -2132,6 +2145,9 @@ function ChangeClassWingForm({ onClose, targetClass, wings = [], onSaveWingAssig
         </div>
       </div>
 
+      {emptiedWing && <p role="status" className="text-xs text-destructive">
+        {emptiedWing.name} must keep at least one class.
+      </p>}
       <DialogFooter className="pt-2 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5">
         <div className="flex items-center justify-end gap-2.5 w-full sm:w-auto">
           <Button
@@ -2145,7 +2161,7 @@ function ChangeClassWingForm({ onClose, targetClass, wings = [], onSaveWingAssig
           <Button
             type="button"
             onClick={handleSave}
-            isDisabled={!selectedWingId}
+            isDisabled={!selectedWingId || Boolean(emptiedWing)}
             className="h-9 sm:h-10 px-5 text-xs sm:text-sm font-semibold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm cursor-pointer flex-1 sm:flex-initial"
           >
             Save Assignment
@@ -2193,6 +2209,9 @@ function ManageWingClassesForm({
 }) {
   const [selectedClassIds, setSelectedClassIds] = useState(() => targetWing?.class_ids || [])
 
+  const emptiedWing = wingEmptiedBySelection(wings, selectedClassIds, targetWing.id)
+  const canSave = selectedClassIds.length > 0 && !emptiedWing
+
   const toggleClass = (cid) => {
     setSelectedClassIds((prev) =>
       prev.includes(cid) ? prev.filter((id) => id !== cid) : [...prev, cid]
@@ -2200,6 +2219,7 @@ function ManageWingClassesForm({
   }
 
   const handleSave = () => {
+    if (!canSave) return
     onSaveWingClasses(targetWing.id, selectedClassIds)
     onClose()
   }
@@ -2238,6 +2258,7 @@ function ManageWingClassesForm({
                   type="button"
                   onClick={() => toggleClass(cls.id)}
                   disabled={isCurrentlyHere}
+                  aria-pressed={isChecked}
                   className={`flex items-center justify-between p-2 rounded-lg text-xs text-left cursor-pointer transition-colors ${
                     isChecked
                       ? "bg-primary/10 border border-primary/40 text-primary font-medium"
@@ -2269,6 +2290,9 @@ function ManageWingClassesForm({
         </div>
       </div>
 
+      {emptiedWing && <p role="status" className="text-xs text-destructive">
+        {emptiedWing.name} must keep at least one class.
+      </p>}
       <DialogFooter className="pt-2 flex items-center justify-end gap-3">
         <Button
           type="button"
@@ -2281,6 +2305,7 @@ function ManageWingClassesForm({
         <Button
           type="button"
           onClick={handleSave}
+          isDisabled={!canSave}
           className="h-10 px-6 text-sm font-semibold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm cursor-pointer"
         >
           Save Classes
@@ -2388,7 +2413,7 @@ function AssignClassTeacherForm({
           <div>
             <DialogTitle className="text-base font-bold">Assign Class Teacher</DialogTitle>
             <DialogDescription className="text-xs">
-              {targetClass?.name} - Section {targetSection?.name}
+              {targetClass?.name} - {sectionDisplayName(targetSection?.name)}
             </DialogDescription>
           </div>
         </div>
@@ -2653,7 +2678,7 @@ export function UnifySubjectsDialog({
                 >
                   {sections.map((sec) => (
                     <option key={sec.id} value={sec.id}>
-                      Section {sec.name} ({sec.subjects?.length || 0} subjects, {sec.parallel_subject_ids?.length || 0} Parallel)
+                      {sectionDisplayName(sec.name)} ({sec.subjects?.length || 0} subjects, {sec.parallel_subject_ids?.length || 0} Parallel)
                     </option>
                   ))}
                 </select>

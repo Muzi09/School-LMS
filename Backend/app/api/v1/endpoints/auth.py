@@ -8,6 +8,10 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user
 from app.core.browser_session import (
     BROWSER_SESSION_HEADER,
+    MOBILE_PREFIX,
+    issue_session,
+    mobile_account_allowed,
+    revoke_session,
     clear_browser_cookie,
     end_browser_session,
     require_frontend_origin,
@@ -20,6 +24,7 @@ from app.models.enums import UserRole
 from app.models.school import School
 from app.models.user import User
 from app.schemas.auth import AuthUserResponse, LoginRequest, TokenResponse
+from app.core.permissions import effective_permissions
 from app.services.emblem_service import available_emblem_url
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -29,6 +34,7 @@ def _profile(user: User, db: Session) -> AuthUserResponse:
     school_id = user.school_id
     school = db.scalar(select(School).where(School.id == school_id, School.deleted_at.is_(None))) if school_id else None
     return AuthUserResponse(
+        permissions=sorted(effective_permissions(user)),
         id=user.id,
         first_name=user.first_name,
         last_name=user.last_name,
@@ -56,7 +62,8 @@ def login(
     response: Response,
     db: Annotated[Session, Depends(get_db)],
 ):
-    browser = request.headers.get(BROWSER_SESSION_HEADER) == "browser"
+    session_type = request.headers.get(BROWSER_SESSION_HEADER)
+    browser = session_type == "browser"
     if browser:
         require_frontend_origin(request.headers.get("origin"))
     email = payload.email.strip().lower()
@@ -74,6 +81,11 @@ def login(
     if browser:
         start_browser_session(db, request, response, user)
         return TokenResponse(user=profile, token_type="cookie")
+    if session_type == "mobile":
+        if not mobile_account_allowed(user):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Mobile access is available to principals and active school staff.")
+        token, duration = issue_session(db, user, MOBILE_PREFIX)
+        return TokenResponse(user=profile, access_token=token, expires_in=int(duration.total_seconds()))
     return TokenResponse(user=profile, access_token=create_access_token({"sub": str(user.id)}))
 
 
@@ -84,6 +96,11 @@ def quick_login():
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 def logout(request: Request, response: Response, db: Annotated[Session, Depends(get_db)]):
+    scheme, _, token = request.headers.get("authorization", "").partition(" ")
+    if scheme.lower() == "bearer" and token.startswith(MOBILE_PREFIX):
+        revoke_session(db, token)
+        db.commit()
+        return
     require_frontend_origin(request.headers.get("origin"))
     end_browser_session(db, request)
     db.commit()

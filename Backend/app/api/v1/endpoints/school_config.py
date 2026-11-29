@@ -16,7 +16,7 @@ from app.models.enums import UserRole
 from app.models.house import House
 from app.models.school import School
 from app.models.school_class import SchoolClass
-from app.services.school_order import class_order, section_order
+from app.services.school_order import class_order, section_display_name, section_order
 from app.models.section import Section
 from app.models.staff import StaffProfile
 from app.models.student import StudentProfile
@@ -677,6 +677,7 @@ def get_school_full_config(
     ]
 
     return SchoolConfigResponse(
+        completion=TimetableService(db).school_readiness(current_user.school_id).summary(),
         classes=classes_response,
         wings=wings_response,
         subjects=subjects_response,
@@ -691,6 +692,64 @@ def get_school_full_config(
 # -------------------------------------------------------------
 # Classes Endpoints
 # -------------------------------------------------------------
+
+def _ensure_source_wings_keep_classes(
+    db: Session, school_id: UUID, class_ids: list[UUID], destination_wing_id: UUID | None = None,
+) -> None:
+    source_wings = select(WingClass.wing_id).where(
+        WingClass.school_id == school_id,
+        WingClass.deleted_at.is_(None),
+        WingClass.class_id.in_(class_ids),
+    )
+    if destination_wing_id is not None:
+        source_wings = source_wings.where(WingClass.wing_id != destination_wing_id)
+
+    emptied_wing = db.query(Wing.name).join(WingClass).join(SchoolClass).filter(
+        Wing.id.in_(source_wings),
+        Wing.school_id == school_id,
+        Wing.deleted_at.is_(None),
+        WingClass.school_id == school_id,
+        WingClass.deleted_at.is_(None),
+        SchoolClass.deleted_at.is_(None),
+    ).group_by(Wing.id, Wing.name).having(
+        func.count().filter(WingClass.class_id.not_in(class_ids)) == 0,
+    ).order_by(Wing.name).first()
+    if emptied_wing:
+        raise HTTPException(409, f"{emptied_wing.name} must keep at least one class.")
+
+
+def _wing_classes_for_assignment(db: Session, school_id: UUID, ids: list[UUID]) -> list[SchoolClass]:
+    class_ids = list(dict.fromkeys(ids))
+    if not class_ids:
+        raise HTTPException(400, "Select at least one class for this wing.")
+    classes = {record.id: record for record in db.query(SchoolClass).filter(
+        SchoolClass.id.in_(class_ids),
+        SchoolClass.school_id == school_id,
+        SchoolClass.deleted_at.is_(None),
+    )}
+    if len(classes) != len(class_ids):
+        raise HTTPException(400, "Select valid classes from this school.")
+    return [classes[class_id] for class_id in class_ids]
+
+
+def _assign_wing_classes(
+    db: Session, wing: Wing, classes: list[SchoolClass], first_order: int, actor_id: UUID,
+) -> None:
+    if not classes:
+        return
+    db.query(WingClass).filter(
+        WingClass.class_id.in_([record.id for record in classes]),
+        WingClass.school_id == wing.school_id,
+    ).delete(synchronize_session=False)
+    for order_index, record in enumerate(classes, first_order):
+        record.order_index = order_index
+        db.add(WingClass(
+            school_id=wing.school_id,
+            wing_id=wing.id,
+            class_id=record.id,
+            created_by=actor_id,
+        ))
+
 
 def _next_class_order(db: Session, wing_id: UUID) -> int:
     highest = db.query(func.max(SchoolClass.order_index)).join(
@@ -878,35 +937,17 @@ def update_class(
     if payload.update_wing or "wing_id" in payload.model_fields_set:
         if not payload.wing_id:
             raise HTTPException(400, "Select an academic wing.")
+        wing = db.query(Wing).filter_by(
+            id=payload.wing_id, school_id=current_user.school_id, deleted_at=None,
+        ).first()
+        if not wing:
+            raise HTTPException(400, "Specified wing not found.")
         existing_wing = db.query(WingClass.wing_id).filter_by(
             school_id=current_user.school_id, class_id=class_id, deleted_at=None,
         ).limit(1).scalar()
-        if existing_wing != payload.wing_id:
-            school_class.order_index = _next_class_order(db, payload.wing_id)
-        # Remove any existing wing assignment
-        db.query(WingClass).filter(
-            WingClass.class_id == school_class.id,
-            WingClass.school_id == current_user.school_id,
-        ).delete(synchronize_session=False)
-
-        if payload.wing_id:
-            wing = db.query(Wing).filter(
-                Wing.id == payload.wing_id,
-                Wing.school_id == current_user.school_id,
-                Wing.deleted_at.is_(None),
-            ).first()
-            if not wing:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="Specified wing not found.",
-                )
-            wc = WingClass(
-                school_id=current_user.school_id,
-                wing_id=wing.id,
-                class_id=school_class.id,
-                created_by=current_user.id,
-            )
-            db.add(wc)
+        if existing_wing != wing.id:
+            _ensure_source_wings_keep_classes(db, current_user.school_id, [class_id], wing.id)
+            _assign_wing_classes(db, wing, [school_class], _next_class_order(db, wing.id), current_user.id)
 
     school_class.updated_by = current_user.id
     if (payload.same_for_all_sections is not None
@@ -961,6 +1002,8 @@ def delete_class(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Class not found.",
         )
+
+    _ensure_source_wings_keep_classes(db, current_user.school_id, [class_id])
 
     # 1. Dependency check: Students enrolled
     student_count = db.query(StudentProfile).filter(
@@ -1174,7 +1217,7 @@ def delete_section(
     if student_count > 0:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot delete Section '{sec.name}' because {student_count} student(s) are assigned to it.",
+            detail=f"Cannot delete '{section_display_name(sec.name)}' because {student_count} student(s) are assigned to it.",
         )
 
     # Check timetable entries
@@ -1186,7 +1229,7 @@ def delete_section(
     if tt_count > 0:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot delete Section '{sec.name}' because active timetable entries exist for it.",
+            detail=f"Cannot delete '{section_display_name(sec.name)}' because active timetable entries exist for it.",
         )
 
     now = datetime.now(timezone.utc)
@@ -1199,7 +1242,7 @@ def delete_section(
     ).update({"deleted_at": now, "deleted_by": current_user.id}, synchronize_session=False)
 
     db.commit()
-    return {"success": True, "message": f"Section '{sec.name}' deleted successfully."}
+    return {"success": True, "message": f"Section '{section_display_name(sec.name)}' deleted successfully."}
 
 
 @router.put("/classes/{class_id}/toggle-shared")
@@ -1527,7 +1570,7 @@ def assign_section_subjects(
     db.commit()
     return {
         "success": True,
-        "message": f"Updated subjects for {school_class.name} - Section {sec.name}.",
+        "message": f"Updated subjects for {school_class.name} - {section_display_name(sec.name)}.",
         "count": len(payload.subject_ids),
     }
 
@@ -1638,9 +1681,15 @@ def _section_teacher_conflict_warning(db: Session, sec: Section, teacher_user: U
                         pair_key = tuple(sorted([str(entry.id), str(other.id)]))
                         if pair_key not in seen_pairs:
                             seen_pairs.add(pair_key)
-                            sec1_name = f"{sec.school_class.name}-{sec.name}" if (sec and sec.school_class) else sec.name
+                            sec1_name = "-".join(filter(None, (
+                                sec.school_class.name if sec.school_class else None,
+                                section_display_name(sec.name),
+                            )))
                             other_sec = other.section
-                            sec2_name = f"{other_sec.school_class.name}-{other_sec.name}" if (other_sec and other_sec.school_class) else (other_sec.name if other_sec else "another section")
+                            sec2_name = "-".join(filter(None, (
+                                other_sec.school_class.name if other_sec and other_sec.school_class else None,
+                                section_display_name(other_sec.name) if other_sec else None,
+                            ))) or "another section"
                             day_label = entry.day_of_week.capitalize()
                             p_label = f"Period {p1.period_number}" if p1.period_number else ""
                             conflict_summaries.append(f"{sec1_name} & {sec2_name} on {day_label} {p_label}".strip())
@@ -2369,6 +2418,8 @@ def create_wing(
             detail=f"Wing '{name_clean}' already exists.",
         )
 
+    classes = _wing_classes_for_assignment(db, current_user.school_id, payload.class_ids)
+    _ensure_source_wings_keep_classes(db, current_user.school_id, [record.id for record in classes])
     wing = Wing(
         school_id=current_user.school_id,
         name=name_clean,
@@ -2380,27 +2431,7 @@ def create_wing(
     db.add(wing)
     db.flush()
 
-    for order_index, cid in enumerate(dict.fromkeys(payload.class_ids)):
-        c_rec = db.query(SchoolClass).filter(
-            SchoolClass.id == cid,
-            SchoolClass.school_id == current_user.school_id,
-            SchoolClass.deleted_at.is_(None),
-        ).first()
-        if c_rec:
-            c_rec.order_index = order_index
-            # Unassign from any prior wing
-            db.query(WingClass).filter(
-                WingClass.class_id == c_rec.id,
-                WingClass.school_id == current_user.school_id,
-            ).delete(synchronize_session=False)
-
-            wc = WingClass(
-                school_id=current_user.school_id,
-                wing_id=wing.id,
-                class_id=c_rec.id,
-                created_by=current_user.id,
-            )
-            db.add(wc)
+    _assign_wing_classes(db, wing, classes, 0, current_user.id)
 
     db.commit()
     db.refresh(wing)
@@ -2427,6 +2458,23 @@ def update_wing(
             detail="Wing not found.",
         )
 
+    incoming_classes = []
+    if payload.class_ids is not None:
+        classes = _wing_classes_for_assignment(db, current_user.school_id, payload.class_ids)
+        assigned = {row.class_id for row in db.query(WingClass).join(SchoolClass).filter(
+            WingClass.school_id == current_user.school_id,
+            WingClass.wing_id == wing.id,
+            WingClass.deleted_at.is_(None),
+            SchoolClass.deleted_at.is_(None),
+        )}
+        if assigned.difference(payload.class_ids):
+            raise HTTPException(409, "Move classes to another wing to remove them from this wing.")
+        incoming_classes = [record for record in classes if record.id not in assigned]
+        if incoming_classes:
+            _ensure_source_wings_keep_classes(
+                db, current_user.school_id, [record.id for record in incoming_classes], wing.id,
+            )
+
     if payload.name is not None:
         name_clean = payload.name.strip()
         if not name_clean:
@@ -2450,43 +2498,8 @@ def update_wing(
     if payload.order_index is not None:
         wing.order_index = payload.order_index
 
-    if payload.class_ids is not None:
-        assigned = {row.class_id for row in db.query(WingClass).filter_by(
-            school_id=current_user.school_id, wing_id=wing.id, deleted_at=None,
-        )}
-        if assigned.difference(payload.class_ids):
-            raise HTTPException(409, "Move classes to another wing to remove them from this wing.")
-        next_order = _next_class_order(db, wing.id)
-
-        # Replace mappings atomically.
-        db.query(WingClass).filter(
-            WingClass.wing_id == wing.id,
-            WingClass.school_id == current_user.school_id,
-        ).delete(synchronize_session=False)
-
-        for cid in dict.fromkeys(payload.class_ids):
-            c_rec = db.query(SchoolClass).filter(
-                SchoolClass.id == cid,
-                SchoolClass.school_id == current_user.school_id,
-                SchoolClass.deleted_at.is_(None),
-            ).first()
-            if c_rec:
-                if cid not in assigned:
-                    c_rec.order_index = next_order
-                    next_order += 1
-                # Remove from previous wing
-                db.query(WingClass).filter(
-                    WingClass.class_id == c_rec.id,
-                    WingClass.school_id == current_user.school_id,
-                ).delete(synchronize_session=False)
-
-                wc = WingClass(
-                    school_id=current_user.school_id,
-                    wing_id=wing.id,
-                    class_id=c_rec.id,
-                    created_by=current_user.id,
-                )
-                db.add(wc)
+    if incoming_classes:
+        _assign_wing_classes(db, wing, incoming_classes, _next_class_order(db, wing.id), current_user.id)
 
     wing.updated_by = current_user.id
     db.commit()

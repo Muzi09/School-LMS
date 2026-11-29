@@ -75,6 +75,10 @@ class StaffWing(Base, AuditMixin):
 class StaffProfile(Base):
     __tablename__ = "staff_profiles"
 
+    timetable_level: Mapped[int] = mapped_column(SmallInteger, server_default="0")
+    manage_staff: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    access_version: Mapped[int] = mapped_column(server_default="0")
+
     id: Mapped[UUID] = mapped_column(
         PG_UUID(as_uuid=True),
         primary_key=True,

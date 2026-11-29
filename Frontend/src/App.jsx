@@ -28,6 +28,7 @@ const PlatformUsersManagement = lazyNamed(() => import("@/pages/admin/UsersManag
 const PrincipalLogin = lazyNamed(() => import("@/pages/principal/Login"), "PrincipalLogin")
 const SchoolSetupWizard = lazyNamed(() => import("@/pages/principal/SchoolSetupWizard"), "SchoolSetupWizard")
 const StaffAccountSetup = lazyNamed(() => import("@/pages/staff/StaffAccountSetup"), "StaffAccountSetup")
+const StaffAccess = lazy(() => import("@/pages/principal/StaffAccess"))
 const StaffList = lazyNamed(() => import("@/pages/user-management/staff/StaffList"), "StaffList")
 const StudentList = lazyNamed(() => import("@/pages/user-management/students/StudentList"), "StudentList")
 const ChatPage = lazyNamed(() => import("@/pages/chat/ChatPage"), "ChatPage")
@@ -81,12 +82,15 @@ export function App() {
                 <Route element={<PrincipalRoute />}>
                   <Route element={<AppLayout />}>
                     <Route index element={<AppIndexRoute />} />
-                    <Route element={<PermissionRoute permission={Permission.MANAGE_STAFF} redirectTo="/students" />}>
+                    <Route element={<PermissionRoute permission={Permission.MANAGE_STAFF} redirectTo="/" />}>
                       <Route path="staff" element={<StaffList />} />
                       <Route path="manage-staff" element={<Navigate to="/staff" replace />} />
                     </Route>
-                    <Route path="students" element={<StudentList />} />
+                    <Route element={<PermissionRoute permission={Permission.VIEW_STUDENT} redirectTo="/" />}>
+                      <Route path="students" element={<StudentList />} />
+                    </Route>
                     <Route element={<PermissionRoute permission={Permission.MANAGE_SCHOOL} redirectTo="/" />}>
+                      <Route path="staff-access" element={<StaffAccess />} />
                       <Route path="manage-school" element={<ManageSchool />} />
                       <Route path="school-configuration" element={<Navigate to="/manage-school" replace />} />
                       <Route path="school-settings" element={<Navigate to="/manage-school" replace />} />

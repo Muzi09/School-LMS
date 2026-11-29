@@ -134,6 +134,9 @@ export const validateWingsStep = (wingsList = [], classesList = []) => {
   if (emptyWing) {
     return "All wings must have a valid name."
   }
+  if (wingsList.some(wing => !wing.classes?.length)) {
+    return "Assign at least one class to each academic wing."
+  }
   const assignments = wingsList.flatMap(wing => wing.classes || [])
   if (assignments.length !== classesList.length ||
       classesList.some(name => assignments.filter(assigned => assigned === name).length !== 1)) {

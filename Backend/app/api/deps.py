@@ -6,9 +6,11 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt import InvalidTokenError
 from sqlalchemy.orm import Session
 
-from app.core.browser_session import COOKIE_NAME, SAFE_METHODS, find_browser_user, require_frontend_origin
+from app.core.browser_session import (
+    COOKIE_NAME, MOBILE_PREFIX, SAFE_METHODS, find_browser_user, find_mobile_user, require_frontend_origin,
+)
 from app.core.database import get_db
-from app.core.permissions import Permission, has_permission
+from app.core.permissions import Permission, effective_permissions
 from app.core.security import decode_access_token
 from app.models.enums import UserRole
 from app.models.user import User
@@ -73,6 +75,8 @@ def get_current_user_optional(
         if token and request.method not in SAFE_METHODS:
             require_frontend_origin(request.headers.get("origin"))
         return find_browser_user(user_repo.db, token)
+    if bearer.credentials.startswith(MOBILE_PREFIX):
+        return find_mobile_user(user_repo.db, bearer.credentials)
     try:
         user_id = UUID(decode_access_token(bearer.credentials)["sub"])
     except (InvalidTokenError, KeyError, ValueError, TypeError, AttributeError):
@@ -145,7 +149,7 @@ class PermissionChecker:
         self,
         current_user: Annotated[User, Depends(get_current_user)],
     ) -> User:
-        if not has_permission(current_user.role, self.required_permission):
+        if self.required_permission not in effective_permissions(current_user):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=f"Operation not permitted: missing permission '{self.required_permission.value}'",
@@ -184,6 +188,7 @@ require_resend_staff_setup = PermissionChecker(Permission.RESEND_STAFF_SETUP)
 require_view_students = PermissionChecker(Permission.VIEW_STUDENTS)
 require_manage_students = PermissionChecker(Permission.MANAGE_STUDENTS)
 require_manage_email_setup = PermissionChecker(Permission.MANAGE_EMAIL_SETUP)
+require_export_timetable = PermissionChecker(Permission.EXPORT_TIMETABLE)
 require_view_timetable = PermissionChecker(Permission.VIEW_TIMETABLE)
 require_manage_timetable = PermissionChecker(Permission.MANAGE_TIMETABLE)
 require_manage_school = PermissionChecker(Permission.MANAGE_SCHOOL)

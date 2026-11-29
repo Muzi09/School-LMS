@@ -1,4 +1,5 @@
 import {
+  ShieldCheck,
   GraduationCap,
   Briefcase,
   MessageSquare,
@@ -50,6 +51,13 @@ export const sidebarNavGroups = [
         url: "/students",
         icon: GraduationCap,
         permission: Permission.VIEW_STUDENT,
+      },
+      {
+        title: "Staff access",
+        description: "Set individual timetable and staff management permissions.",
+        url: "/staff-access",
+        icon: ShieldCheck,
+        permission: Permission.MANAGE_SCHOOL,
       },
       {
         title: "Manage School",

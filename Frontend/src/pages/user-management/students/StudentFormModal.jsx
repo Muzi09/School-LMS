@@ -1,3 +1,4 @@
+import { sectionDisplayName } from "@/lib/sectionNames"
 import React, { useState, useEffect } from "react"
 import { useFormik } from "formik"
 import {
@@ -265,7 +266,7 @@ export function StudentFormModal({ isOpen, onClose, student = null }) {
     }
 
     // 2. Stream fallback
-    const secName = formik.values.section || ""
+    const secName = sectionDisplayName(formik.values.section)
     let fallback = STREAM_FALLBACK_SUBJECTS[secName]
     if (!fallback) {
       const lower = secName.toLowerCase()
@@ -595,7 +596,10 @@ export function StudentFormModal({ isOpen, onClose, student = null }) {
                     value={formik.values.date_of_birth}
                     onChange={(dateStr) => {
                       formik.setFieldValue("date_of_birth", dateStr)
-                      formik.setFieldTouched("date_of_birth", true, true)
+                      // setFieldValue validates the newly selected value. Mark the
+                      // field as touched without triggering a second validation
+                      // against Formik's still-batched previous value.
+                      formik.setFieldTouched("date_of_birth", true, false)
                     }}
                     className={cn(
                       formik.touched.date_of_birth && formik.errors.date_of_birth && "border-destructive/80 ring-1 ring-destructive/30"
@@ -661,7 +665,7 @@ export function StudentFormModal({ isOpen, onClose, student = null }) {
                     }}
                     options={availableSections.map((s) => ({
                       value: s.name,
-                      label: s.name,
+                      label: sectionDisplayName(s.name),
                     }))}
                     placeholder={!formik.values.class_name ? "Select class first" : "Select Section"}
                     className={cn(

@@ -141,6 +141,9 @@ def complete_school_setup(
             or sorted(assigned_names) != sorted(class_names)):
         raise HTTPException(400, "Every class must belong to exactly one academic wing with a unique name.")
 
+    if any(not wing.classes for wing in payload.wings):
+        raise HTTPException(400, "Each academic wing must have at least one class.")
+
     # 2. Validate Credentials Match
     if payload.password != payload.confirm_password:
         raise HTTPException(

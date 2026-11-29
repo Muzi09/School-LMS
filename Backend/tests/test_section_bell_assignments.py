@@ -149,3 +149,40 @@ def test_move_and_failed_swap_preserve_source(school_bells):
     f.service.move_lesson(f.school, source.id, MoveLessonRequest(**body), f.actor)
     assert source.section_id == f.sections[1] and source.period_id == f.periods[1][1]
     assert target.section_id == f.sections[0] and target.period_id == f.periods[0][0]
+
+
+def test_live_dashboard_keeps_the_published_schedule_after_a_draft_edit(school_bells):
+    f = school_bells
+    from app.models.staff import StaffWing
+    profile = f.db.query(StaffProfile).filter_by(user_id=f.actor).one()
+    for wing in f.db.query(Wing).filter_by(school_id=f.school):
+        f.db.add(StaffWing(staff_profile_id=profile.id, school_id=f.school, wing_id=wing.id))
+    for section in f.db.query(Section).filter_by(school_id=f.school):
+        section.class_teacher_id = f.actor
+    for allocation in f.db.query(ClassSubject).filter_by(school_id=f.school):
+        allocation.teacher_id = f.actor
+    for period in f.db.query(TimetablePeriod).filter_by(timetable_id=f.tt):
+        if period.id != f.periods[0][0]:
+            period.period_type = "FREE"
+    f.db.commit()
+    assign(f, 0, "MONDAY", f.periods[0][0])
+    assert f.service.published_timetable(f.school) == {"published": False}
+    version = f.db.get(Timetable, f.tt).version
+    f.service.publish_timetable(f.school, f.tt, f.actor, version)
+    published = f.service.live_dashboard(f.school, f.tt)
+    assert published["published"] and published["active"]
+    assert published["lessons"][0]["teacher_id"] == str(f.actor)
+    assign(f, 0, "MONDAY", f.periods[0][0], subject_id=None)
+    assert f.service.published_timetable(f.school) == published
+    assert any(slot["lessons"] for slot in published["slots"])
+    assert published["grid"]["entries"]
+    with pytest.raises(BadRequestException):
+        f.service.publish_timetable(f.school, f.tt, f.actor, f.db.get(Timetable, f.tt).version)
+    assert f.service.published_timetable(f.school) == published
+    f.db.get(TimetablePeriod, f.periods[0][0]).period_type = "FREE"
+    f.db.commit()
+    f.service.publish_timetable(f.school, f.tt, f.actor, f.db.get(Timetable, f.tt).version)
+    replacement = f.service.published_timetable(f.school)
+    assert replacement["version"] > published["version"]
+    assert not replacement["lessons"] and not replacement["grid"]["entries"]
+    assert not any(slot["lessons"] for slot in replacement["slots"])

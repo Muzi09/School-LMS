@@ -7,15 +7,15 @@ from app.api.v1.endpoints import school_config as config
 from app.models import SchoolClass, Section, Subject
 from app.schemas.school_config import (
     ClassCreateRequest, ClassSubjectsAssignRequest, ClassToggleSharedRequest,
-    ClassUpdateRequest, SectionCreateRequest, StructureReorderRequest, WingCreateRequest,
+    ClassUpdateRequest, SectionCreateRequest, StructureReorderRequest, WingCreateRequest, WingUpdateRequest,
 )
 
 
 def test_wing_assignment_and_hierarchy_order(db, school, school_actor):
     grade = db.query(SchoolClass).filter_by(school_id=school.id).one()
-    primary = UUID(config.create_wing(WingCreateRequest(name="Primary"), school_actor, db)["id"])
-    senior = UUID(config.create_wing(WingCreateRequest(name="Senior"), school_actor, db)["id"])
-    config.update_class(grade.id, ClassUpdateRequest(wing_id=primary), school_actor, db)
+    primary = UUID(config.create_wing(
+        WingCreateRequest(name="Primary", class_ids=[grade.id]), school_actor, db,
+    )["id"])
     with pytest.raises(HTTPException) as error:
         config.update_class(grade.id, ClassUpdateRequest(update_wing=True), school_actor, db)
     assert error.value.status_code == 400
@@ -28,7 +28,10 @@ def test_wing_assignment_and_hierarchy_order(db, school, school_actor):
         school_actor, db,
     )["id"])
     upper = UUID(config.create_class(
-        ClassCreateRequest(name="Grade 9", wing_id=senior), school_actor, db,
+        ClassCreateRequest(name="Grade 9", wing_id=primary), school_actor, db,
+    )["id"])
+    senior = UUID(config.create_wing(
+        WingCreateRequest(name="Senior", class_ids=[upper]), school_actor, db,
     )["id"])
     initial = config.get_school_full_config(school_actor, db)
     assert [record.id for record in initial.classes] == [grade.id, other, upper]
@@ -46,10 +49,47 @@ def test_wing_assignment_and_hierarchy_order(db, school, school_actor):
     assert [section.name for section in ordered.classes[1].sections] == ["B", "C"]
 
 
+def test_wings_keep_classes_during_creation_and_moves(db, school, school_actor):
+    grade = db.query(SchoolClass).filter_by(school_id=school.id).one()
+    with pytest.raises(HTTPException, match="Select at least one class"):
+        config.create_wing(WingCreateRequest(name="Empty"), school_actor, db)
+
+    source = UUID(config.create_wing(
+        WingCreateRequest(name="Primary", class_ids=[grade.id]), school_actor, db,
+    )["id"])
+    with pytest.raises(HTTPException, match="Primary must keep at least one class"):
+        config.create_wing(WingCreateRequest(name="New wing", class_ids=[grade.id]), school_actor, db)
+
+    second = UUID(config.create_class(
+        ClassCreateRequest(name="Grade 7", wing_id=source), school_actor, db,
+    )["id"])
+    third = UUID(config.create_class(
+        ClassCreateRequest(name="Grade 8", wing_id=source), school_actor, db,
+    )["id"])
+    destination = UUID(config.create_wing(
+        WingCreateRequest(name="New wing", class_ids=[third]), school_actor, db,
+    )["id"])
+
+    with pytest.raises(HTTPException, match="Select at least one class"):
+        config.update_wing(destination, WingUpdateRequest(class_ids=[]), school_actor, db)
+    with pytest.raises(HTTPException, match="Primary must keep at least one class"):
+        config.update_wing(destination, WingUpdateRequest(class_ids=[third, grade.id, second]), school_actor, db)
+    config.update_wing(destination, WingUpdateRequest(class_ids=[third, second]), school_actor, db)
+    with pytest.raises(HTTPException, match="Primary must keep at least one class"):
+        config.update_class(grade.id, ClassUpdateRequest(wing_id=destination), school_actor, db)
+    with pytest.raises(HTTPException, match="Primary must keep at least one class"):
+        config.delete_class(grade.id, school_actor, db)
+
+    config.update_class(second, ClassUpdateRequest(wing_id=source), school_actor, db)
+    school_config = config.get_school_full_config(school_actor, db)
+    assert {wing.id: wing.class_ids for wing in school_config.wings} == {
+        source: [grade.id, second], destination: [third],
+    }
+
+
 def test_parallel_tracks_shared_subjects_and_new_sections(db, school, school_actor):
     grade = db.query(SchoolClass).filter_by(school_id=school.id).one()
-    wing = UUID(config.create_wing(WingCreateRequest(name="Middle"), school_actor, db)["id"])
-    config.update_class(grade.id, ClassUpdateRequest(wing_id=wing), school_actor, db)
+    config.create_wing(WingCreateRequest(name="Middle", class_ids=[grade.id]), school_actor, db)
     science = Subject(name="Science", school_id=school.id)
     db.add(science)
     db.flush()

@@ -1,8 +1,10 @@
 import { expect, test } from "vitest"
-import { hasPermission, Permission, UserRole } from "./permissions.js"
+import { hasPermission, Permission } from "./permissions.js"
 
-test("principals can manage student records and staff can view the roster", () => {
-  expect(hasPermission(UserRole.PRINCIPAL, Permission.MANAGE_STUDENT)).toBe(true)
-  expect(hasPermission(UserRole.STAFF, Permission.VIEW_STUDENT)).toBe(true)
-  expect(hasPermission(UserRole.STAFF, Permission.MANAGE_STUDENT)).toBe(false)
+test("the same staff account gains and loses export according to its current grants", () => {
+  const staff = { role: 2, permissions: [Permission.VIEW_TIMETABLE] }
+  expect(hasPermission(staff, Permission.EXPORT_TIMETABLE)).toBe(false)
+  expect(hasPermission({ ...staff, permissions: [...staff.permissions, Permission.EXPORT_TIMETABLE] }, Permission.EXPORT_TIMETABLE)).toBe(true)
+  expect(hasPermission(staff, Permission.VIEW_STUDENT)).toBe(false)
+  expect(hasPermission({}, Permission.MANAGE_SCHOOL)).toBe(false)
 })

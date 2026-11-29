@@ -158,7 +158,15 @@ class SchoolConfigHouse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class SchoolCompletion(BaseModel):
+    complete: int
+    total: int
+    percent: int
+    issues: list[str]
+
+
 class SchoolConfigResponse(BaseModel):
+    completion: SchoolCompletion
     classes: List[SchoolConfigClass] = []
     wings: List[SchoolConfigWing] = []
     subjects: List[SchoolConfigSubject] = []

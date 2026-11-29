@@ -3,6 +3,8 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Query, Response, UploadFile, status
+from pydantic import BaseModel, Field
+from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from app.api.deps import (
@@ -12,6 +14,7 @@ from app.api.deps import (
     require_create_staff,
     require_delete_staff,
     require_manage_staff,
+    require_principal,
     require_resend_staff_setup,
     require_school_id,
     require_update_staff,
@@ -21,7 +24,7 @@ from app.core.config import settings
 from app.core.exceptions import BadRequestException
 from app.models.enums import UserRole
 from app.models.school import School
-from app.models.smtp_configuration import SmtpConfiguration
+from app.models.staff import StaffProfile
 from app.models.user import User
 from app.schemas.common import MessageResponse, PaginatedResponse
 from app.schemas.staff import (
@@ -39,6 +42,7 @@ from app.schemas.staff import (
 from app.schemas.user import UserStatusUpdate
 from app.services.bulk_staff_service import (
     execute_bulk_import,
+    school_invitation_smtp,
     generate_sample_xlsx,
     parse_and_validate_file,
 )
@@ -48,6 +52,53 @@ from app.services.user_service import UserService
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/staff", tags=["Staff Management"])
+
+
+class StaffAccessUpdate(BaseModel):
+    timetable_level: int = Field(ge=0, le=2, strict=True)
+    manage_staff: bool = Field(strict=True)
+    access_version: int = Field(ge=0)
+
+
+def _access_rows(db, principal):
+    return db.query(User, StaffProfile).join(StaffProfile, StaffProfile.user_id == User.id).filter(
+        StaffProfile.school_id == require_school_id(principal), User.role == UserRole.STAFF,
+        User.deleted_at.is_(None), User.is_active.is_(True),
+        StaffProfile.status.in_(("PENDING_ACTIVATION", "ACTIVE")),
+    )
+
+
+def _access_record(user, profile):
+    return {
+        "id": user.id, "name": f"{user.first_name} {user.last_name}", "staff_id": profile.roll_no,
+        "timetable_level": profile.timetable_level, "manage_staff": profile.manage_staff,
+        "access_version": profile.access_version, "status": profile.status,
+    }
+
+
+@router.get("/access")
+def list_staff_access(current_user: Annotated[User, Depends(require_principal)], db: Annotated[Session, Depends(get_db)]):
+    rows = _access_rows(db, current_user).order_by(User.first_name, User.last_name, User.id)
+    return [_access_record(user, profile) for user, profile in rows]
+
+
+@router.put("/access/{staff_id}")
+def set_staff_access(staff_id: UUID, data: StaffAccessUpdate, current_user: Annotated[User, Depends(require_principal)],
+                     db: Annotated[Session, Depends(get_db)]):
+    row = _access_rows(db, current_user).filter(User.id == staff_id).with_for_update().first()
+    if row is None:
+        raise HTTPException(404, "Staff member is no longer available for access changes.")
+    user, profile = row
+    if data.access_version != profile.access_version:
+        raise HTTPException(409, "Access changed. Reload and review the current settings.")
+    profile.timetable_level = data.timetable_level
+    profile.manage_staff = data.manage_staff
+    profile.access_version += 1
+    record = _access_record(user, profile)
+    db.commit()
+    logger.info("Staff access updated principal=%s staff=%s level=%s manage_staff=%s version=%s",
+                current_user.id, staff_id, data.timetable_level, data.manage_staff, record["access_version"])
+    return record
 
 
 # ---------------------------------------------------------------------------
@@ -126,15 +177,7 @@ def create_staff(
     setup_url = f"{settings.FRONTEND_URL}/login/setup?token={raw_token}"
 
     # Check Principal's email setup
-    smtp_config = (
-        db.query(SmtpConfiguration)
-        .filter(
-            SmtpConfiguration.admin_id == current_user.id,
-            SmtpConfiguration.deleted_at.is_(None),
-            SmtpConfiguration.is_active.is_(True),
-        )
-        .first()
-    )
+    smtp_config = school_invitation_smtp(db, require_school_id(current_user))
 
     email_sent = False
     email_error = None
@@ -216,7 +259,6 @@ def preview_bulk_staff(
     return parse_and_validate_file(
         file_bytes=file_bytes,
         school_id=school_id,
-        admin_id=current_user.id,
         db=db,
     )
 
@@ -393,15 +435,7 @@ def resend_staff_setup(
     user, raw_token = service.resend_staff_setup_token(staff_id=staff_id, school_id=require_school_id(current_user))
     setup_url = f"{settings.FRONTEND_URL}/login/setup?token={raw_token}"
 
-    smtp_config = (
-        db.query(SmtpConfiguration)
-        .filter(
-            SmtpConfiguration.admin_id == current_user.id,
-            SmtpConfiguration.deleted_at.is_(None),
-            SmtpConfiguration.is_active.is_(True),
-        )
-        .first()
-    )
+    smtp_config = school_invitation_smtp(db, require_school_id(current_user))
 
     email_sent = False
     if smtp_config and smtp_config.is_active and smtp_config.smtp_host:

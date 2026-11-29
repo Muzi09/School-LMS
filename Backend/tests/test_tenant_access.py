@@ -1,5 +1,6 @@
 from datetime import date
 from uuid import uuid4
+import pytest
 
 from fastapi.testclient import TestClient
 
@@ -34,11 +35,104 @@ def _user(db, role, school_id, name, password_hash=None):
     return user
 
 
+def _finish_free_schedule(db, school_id, timetable, teacher):
+    from app.models import Section
+    from app.models.timetable import TimetablePeriod
+    db.query(Section).filter_by(school_id=school_id).one().class_teacher_id = teacher.id
+    db.query(TimetablePeriod).filter_by(timetable_id=timetable.id, is_break=False).update({"period_type": "FREE"})
+    db.commit()
+
+
 def _client(db):
     def override():
         yield db
     app.dependency_overrides[get_db] = override
     return TestClient(app, base_url=ORIGIN)
+
+
+@pytest.mark.parametrize("deactivate_before_setup", [False, True])
+def test_pending_grants_at_first_login(db, school, school_actor, deactivate_before_setup):
+    from app.api.deps import get_user_repository, get_user_service
+
+    teacher = _user(db, UserRole.STAFF, school.id, "Invited")
+    teacher.staff_profile.status = "PENDING_ACTIVATION"
+    token, _ = get_user_service(get_user_repository(db), db).generate_staff_setup_token(teacher.id)
+    db.commit()
+    principal = {"Authorization": f"Bearer {create_access_token({'sub': str(school_actor.id)})}"}
+    access = f"/api/v1/staff/access/{teacher.id}"
+    status = f"/api/v1/staff/{teacher.id}/status"
+    grant = {"manage_staff": True, "timetable_level": 2, "access_version": 0}
+    password = "synthetic setup password"
+    try:
+        with _client(db) as client:
+            def roster():
+                return {row["id"]: row for row in client.get("/api/v1/staff/access", headers=principal).json()}
+
+            assert roster()[str(teacher.id)]["status"] == "PENDING_ACTIVATION"
+            assert client.put(access, headers=principal, json=grant).status_code == 200
+            if deactivate_before_setup:
+                assert client.patch(status, headers=principal, json={"is_active": False}).status_code == 200
+                assert str(teacher.id) not in roster()
+                assert client.put(access, headers=principal, json=grant).status_code == 404
+                assert client.patch(status, headers=principal, json={"is_active": True}).status_code == 200
+                assert client.put(access, headers=principal, json={**grant, "access_version": 1}).status_code == 409
+            assert client.post("/api/v1/staff/setup", json={"token": token, "password": password}).status_code == 200
+            assert roster()[str(teacher.id)]["status"] == "ACTIVE"
+            login = client.post("/api/v1/auth/login", json={"email": teacher.email, "password": password})
+            assert login.status_code == 200
+            permissions = set(login.json()["user"]["permissions"])
+            elevated = {"MANAGE_TIMETABLE", "EXPORT_TIMETABLE", "MANAGE_STAFF"}
+            assert permissions & elevated == (set() if deactivate_before_setup else elevated)
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+
+
+def test_staff_access_grants_and_revocation_apply_to_existing_session(db, school, school_actor):
+    from app.services.timetable_service import TimetableService
+
+    teacher = _user(db, UserRole.STAFF, school.id, "Coordinator")
+    other = School(name="Other school", code=f"OTHER-{uuid4().hex[:8]}", setup_completed=True)
+    db.add(other)
+    db.flush()
+    outsider = _user(db, UserRole.STAFF, other.id, "Outside")
+    timetable = TimetableService(db).get_active_timetable(school.id)
+    admin = {"Authorization": f"Bearer {create_access_token({'sub': str(school_actor.id)})}"}
+    staff = {"Authorization": f"Bearer {create_access_token({'sub': str(teacher.id)})}"}
+    path = f"/api/v1/staff/access/{teacher.id}"
+    export = f"/api/v1/timetable/{timetable.id}/export-excel"
+    grant = {"manage_staff": False, "timetable_level": 1, "access_version": 0}
+    try:
+        with _client(db) as client:
+            assert client.get("/api/v1/staff/access", headers=staff).status_code == 403
+            assert client.get("/api/v1/students", headers=staff).status_code == 403
+            assert client.put(path, headers=staff, json=grant).status_code == 403
+            assert client.put(f"/api/v1/staff/access/{outsider.id}", headers=admin, json=grant).status_code == 404
+            assert client.post(export, headers=staff, json={}).status_code == 403
+            assert client.put(path, headers=admin, json=grant).status_code == 200
+            assert client.post(export, headers=staff, json={}).status_code == 400
+            _finish_free_schedule(db, school.id, timetable, teacher)
+            TimetableService(db).publish_timetable(school.id, timetable.id, school_actor.id, timetable.version)
+            assert client.post(export, headers=staff, json={}).status_code == 200
+            assert "EXPORT_TIMETABLE" in client.get("/api/v1/auth/me", headers=staff).json()["permissions"]
+            assert client.put(path, headers=admin, json=grant).status_code == 409
+            grant.update(access_version=1, timetable_level=2, manage_staff=True)
+            assert client.put(path, headers=admin, json=grant).status_code == 200
+            assert client.get("/api/v1/staff", headers=staff).status_code == 200
+            assert "MANAGE_TIMETABLE" in client.get("/api/v1/auth/me", headers=staff).json()["permissions"]
+            grant.update(access_version=2, timetable_level=0, manage_staff=False)
+            assert client.put(path, headers=admin, json=grant).status_code == 200
+            assert client.post(export, headers=staff, json={}).status_code == 403
+            assert client.get("/api/v1/staff", headers=staff).status_code == 403
+            grant.update(access_version=3, timetable_level=2, manage_staff=True)
+            assert client.put(path, headers=admin, json=grant).status_code == 200
+            teacher.is_active = False
+            db.commit()
+            teacher.is_active = True
+            db.commit()
+            db.expire_all()
+            assert "EXPORT_TIMETABLE" not in client.get("/api/v1/auth/me", headers=staff).json()["permissions"]
+    finally:
+        app.dependency_overrides.pop(get_db, None)
 
 
 def test_class_teacher_assignment_is_returned_to_both_timetable_views(db, school, school_actor):
@@ -187,6 +281,38 @@ def test_browser_session_is_opaque_and_revoked_on_sign_out(db, school):
         client.close()
 
 
+def test_mobile_sign_in_and_sign_out_for_school_roles(db, school):
+    password = "synthetic mobile test password"
+    digest = hash_password(password)
+    try:
+        with _client(db) as client:
+            for role in (UserRole.PRINCIPAL, UserRole.STAFF, UserRole.STUDENT):
+                user = _user(db, role, school.id, role.name, digest)
+                credentials = {"email": user.email, "password": password}
+                headers = {"X-LMS-Session": "mobile"}
+                signed_in = client.post("/api/v1/auth/login", json=credentials, headers=headers)
+                if role == UserRole.STUDENT:
+                    assert signed_in.status_code == 403
+                    continue
+                assert signed_in.status_code == 200, signed_in.text
+                result = signed_in.json()
+                assert result["user"]["role"] == role
+                assert result["user"]["school_name"] == school.name
+                assert result["expires_in"] > 0
+                assert "set-cookie" not in signed_in.headers
+                auth = {"Authorization": "Bearer " + result["access_token"]}
+                assert client.get("/api/v1/auth/me", headers=auth).json()["id"] == str(user.id)
+                if role == UserRole.STAFF:
+                    user.staff_profile.is_academic = False
+                    db.commit()
+                    assert client.get("/api/v1/auth/me", headers=auth).status_code == 200
+                    assert client.post("/api/v1/auth/login", json=credentials, headers=headers).status_code == 200
+                assert client.post("/api/v1/auth/logout", headers=auth).status_code == 204
+                assert client.get("/api/v1/auth/me", headers=auth).status_code == 401
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+
+
 def test_chat_rest_retry_returns_the_same_message(db, school, school_actor):
     staff = _user(db, UserRole.STAFF, school.id, "Colleague")
     headers = {"Authorization": f"Bearer {create_access_token({'sub': str(school_actor.id)})}"}
@@ -221,6 +347,8 @@ def test_publish_requires_the_reviewed_draft_version(db, school, school_actor):
         stale = client.post(f"{url}/publish", params={"expected_version": reviewed}, headers=headers)
         assert stale.status_code == 409
         current = client.get(f"{url}/publish-diff", headers=headers).json()["current_version"]
+        assert client.post(f"{url}/publish", params={"expected_version": current}, headers=headers).status_code == 400
+        _finish_free_schedule(db, school.id, timetable, _user(db, UserRole.STAFF, school.id, "Teacher"))
         success = client.post(f"{url}/publish", params={"expected_version": current}, headers=headers)
         assert success.status_code == 200
         assert client.post(f"{url}/publish", params={"expected_version": current}, headers=headers).status_code == 409

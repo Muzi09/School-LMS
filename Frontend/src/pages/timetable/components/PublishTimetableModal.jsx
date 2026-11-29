@@ -1,3 +1,4 @@
+import { sectionDisplayName } from "@/lib/sectionNames"
 import { useState } from "react"
 import {
   Send,
@@ -112,7 +113,7 @@ export function PublishTimetableModal({
                     Publication Blocked: {effectiveConflictCount} {effectiveConflictCount === 1 ? "Conflict" : "Conflicts"} Detected
                   </h4>
                   <p className="text-xs text-destructive/90 leading-relaxed">
-                    This timetable contains unresolved schedule conflicts (faculty double-booked in multiple classrooms at the same time). Timetables cannot be published until all conflicts are resolved.
+                    Complete the missing school assignments and resolve the draft timetable issues before publishing.
                   </p>
                 </div>
               </div>
@@ -123,14 +124,9 @@ export function PublishTimetableModal({
                     Conflict details:
                   </span>
                   <ul className="text-xs space-y-1 list-disc list-inside text-destructive/90">
-                    {diffData.conflicts_summary.slice(0, 5).map((msg, i) => (
-                      <li key={i} className="truncate">{msg}</li>
+                    {diffData.conflicts_summary.map((msg, i) => (
+                      <li key={i} className="break-words">{msg}</li>
                     ))}
-                    {diffData.conflicts_summary.length > 5 && (
-                      <li className="italic">
-                        ...and {diffData.conflicts_summary.length - 5} more conflict(s).
-                      </li>
-                    )}
                   </ul>
                 </div>
               )}
@@ -269,19 +265,19 @@ export function PublishTimetableModal({
                               {t.added_slots?.map((slot, idx) => (
                                 <div key={`add_${idx}`} className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
                                   <Plus className="size-3 shrink-0" />
-                                  <span>{slot.day_of_week} P{slot.period_number}: {slot.subject_name} ({slot.class_name} {slot.section_name})</span>
+                                  <span>{slot.day_of_week} P{slot.period_number}: {slot.subject_name} ({slot.class_name} {sectionDisplayName(slot.section_name)})</span>
                                 </div>
                               ))}
                               {t.removed_slots?.map((slot, idx) => (
                                 <div key={`rem_${idx}`} className="flex items-center gap-1.5 text-destructive">
                                   <Minus className="size-3 shrink-0" />
-                                  <span>{slot.day_of_week} P{slot.period_number}: {slot.subject_name} ({slot.class_name} {slot.section_name})</span>
+                                  <span>{slot.day_of_week} P{slot.period_number}: {slot.subject_name} ({slot.class_name} {sectionDisplayName(slot.section_name)})</span>
                                 </div>
                               ))}
                               {t.modified_slots?.map((slot, idx) => (
                                 <div key={`mod_${idx}`} className="flex items-center gap-1.5 text-blue-600 dark:text-blue-400">
                                   <RefreshCw className="size-3 shrink-0" />
-                                  <span>{slot.day_of_week} P{slot.period_number}: {slot.subject_name} ({slot.class_name} {slot.section_name})</span>
+                                  <span>{slot.day_of_week} P{slot.period_number}: {slot.subject_name} ({slot.class_name} {sectionDisplayName(slot.section_name)})</span>
                                 </div>
                               ))}
                             </div>

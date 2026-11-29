@@ -697,6 +697,7 @@ class TimetableInsightsResponse(BaseModel):
 
 
 class TimetableExportRequest(BaseModel):
+    published_version: Optional[int] = None
     scope: Literal["classwise", "teacherwise", "both"] = "both"
     wing_ids: Optional[List[UUID]] = None
     class_ids: Optional[List[UUID]] = None

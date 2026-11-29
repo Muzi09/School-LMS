@@ -480,7 +480,10 @@ export function StaffFormModal({ isOpen, onClose, staff = null }) {
                     value={formik.values.date_of_birth}
                     onChange={(dateStr) => {
                       formik.setFieldValue("date_of_birth", dateStr)
-                      formik.setFieldTouched("date_of_birth", true, true)
+                      // setFieldValue validates the newly selected value. Mark the
+                      // field as touched without triggering a second validation
+                      // against Formik's still-batched previous value.
+                      formik.setFieldTouched("date_of_birth", true, false)
                     }}
                     placeholder="YYYY-MM-DD"
                   />

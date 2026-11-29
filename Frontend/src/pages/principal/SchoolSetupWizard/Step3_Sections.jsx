@@ -1,3 +1,4 @@
+import { sectionDisplayName } from "@/lib/sectionNames"
 import { createPortal } from "react-dom"
 import { RotateCcw, Plus, GripVertical, Check, X, Edit3, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -216,7 +217,7 @@ export function Step3Sections({
 
                       {/* Section Name */}
                       <span className="text-xs font-semibold text-foreground truncate flex-1 min-w-0 px-1.5 text-left">
-                        {sec}
+                        {sectionDisplayName(sec)}
                       </span>
 
                       {/* Action Buttons */}
@@ -225,8 +226,8 @@ export function Step3Sections({
                           type="button"
                           onClick={() => handleStartEditSection(clsName, secIdx, sec)}
                           className="size-6 rounded-md hover:bg-muted hover:text-foreground text-muted-foreground flex items-center justify-center transition-colors cursor-pointer"
-                          title={`Edit ${sec}`}
-                          aria-label={`Edit ${sec}`}
+                          title={`Edit ${sectionDisplayName(sec)}`}
+                          aria-label={`Edit ${sectionDisplayName(sec)}`}
                         >
                           <Edit3 className="size-3" />
                         </button>
@@ -234,8 +235,8 @@ export function Step3Sections({
                           type="button"
                           onClick={() => handleDeleteSectionFromClass(clsName, secIdx)}
                           className="size-6 rounded-md hover:bg-destructive/10 hover:text-destructive text-muted-foreground flex items-center justify-center transition-colors cursor-pointer"
-                          title={`Delete ${sec}`}
-                          aria-label={`Delete ${sec}`}
+                          title={`Delete ${sectionDisplayName(sec)}`}
+                          aria-label={`Delete ${sectionDisplayName(sec)}`}
                         >
                           <Trash2 className="size-3" />
                         </button>

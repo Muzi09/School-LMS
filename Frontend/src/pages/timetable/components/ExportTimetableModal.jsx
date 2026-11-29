@@ -1,3 +1,4 @@
+import { sectionDisplayName } from "@/lib/sectionNames"
 import { useState, useMemo, useEffect } from "react"
 import {
   FileSpreadsheet,
@@ -22,6 +23,7 @@ import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 
 export function ExportTimetableModal({
+  publishedVersion = undefined,
   isOpen,
   onClose,
   timetable,
@@ -76,8 +78,9 @@ export function ExportTimetableModal({
     const q = classSearch.toLowerCase().trim()
     return filteredSectionsByWing.filter((s) => {
       const clsName = (s.class_name || "").toLowerCase()
-      const secName = (s.name || "").toLowerCase()
-      return clsName.includes(q) || secName.includes(q) || `${clsName} ${secName}`.includes(q)
+      const storedName = (s.name || "").toLowerCase()
+      const displayName = sectionDisplayName(s.name).toLowerCase()
+      return `${clsName} ${displayName}`.includes(q) || `${clsName} ${storedName}`.includes(q)
     })
   }, [filteredSectionsByWing, classSearch])
 
@@ -163,6 +166,7 @@ export function ExportTimetableModal({
 
     try {
       const payload = {
+        published_version: publishedVersion,
         scope,
         wing_ids: selectedWingId && selectedWingId !== "ALL" ? [selectedWingId] : null,
         section_ids: exportSectionIds,
@@ -372,7 +376,7 @@ export function ExportTimetableModal({
               <div className="max-h-36 overflow-y-auto p-1.5 grid grid-cols-2 sm:grid-cols-4 gap-1.5 border border-border/50 rounded-lg bg-muted/15 scrollbar-thin">
                 {displayedSections.map((sec) => {
                   const isSelected = selectedSectionIds.has(sec.id)
-                  const label = `${sec.class_name || "Class"} ${sec.name}`
+                  const label = `${sec.class_name || "Class"} ${sectionDisplayName(sec.name)}`
                   return (
                     <button
                       key={sec.id}

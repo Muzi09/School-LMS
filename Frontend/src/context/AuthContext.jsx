@@ -64,6 +64,33 @@ export function AuthProvider({ children }) {
     }
   }, [commitUser])
 
+  useEffect(() => {
+    if (user?.role !== 2) return
+    let cancelled = false
+    let pending = false
+    const refresh = async () => {
+      if (pending || document.hidden) return
+      const generation = transition.current
+      pending = true
+      try {
+        const latest = await authService.getMe()
+        if (!cancelled && generation === transition.current && latest.id === user.id &&
+            JSON.stringify(latest.permissions) !== JSON.stringify(user.permissions)) commitUser(latest)
+      } catch {
+        // Protected requests always check current grants on the server.
+      } finally {
+        pending = false
+      }
+    }
+    window.addEventListener("focus", refresh)
+    const timer = window.setInterval(refresh, 15000)
+    return () => {
+      cancelled = true
+      window.removeEventListener("focus", refresh)
+      window.clearInterval(timer)
+    }
+  }, [user, commitUser])
+
   const login = useCallback(async (email, password) => {
     const requestId = ++transition.current
     const result = await authService.login(email, password)

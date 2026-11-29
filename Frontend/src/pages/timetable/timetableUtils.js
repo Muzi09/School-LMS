@@ -1,3 +1,4 @@
+import { sectionDisplayName } from "@/lib/sectionNames"
 /**
  * Timetable Utility Functions & Color Helpers
  */
@@ -142,7 +143,7 @@ export function formatClassSection(sec, fallbackClassName = "") {
     return clsStr
   }
 
-  const cleanSec = rawSec.replace(/^section\s+/i, "").trim()
+  const cleanSec = sectionDisplayName(rawSec)
   const formattedCls = formatCls(rawClass)
 
   if (!formattedCls) return cleanSec || "another section"

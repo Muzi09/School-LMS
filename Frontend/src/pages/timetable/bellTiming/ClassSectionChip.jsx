@@ -1,3 +1,4 @@
+import { sectionDisplayName } from "@/lib/sectionNames"
 import { cn } from "@/lib/utils"
 
 export function ClassSectionChip({
@@ -16,10 +17,10 @@ export function ClassSectionChip({
           ? theme.chipActive
           : theme.chip
       )}
-      title={`Section ${section.name} (Click to move)`}
-      aria-label={`Section ${section.name}`}
+      title={`Move ${sectionDisplayName(section.name)}`}
+      aria-label={`Section ${sectionDisplayName(section.name)}`}
     >
-      {section.name}
+      {sectionDisplayName(section.name)}
     </button>
   )
 }

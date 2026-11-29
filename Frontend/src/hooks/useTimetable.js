@@ -212,6 +212,7 @@ export function usePublishTimetable() {
     onSuccess: (_, { timetableId }) => {
       queryClient.invalidateQueries({ queryKey: timetableKeys.timetables() })
       queryClient.invalidateQueries({ queryKey: timetableKeys.activeTimetable() })
+      queryClient.invalidateQueries({ queryKey: ["timetable", "published"] })
       queryClient.invalidateQueries({ queryKey: ["timetable", "publish-diff", timetableId] })
       queryClient.invalidateQueries({ queryKey: timetableKeys.all })
     },

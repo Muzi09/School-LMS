@@ -1,3 +1,4 @@
+import { sectionDisplayName } from "@/lib/sectionNames"
 import { useState, useMemo, useEffect } from "react"
 import {
   Trash2,
@@ -11,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Combobox } from "@/components/ui/combobox"
 import { InlineEditInput } from "./InlineEditInput"
+import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 
 const SUBJECT_COLORS = [
@@ -98,12 +100,16 @@ function SingleClassCard({
 
   const handleStartRenameSection = (sec) => {
     setEditingSectionId(sec.id)
-    setEditingSectionName(sec.name)
+    setEditingSectionName(sectionDisplayName(sec.name))
   }
 
   const handleSaveRenameSection = (sec) => {
-    const trimmed = editingSectionName.trim()
-    if (trimmed && trimmed !== sec.name) {
+    const trimmed = sectionDisplayName(editingSectionName)
+    if (trimmed && trimmed !== sectionDisplayName(sec.name)) {
+      if (schoolClass.sections?.some(other => other.id !== sec.id && sectionDisplayName(other.name).toLowerCase() === trimmed.toLowerCase())) {
+        toast.error(`Section '${trimmed}' already exists in ${schoolClass.name}.`)
+        return
+      }
       onRenameSection(schoolClass.id, sec.id, trimmed)
     }
     setEditingSectionId(null)
@@ -235,7 +241,7 @@ function SingleClassCard({
                       <>
                         <div className="flex items-center gap-1.5">
                           <span className="text-xs font-bold text-foreground uppercase tracking-wide">
-                            {sec.name}
+                            {sectionDisplayName(sec.name)}
                           </span>
                           <RoomLabel room={sec.room_number} />
                           <span className="text-[10px] font-mono text-muted-foreground px-1.5 py-0.2 rounded bg-muted font-bold">

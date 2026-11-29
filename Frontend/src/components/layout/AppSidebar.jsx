@@ -40,7 +40,8 @@ import { hasPermission } from "@/lib/permissions"
 import { useQuery } from "@tanstack/react-query"
 import { getPrincipalEmailSetupApi } from "@/api/principalEmailService"
 import { PrincipalEmailSetupModal } from "@/pages/principal/PrincipalEmailSetupModal"
-import schoolLogo from "@/assets/ideal-school-logo.png"
+import { SchoolLogo } from "@/components/common/SchoolLogo"
+import { getSchoolDisplayName, getUserRoleLabel } from "@/lib/schoolBranding"
 
 export function AppSidebar({ ...props }) {
   const location = useLocation()
@@ -75,7 +76,7 @@ export function AppSidebar({ ...props }) {
   const currentUser = {
     name: user ? `${user.first_name} ${user.last_name}` : "School Admin",
     email: user?.email || "admin@school-lms.edu",
-    role: user?.role === 1 ? "Principal" : user?.role === 2 ? "Staff" : "School Admin",
+    role: getUserRoleLabel(user),
     avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
     initials: user ? `${user.first_name?.[0] || ""}${user.last_name?.[0] || ""}` : "SA",
   }
@@ -84,14 +85,11 @@ export function AppSidebar({ ...props }) {
     if (url === "/") {
       return location.pathname === "/"
     }
-    return location.pathname.startsWith(url)
+    return location.pathname === url || location.pathname.startsWith(`${url}/`)
   }
 
-  const emblemUrl = user?.school_emblem_url
-    ? user.school_emblem_url.startsWith("http")
-      ? user.school_emblem_url
-      : user.school_emblem_url
-    : null
+  const emblemUrl = user?.school_emblem_url || null
+  const schoolName = getSchoolDisplayName(user)
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border bg-sidebar" {...props}>
@@ -105,22 +103,15 @@ export function AppSidebar({ ...props }) {
             }}
             className="flex items-center gap-2.5 flex-1 min-w-0 group-data-[collapsible=icon]:justify-center"
           >
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white dark:bg-card shadow-xs ring-1 ring-border/80 p-0.5 overflow-hidden transition-transform hover:scale-105">
-              <img
-                src={emblemUrl || schoolLogo}
-                alt={user?.school_name || "Ideal International School"}
-                className="size-full object-contain rounded-full"
-                onError={(e) => {
-                  e.currentTarget.src = schoolLogo
-                }}
-              />
-            </div>
+            <SchoolLogo
+              src={emblemUrl}
+              alt={schoolName}
+              className="size-9 transition-transform hover:scale-105"
+            />
             {!isCollapsed && (
               <div className="flex flex-col overflow-hidden text-left">
                 <span className="truncate text-sm font-semibold tracking-tight text-sidebar-foreground">
-                  {user?.school_name && user.school_name !== "Apex Academy"
-                    ? user.school_name
-                    : "Ideal International School"}
+                  {schoolName}
                 </span>
               </div>
             )}
@@ -143,7 +134,7 @@ export function AppSidebar({ ...props }) {
         {sidebarNavGroups.map((group) => {
           const visibleItems = group.items.filter((item) => {
             if (!item.permission) return true
-            return hasPermission(user?.role, item.permission)
+            return hasPermission(user, item.permission)
           })
           if (visibleItems.length === 0) return null
 

@@ -442,7 +442,7 @@ export function Combobox({
             onMouseDown={(e) => e.stopPropagation()}
             onKeyDown={(event) => {
               event.stopPropagation()
-              if (event.target.tagName !== "INPUT" || ["Escape", "Tab", "ArrowDown", "ArrowUp", "Enter"].includes(event.key)) {
+              if (!(event.target instanceof HTMLInputElement) || ["Escape", "Tab", "ArrowDown", "ArrowUp", "Enter"].includes(event.key)) {
                 handleKeyDown(event)
               }
             }}
