@@ -51,11 +51,27 @@ describe("SchoolLogo and header/login placement", () => {
 
     const emailInput = screen.getByLabelText("Email address")
     const passwordInput = screen.getByLabelText("Password")
+    const signInButton = screen.getByRole("button", { name: /Sign In/i })
+
     expect(emailInput.getAttribute("type")).toBe("email")
     expect(passwordInput.getAttribute("type")).toBe("password")
     expect(screen.queryByRole("button", { name: "Show password" })).toBeNull()
 
+    // Dimmed/disabled initially and no "required" warnings on blur
+    expect(signInButton.disabled).toBe(true)
+    expect(signInButton.className).toContain("opacity-45")
+    fireEvent.blur(emailInput)
+    fireEvent.blur(passwordInput)
+    expect(screen.queryByText(/required/i)).toBeNull()
+
+    // Still dimmed when only one field is filled
+    fireEvent.change(emailInput, { target: { value: "principal@school.edu" } })
+    expect(signInButton.disabled).toBe(true)
+
     fireEvent.change(passwordInput, { target: { value: "secret123" } })
+    expect(signInButton.disabled).toBe(false)
+    expect(signInButton.className).not.toContain("opacity-45")
+
     const toggleBtn = screen.getByRole("button", { name: "Show password" })
     fireEvent.click(toggleBtn)
     expect(passwordInput.getAttribute("type")).toBe("text")

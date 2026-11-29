@@ -144,8 +144,12 @@ export function PrincipalLogin() {
     },
   })
 
-  const emailError = formik.touched.email ? formik.errors.email : null
-  const passwordError = formik.touched.password ? formik.errors.password : null
+  const hasBothCredentials =
+    formik.values.email.trim().length > 0 && formik.values.password.trim().length > 0
+  const isSubmitDisabled = !hasBothCredentials || isSubmitting
+  const emailError =
+    formik.touched.email && formik.values.email.trim().length > 0 ? formik.errors.email : null
+  const passwordError = null
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-background relative overflow-hidden">
@@ -279,8 +283,14 @@ export function PrincipalLogin() {
 
             <Button
               type="submit"
-              disabled={isSubmitting}
-              className="w-full h-11 text-sm font-semibold rounded-xl bg-gradient-to-r from-[#312e73] to-[#433fa0] hover:from-[#26235c] hover:to-[#373389] text-white shadow-lg shadow-[#312e73]/25 transition-all mt-2 cursor-pointer"
+              disabled={isSubmitDisabled}
+              isDisabled={isSubmitDisabled}
+              className={cn(
+                "w-full h-11 text-sm font-semibold rounded-xl bg-gradient-to-r from-[#312e73] to-[#433fa0] text-white transition-all mt-2",
+                isSubmitDisabled
+                  ? "opacity-45 shadow-none cursor-not-allowed"
+                  : "hover:from-[#26235c] hover:to-[#373389] shadow-lg shadow-[#312e73]/25 cursor-pointer"
+              )}
             >
               {isSubmitting ? (
                 <span className="flex items-center gap-2">
