@@ -41,6 +41,8 @@ On the Poco F7 in Chrome, opening the old deployed web composer with the Android
 
 A further phone check exposed a focus scroll case: Chrome moved the visual viewport down while keeping the document at scroll position zero, which placed the composer above the keyboard with a large blank area below it. The layout now tracks both `visualViewport.height` and `visualViewport.offsetTop`, including viewport scroll events. The regression test covers keyboard opening, movement, closing, and desktop width.
 
+Commit `dd3196b` was deployed to Lightsail as a frontend-only Caddy image after the focused test, lint, both typechecks, and production build passed. The Caddy service became healthy and HTTPS `/health/ready` returned 200; the prior image is tagged `school-lms-caddy:pre-viewport-offset-20261207`. On the Poco F7, opening the principal-to-staff chat, focusing the composer, typing, dismissing the keyboard, and refocusing kept messages, composer, and keyboard aligned. The draft was cleared without sending.
+
 After the local fixes, frontend lint, both typechecks, the production build, `test_chat_date.js`, and the focused chat/layout tests passed. The full coverage run passed with one worker (20 files, 139 tests); the first parallel run failed while starting workers on Windows. The headless Antigravity review could not produce a result because it requested an MCP permission denied by the read-only session settings.
 
 ## Antigravity review
