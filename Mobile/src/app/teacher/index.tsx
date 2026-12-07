@@ -16,6 +16,7 @@ import {
   ChevronRight,
   CalendarDays,
   Radio,
+  Users,
 } from 'lucide-react-native';
 
 // ─── Design Tokens ───────────────────────────────────────────────────
@@ -117,7 +118,7 @@ export default function TeacherHomeScreen() {
         </View>
 
         <View style={styles.quickGrid}>
-          {QUICK_ACCESS.map((item) => (
+          {[...QUICK_ACCESS, ...(user?.permissions?.includes('MANAGE_STAFF') ? [{ key: 'staff', label: 'Manage Staff', Icon: Users, bg: '#EDE9FE', fg: '#6D28D9', route: '/manage-staff' }] : [])].map((item) => (
             <TouchableOpacity
               key={item.key}
               activeOpacity={0.8}

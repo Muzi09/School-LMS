@@ -38,6 +38,19 @@ export const authService = {
     return await apiClient.get("/auth/me")
   },
 
+  /** @returns {Promise<Record<string, any>>} */
+  getProfile: async () => {
+    return await apiClient.get("/auth/profile")
+  },
+
+  /**
+   * @param {{ current_password: string, new_password: string, confirm_password: string }} payload
+   * @returns {Promise<{ message: string }>}
+   */
+  changePassword: async (payload) => {
+    return await apiClient.post("/auth/change-password", payload)
+  },
+
   /**
    * @param {string} token
    * @returns {Promise<{ user_id: string, first_name: string, last_name: string, email: string, login_mobile: string, is_valid: boolean, message: string }>}

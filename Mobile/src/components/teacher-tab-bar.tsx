@@ -18,6 +18,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
+import { useRouter } from 'expo-router';
 
 import { Colors, Spacing, TabBarHeight } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -101,9 +102,8 @@ function TabButton({
 
 export default function TeacherTabBar({
   state,
-  descriptors,
-  navigation,
 }: any) {
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -133,14 +133,8 @@ export default function TeacherTabBar({
         const isFocused = state.index === index;
 
         const onPress = () => {
-          const event = navigation.emit({
-            type: 'tabPress',
-            target: route.key,
-            canPreventDefault: true,
-          });
-
-          if (!isFocused && !event.defaultPrevented) {
-            navigation.navigate(route.name);
+          if (!isFocused) {
+            router.navigate(route.name === 'chat' ? '/teacher/chat' : '/teacher');
           }
         };
 

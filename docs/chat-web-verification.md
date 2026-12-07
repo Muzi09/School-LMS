@@ -1,0 +1,46 @@
+# Web chat verification
+
+The first milestone is a working web chat before mobile parity work. Review direct messages, groups, broadcasts, message history, send and retry, read receipts, typing and presence, reconnect, and group membership changes.
+
+## Local checks
+
+On 5 December 2026, the focused chat tests passed (3 files, 7 tests), backend chat contract and connection tests passed (6 passed, 1 skipped), frontend lint passed, and a separate Vite production build passed. The two implicit `any` parameters in `src/api/staffService.js:142` were annotated, and the standard frontend typecheck now passes. The production build output was removed after verification.
+
+In a live Playwright browser pass, principal and staff signed in to separate isolated contexts at `http://localhost:5173`. A principal direct message appeared in the staff inbox with an unread count, persisted after a principal page reload, and changed from Delivered to Read after staff opened it. A staff reply appeared in the principal inbox while both contexts were open; opening it cleared the unread count. A subsequent principal session opened the staff-created broadcast and confirmed the recipient sees its history and a read-only notice with no composer. Starting the frontend at `127.0.0.1:5173` produced `Untrusted request origin` on login because the backend is configured for `localhost:5173`; use the configured origin for local web testing. The initial unauthenticated `/auth/me` 401 console entries were expected before sign-in.
+
+The follow-up live pass used a synthetic 52-message group. The web screen loaded the first 50, then "Load older messages" revealed message 01 while retaining message 51. With browser networking disabled, a principal message was sent through the API; after networking was restored, it appeared in the open staff conversation without a page reload. A principal typing event appeared as "is typing..." in the web conversation. Backend socket checks confirmed typing start/stop and online/offline presence, and the group leave endpoint transferred ownership to the remaining member. Mobile group administration and leave were verified separately on the phone. The synthetic web group was removed from both test inboxes after inspection. The repeatable local probe is `scripts/chat-live-acceptance.py` and reads credentials from a path supplied at runtime; it contains no credentials.
+
+The staff web details panel also renamed a synthetic group, added the principal, showed two participants, removed the principal, showed one participant, and completed the "Confirm & Leave" flow. The group then disappeared from the staff inbox. This exercised web group administration and leave in addition to the backend ownership transfer and native transfer flow.
+
+Run frontend checks from `Frontend` using the installed Node dependencies:
+
+```powershell
+npm run lint -- --max-warnings=0
+npm run typecheck
+npm run test -- src/pages/chat/ChatPage.test.jsx src/hooks/useChatSocket.test.jsx src/api/chatService.test.js
+npm run build -- --outDir .chat-audit-build
+```
+
+Delete `.chat-audit-build` after reviewing the build result. The repository's tracked `Frontend/dist` has unrelated working changes; do not overwrite it for an audit.
+
+Run backend connection tests from `Backend` with the project environment:
+
+```powershell
+.\venv\Scripts\python.exe -m pytest tests/test_chat_connection_manager.py -q
+```
+
+The Redis broker test requires an isolated loopback `LMS_TEST_REDIS_URL`. Database tests require an isolated `LMS_TEST_DATABASE_URL`; do not point mutation tests at live data.
+
+## Antigravity review
+
+The installed CLI can review without taking control of the IDE window:
+
+```powershell
+.\scripts\verify-with-antigravity.ps1 -Check "Review the current web chat changes against the backend API and report concrete issues." -DiffPaths Backend/app/api/v1/endpoints/chat.py,Backend/app/services/chat_service.py,Backend/app/repositories/chat_repository.py,Frontend/src/pages/chat,Frontend/src/components/chat,Frontend/src/api/chatService.js,Frontend/src/hooks/useChatSocket.js -Timeout 10m
+```
+
+The script uses plan mode and a session-only settings file that denies commands and file writes. `-DiffPaths` embeds the selected tracked diff in the prompt, so Antigravity can review without local tool permissions or desktop control. It fails if a headless permission denial leaves the response empty. It requires an authenticated CLI session and network access. If the CLI reports an expired login, authenticate the CLI once in a normal terminal; the IDE sign in is a separate session. In a restricted Codex shell, run the review with approved network access. The sandbox placeholder proxy at `127.0.0.1:9` cannot reach Antigravity. The CLI settings stay in the repository and do not change your global Antigravity preferences.
+
+## Live acceptance
+
+Use synthetic staff and principal accounts in one isolated school. Verify send, receive, refresh persistence, same sender in two tabs, unread counts and read receipts, group and broadcast permissions, add/remove/leave, older history beyond 50 messages, reconnect, and error recovery. Record what was exercised; source review and unit tests alone do not establish live readiness.

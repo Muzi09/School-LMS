@@ -20,9 +20,9 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { DatePicker } from "@/components/ui/date-picker"
-import { useCreateStaff, useUpdateStaff } from "@/hooks/useStaff"
+import { useCreateStaff, useUpdateStaff, useUpdateStaffStatus } from "@/hooks/useStaff"
 import { getPrincipalEmailSetupApi } from "@/api/principalEmailService"
-import { generateStaffIdApi } from "@/api/staffService"
+import { generateStaffIdApi, previewStaffImpact } from "@/api/staffService"
 import { schoolConfigService } from "@/api/schoolConfigService"
 import { getStaffValidationSchema } from "@/validations"
 import { ModalHeader } from "@/components/common/ModalHeader"
@@ -37,6 +37,33 @@ export function StaffFormModal({ isOpen, onClose, staff = null }) {
   const createStaffMutation = useCreateStaff()
   const updateStaffMutation = useUpdateStaff()
   const [serverError, setServerError] = useState("")
+
+  const statusMutation = useUpdateStaffStatus()
+  const [review, setReview] = useState(null)
+  const [checking, setChecking] = useState(false)
+
+  async function preview(payload, deactivate = false) {
+    setChecking(true)
+    setServerError("")
+    try {
+      const impact = await previewStaffImpact(staff.id, deactivate ? { is_active: false } : { profile: payload.profile })
+      if (deactivate || Object.values(impact).some(items => Array.isArray(items) && items.length)) {
+        setReview({ payload, deactivate, impact })
+      } else {
+        await updateStaffMutation.mutateAsync({ staffId: staff.id, data: payload })
+        handleClose()
+      }
+    } catch (err) { setServerError(err.message || "Could not review staff changes.") }
+    finally { setChecking(false) }
+  }
+
+  async function confirmReview() {
+    try {
+      if (review.deactivate) await statusMutation.mutateAsync({ staffId: staff.id, isActive: false })
+      else await updateStaffMutation.mutateAsync({ staffId: staff.id, data: review.payload })
+      handleClose()
+    } catch (err) { setServerError(err.message || "Could not save staff changes.") }
+  }
 
   // Post-creation manual setup link states
   const [createdSetupUrl, setCreatedSetupUrl] = useState("")
@@ -129,8 +156,7 @@ export function StaffFormModal({ isOpen, onClose, staff = null }) {
         }
 
         if (isEdit) {
-          await updateStaffMutation.mutateAsync({ staffId: staff.id, data: payload })
-          handleClose()
+          await preview(payload)
         } else {
           const res = await createStaffMutation.mutateAsync(payload)
           const data = res?.data || res
@@ -157,6 +183,7 @@ export function StaffFormModal({ isOpen, onClose, staff = null }) {
   }
 
   const handleClose = () => {
+    setReview(null)
     setServerError("")
     setCreatedSetupUrl("")
     setCreatedStaffName("")
@@ -225,7 +252,18 @@ export function StaffFormModal({ isOpen, onClose, staff = null }) {
         />
 
         {/* POST-CREATION SETUP LINK BANNER (When email setup is not configured or email failed) */}
-        {createdSetupUrl ? (
+        {review ? <section aria-label="Staff change impact" className="space-y-4 overflow-y-auto p-6">
+          <h2 className="font-semibold">Review changes for {staff.first_name} {staff.last_name}</h2>
+          {Object.entries({ duties: "Class and subject duties", lessons: "Draft timetable lessons", published: "Last published timetable" }).map(([key, label]) =>
+            <div key={key}><h3 className="font-medium">{label}</h3>
+              {review.impact[key].length ? <ul className="list-disc pl-5">{review.impact[key].map((line, i) => <li key={i}>{line}</li>)}</ul> : <p>No affected assignments.</p>}
+            </div>)}
+          {review.impact.published.length > 0 && <p>Staff will see the published lessons until a revised timetable is published.</p>}
+          {review.deactivate && <p>Deactivation also clears delegated permissions.</p>}
+          {serverError && <p role="alert">{serverError}</p>}
+          <Button variant="outline" isDisabled={statusMutation.isPending || updateStaffMutation.isPending} onPress={() => setReview(null)}>Back to editing</Button>
+          <Button isDisabled={statusMutation.isPending || updateStaffMutation.isPending} onPress={confirmReview}>{review.deactivate ? "Confirm deactivation" : "Save changes"}</Button>
+        </section> : createdSetupUrl ? (
           <div className="p-6 sm:p-8 text-center space-y-5 overflow-y-auto">
             <div className="size-16 mx-auto rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 shadow-sm animate-in zoom-in-50 duration-200">
               <CheckCircle2 className="size-8" />
@@ -741,20 +779,21 @@ export function StaffFormModal({ isOpen, onClose, staff = null }) {
               </div>
             </div>
 
+            {isEdit && staff.is_active && <Button type="button" variant="outline" isDisabled={checking || isPending} onPress={() => preview(null, true)}>Deactivate staff account</Button>}
             {/* Modal Actions */}
             <div className="flex items-center justify-end gap-3 pt-4 border-t border-border/80">
               <Button
                 type="button"
                 variant="outline"
                 onClick={handleClose}
-                disabled={isPending}
+                isDisabled={checking || isPending}
                 className="h-10 px-5 text-sm font-medium rounded-xl cursor-pointer"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
-                disabled={isPending}
+                isDisabled={checking || isPending}
                 className="h-10 px-6 text-sm font-semibold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm cursor-pointer"
               >
                 {isPending ? (

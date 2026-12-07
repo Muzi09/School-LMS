@@ -104,6 +104,7 @@ def test_staff_access_grants_and_revocation_apply_to_existing_session(db, school
     try:
         with _client(db) as client:
             assert client.get("/api/v1/staff/access", headers=staff).status_code == 403
+            assert client.get("/api/v1/staff/options", headers=staff).status_code == 403
             assert client.get("/api/v1/students", headers=staff).status_code == 403
             assert client.put(path, headers=staff, json=grant).status_code == 403
             assert client.put(f"/api/v1/staff/access/{outsider.id}", headers=admin, json=grant).status_code == 404
@@ -118,6 +119,10 @@ def test_staff_access_grants_and_revocation_apply_to_existing_session(db, school
             grant.update(access_version=1, timetable_level=2, manage_staff=True)
             assert client.put(path, headers=admin, json=grant).status_code == 200
             assert client.get("/api/v1/staff", headers=staff).status_code == 200
+            options = client.get("/api/v1/staff/options", headers=staff)
+            assert options.status_code == 200
+            assert isinstance(options.json()["wings"], list)
+            assert all(set(wing) == {"id", "name"} for wing in options.json()["wings"])
             assert "MANAGE_TIMETABLE" in client.get("/api/v1/auth/me", headers=staff).json()["permissions"]
             grant.update(access_version=2, timetable_level=0, manage_staff=False)
             assert client.put(path, headers=admin, json=grant).status_code == 200

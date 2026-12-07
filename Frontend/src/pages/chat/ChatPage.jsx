@@ -9,6 +9,7 @@ import { UserSearchModal } from "@/components/chat/UserSearchModal"
 import { CreateGroupModal } from "@/components/chat/CreateGroupModal"
 import { CreateBroadcastModal } from "@/components/chat/CreateBroadcastModal"
 import { GroupDetailsSheet } from "@/components/chat/GroupDetailsSheet"
+import { toast } from "sonner"
 
 export function ChatPage() {
   const { user } = useAuth()
@@ -16,19 +17,40 @@ export function ChatPage() {
   const [activeConversationId, setActiveConversationId] = useState(null)
   const [messages, setMessages] = useState([])
   const [isLoadingConversations, setIsLoadingConversations] = useState(true)
+  const [conversationsError, setConversationsError] = useState("")
   const [isLoadingMessages, setIsLoadingMessages] = useState(false)
+  const [isLoadingOlder, setIsLoadingOlder] = useState(false)
+  const [nextCursor, setNextCursor] = useState(null)
+  const [messagesError, setMessagesError] = useState("")
+  const [messagesErrorKind, setMessagesErrorKind] = useState("history")
+  const activeConversationRef = useRef(null)
+  const loadVersionRef = useRef(0)
+  const historyVersionRef = useRef(0)
+  const messagesRef = useRef([])
+  const conversationsRef = useRef([])
+  const historyLoadedRef = useRef(false)
+  const conversationLoadVersionRef = useRef(0)
 
   // Modals & Sheets
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false)
   const [isGroupModalOpen, setIsGroupModalOpen] = useState(false)
   const [isBroadcastModalOpen, setIsBroadcastModalOpen] = useState(false)
   const [isDetailsSheetOpen, setIsDetailsSheetOpen] = useState(false)
+  const [detailsRefreshKey, setDetailsRefreshKey] = useState(0)
 
   const [isMobile, setIsMobile] = useState(() => typeof window !== "undefined" && window.innerWidth < 768)
   // Structure: { [conversationId]: { [userId]: userName } }
   const [typingByConversation, setTypingByConversation] = useState({})
-  const socketMarkReadRef = useRef(null)
+  const [presenceByUser, setPresenceByUser] = useState({})
   const safetyTimeoutsRef = useRef({})
+
+  useEffect(() => {
+    messagesRef.current = messages
+  }, [messages])
+
+  useEffect(() => {
+    conversationsRef.current = conversations
+  }, [conversations])
 
   // Track responsive screen size
   useEffect(() => {
@@ -42,16 +64,21 @@ export function ChatPage() {
   // Load initial conversations list
   useEffect(() => {
     let ignore = false
+    const version = ++conversationLoadVersionRef.current
     async function init() {
       try {
         const data = await chatService.getConversations()
-        if (!ignore) {
+        if (!ignore && conversationLoadVersionRef.current === version) {
           setConversations(data || [])
+          setConversationsError("")
           setIsLoadingConversations(false)
         }
       } catch (err) {
         console.error("Failed to load conversations:", err)
-        if (!ignore) setIsLoadingConversations(false)
+        if (!ignore && conversationLoadVersionRef.current === version) {
+          setConversationsError("Could not load conversations.")
+          setIsLoadingConversations(false)
+        }
       }
     }
     init()
@@ -61,54 +88,145 @@ export function ChatPage() {
   }, [])
 
   const reloadConversations = useCallback(async () => {
+    const version = ++conversationLoadVersionRef.current
     try {
       const data = await chatService.getConversations()
-      setConversations(data || [])
+      if (conversationLoadVersionRef.current === version) {
+        setConversations(data || [])
+        setConversationsError("")
+        setIsLoadingConversations(false)
+      }
     } catch (err) {
       console.error("Failed to reload conversations:", err)
+      if (conversationLoadVersionRef.current === version) {
+        setConversationsError("Could not refresh conversations.")
+        setIsLoadingConversations(false)
+      }
     }
   }, [])
 
   // Load messages when active conversation changes
-  const loadActiveMessages = useCallback(async (convId) => {
-    setIsLoadingMessages(true)
+  const loadActiveMessages = useCallback(async (convId, { preserveHistory = false } = {}) => {
+    const version = ++loadVersionRef.current
+    if (!preserveHistory) setIsLoadingMessages(true)
+    if (!preserveHistory || !messagesError) {
+      setMessagesError("")
+      setMessagesErrorKind("history")
+    }
     try {
-      const res = await chatService.getMessages(convId)
-      setMessages(res?.messages || [])
-      // Mark as read on server & socket
-      socketMarkReadRef.current?.(convId)
-      await chatService.markAsRead(convId)
-      // Clear unread badge locally
-      setConversations((prev) =>
-        prev.map((c) => (c.id === convId ? { ...c, unread_count: 0 } : c))
-      )
+      let res = await chatService.getMessages(convId)
+      let incoming = res?.messages || []
+      const known = preserveHistory
+        ? new Set(messagesRef.current.filter((message) => message.status !== "sending" && message.status !== "failed").map((message) => message.id))
+        : new Set()
+      let pages = 0
+      while (known.size && res?.has_more && res?.next_cursor && !incoming.some((message) => known.has(message.id)) && pages++ < 20) {
+        if (activeConversationRef.current !== convId || loadVersionRef.current !== version) return
+        res = await chatService.getMessages(convId, { before: res.next_cursor })
+        if (!res?.messages?.length) break
+        incoming = [...(res?.messages || []), ...incoming]
+      }
+      if (activeConversationRef.current !== convId || loadVersionRef.current !== version) return
+      setMessages((prev) => {
+        const known = new Set(incoming.map((message) => message.id))
+        const clientIds = new Set(incoming.map((message) => message.client_message_id).filter(Boolean))
+        return [...incoming, ...prev.filter((message) =>
+          message.conversation_id === convId &&
+          !known.has(message.id) &&
+          !clientIds.has(message.temp_id || message.id)
+        )].sort((a, b) => new Date(a.created_at) - new Date(b.created_at) || String(a.id).localeCompare(String(b.id)))
+      })
+      if (!preserveHistory || !historyLoadedRef.current) setNextCursor(res?.next_cursor || null)
+      historyLoadedRef.current = true
+      try {
+        await chatService.markAsRead(convId)
+        if (activeConversationRef.current === convId) {
+          setConversations((prev) =>
+            prev.map((c) => (c.id === convId ? { ...c, unread_count: 0 } : c))
+          )
+        }
+      } catch (err) {
+        console.error("Failed to mark conversation as read:", err)
+      }
     } catch (err) {
       console.error("Failed to load conversation messages:", err)
+      if (activeConversationRef.current === convId && loadVersionRef.current === version) {
+        setMessagesError("Could not load messages. Try again.")
+        setMessagesErrorKind("history")
+      }
     } finally {
-      setIsLoadingMessages(false)
+      if (activeConversationRef.current === convId && loadVersionRef.current === version) {
+        setIsLoadingMessages(false)
+      }
     }
-  }, [])
+  }, [messagesError])
+
+  const loadOlderMessages = useCallback(async () => {
+    const convId = activeConversationRef.current
+    const cursor = nextCursor
+    const version = historyVersionRef.current
+    if (!convId || !cursor || isLoadingOlder) return
+    setIsLoadingOlder(true)
+    setMessagesError("")
+    try {
+      const res = await chatService.getMessages(convId, { before: cursor })
+      if (activeConversationRef.current !== convId || historyVersionRef.current !== version) return
+      setMessages((prev) => {
+        const known = new Set(prev.map((message) => message.id))
+        return [...(res?.messages || []).filter((message) => !known.has(message.id)), ...prev]
+      })
+      setNextCursor(res?.next_cursor || null)
+    } catch (err) {
+      console.error("Failed to load older messages:", err)
+      if (activeConversationRef.current === convId && historyVersionRef.current === version) {
+        setMessagesError("Could not load older messages. Try again.")
+        setMessagesErrorKind("older")
+      }
+    } finally {
+      if (activeConversationRef.current === convId && historyVersionRef.current === version) {
+        setIsLoadingOlder(false)
+      }
+    }
+  }, [nextCursor, isLoadingOlder])
+
+  const activateConversation = useCallback((convId) => {
+    loadVersionRef.current += 1
+    historyVersionRef.current += 1
+    activeConversationRef.current = convId
+    setActiveConversationId(convId)
+    setMessages([])
+    messagesRef.current = []
+    historyLoadedRef.current = false
+    setNextCursor(null)
+    setIsLoadingOlder(false)
+    setMessagesError("")
+    loadActiveMessages(convId)
+  }, [loadActiveMessages])
 
   const handleSelectConversation = useCallback(
     (conv) => {
-      setActiveConversationId(conv.id)
-      loadActiveMessages(conv.id)
+      activateConversation(conv.id)
     },
-    [loadActiveMessages]
+    [activateConversation]
   )
 
   // WebSocket event handlers
   const handleIncomingMessage = useCallback(
     (message) => {
       // 1. If currently in this conversation, append message and mark as read
-      if (message.conversation_id === activeConversationId) {
+      if (message.conversation_id === activeConversationRef.current) {
         setMessages((prev) => {
           // Avoid duplicate messages
           if (prev.some((m) => m.id === message.id)) return prev
+          if (message.client_message_id) {
+            const pending = prev.findIndex((m) => (m.temp_id || m.id) === message.client_message_id)
+            if (pending !== -1) return prev.map((m, index) => index === pending ? { ...message, status: "sent" } : m)
+          }
           return [...prev, message]
         })
-        socketMarkReadRef.current?.(activeConversationId)
-        chatService.markAsRead(activeConversationId).catch(() => {})
+        if (message.sender_id !== user?.id) {
+          chatService.markAsRead(message.conversation_id).catch(() => {})
+        }
       }
 
       // 2. Message received from sender clears active typing indicator for that user
@@ -127,16 +245,17 @@ export function ChatPage() {
       }
 
       // 3. Update conversation list preview and unread count
+      if (!conversationsRef.current.some((c) => c.id === message.conversation_id)) {
+        reloadConversations()
+        return
+      }
+      conversationLoadVersionRef.current += 1
       setConversations((prev) => {
         const existingIdx = prev.findIndex((c) => c.id === message.conversation_id)
-        if (existingIdx === -1) {
-          // New conversation not yet in list -> reload
-          reloadConversations()
-          return prev
-        }
+        if (existingIdx === -1) return prev
 
         const target = prev[existingIdx]
-        const isCurrentOpen = message.conversation_id === activeConversationId
+        const isCurrentOpen = message.conversation_id === activeConversationRef.current
         const updated = {
           ...target,
           last_message: message,
@@ -151,10 +270,11 @@ export function ChatPage() {
         return [updated, ...rest]
       })
     },
-    [activeConversationId, user?.id, reloadConversations]
+    [user?.id, reloadConversations]
   )
 
   const handleMessageSent = useCallback((message, tempId) => {
+    conversationLoadVersionRef.current += 1
     // Reconcile optimistic temporary message
     setMessages((prev) =>
       prev.map((m) => {
@@ -166,14 +286,12 @@ export function ChatPage() {
     )
 
     // Update last message in conversation list
-    setConversations((prev) =>
-      prev.map((c) => {
-        if (c.id === message.conversation_id) {
-          return { ...c, last_message: message, updated_at: message.created_at }
-        }
-        return c
-      })
-    )
+    setConversations((prev) => {
+      const target = prev.find((c) => c.id === message.conversation_id)
+      return target
+        ? [{ ...target, last_message: message, updated_at: message.created_at }, ...prev.filter((c) => c.id !== target.id)]
+        : prev
+    })
   }, [])
 
   const handleMessageFailed = useCallback((error, tempId) => {
@@ -189,9 +307,21 @@ export function ChatPage() {
 
   const handlePresenceChange = useCallback((userId, isOnline, lastSeenAt) => {
     const normalizedUserId = String(userId || "").toLowerCase()
+    setPresenceByUser((prev) => ({
+      ...prev,
+      [normalizedUserId]: {
+        is_online: isOnline,
+        last_seen_at: lastSeenAt || prev[normalizedUserId]?.last_seen_at,
+      },
+    }))
     setConversations((prev) =>
       prev.map((c) => {
         const participantId = String(c.other_participant?.id || "").toLowerCase()
+        const participants = c.participants?.map((p) =>
+          String(p.user_id).toLowerCase() === normalizedUserId
+            ? { ...p, is_online: isOnline, last_seen_at: lastSeenAt || p.last_seen_at }
+            : p
+        )
         if (participantId === normalizedUserId) {
           const resolvedLastSeen = isOnline
             ? c.other_participant?.last_seen_at
@@ -203,17 +333,24 @@ export function ChatPage() {
               is_online: isOnline,
               last_seen_at: resolvedLastSeen,
             },
+            participants,
           }
         }
-        return c
+        return participants ? { ...c, participants } : c
       })
     )
   }, [])
 
   const handleReadReceipt = useCallback(
     (conversationId, readerId, lastReadAt) => {
+      if (readerId === user?.id) {
+        setConversations((prev) => prev.map((c) =>
+          c.id === conversationId ? { ...c, unread_count: 0 } : c
+        ))
+        return
+      }
       // 1. If currently viewing this conversation, mark all outgoing messages as read
-      if (conversationId === activeConversationId) {
+      if (conversationId === activeConversationRef.current && conversationsRef.current.find((c) => c.id === conversationId)?.type === "DIRECT") {
         setMessages((prev) =>
           prev.map((msg) => {
             if (msg.sender_id === user?.id && !msg.is_read) {
@@ -235,8 +372,10 @@ export function ChatPage() {
         prev.map((c) => {
           if (
             c.id === conversationId &&
+            c.type === "DIRECT" &&
             c.last_message &&
-            c.last_message.sender_id === user?.id
+            c.last_message.sender_id === user?.id &&
+            (!lastReadAt || new Date(c.last_message.created_at) <= new Date(lastReadAt))
           ) {
             return {
               ...c,
@@ -250,7 +389,7 @@ export function ChatPage() {
         })
       )
     },
-    [activeConversationId, user?.id]
+    [user?.id]
   )
 
   const handleTyping = useCallback(
@@ -302,20 +441,27 @@ export function ChatPage() {
 
   const handleConversationUpdatedEvent = useCallback(
     (eventData) => {
-      if (
-        eventData.action === "participant_removed" &&
-        eventData.user_id === user?.id
-      ) {
+      if (eventData.type === "conversation_created" && activeConversationId === eventData.conversation_id) return
+      if (user?.id && (eventData.removed_user_id === user?.id || eventData.left_user_id === user?.id)) {
+        conversationLoadVersionRef.current += 1
+        setIsLoadingConversations(false)
         // Current user was removed from the group
         setConversations((prev) => prev.filter((c) => c.id !== eventData.conversation_id))
         if (activeConversationId === eventData.conversation_id) {
+          loadVersionRef.current += 1
+          historyVersionRef.current += 1
+          setIsLoadingMessages(false)
+          setIsLoadingOlder(false)
+          activeConversationRef.current = null
           setActiveConversationId(null)
           setMessages([])
+          setIsDetailsSheetOpen(false)
         }
       } else {
         reloadConversations()
         if (activeConversationId === eventData.conversation_id) {
-          loadActiveMessages(activeConversationId)
+          setDetailsRefreshKey((value) => value + 1)
+          loadActiveMessages(activeConversationId, { preserveHistory: true })
         }
       }
     },
@@ -335,14 +481,13 @@ export function ChatPage() {
     setTypingByConversation({})
     reloadConversations()
     if (activeConversationId) {
-      loadActiveMessages(activeConversationId)
+      loadActiveMessages(activeConversationId, { preserveHistory: true })
     }
   }, [reloadConversations, loadActiveMessages, activeConversationId])
 
   // Initialize persistent chat socket
   const {
     status: socketStatus,
-    markRead: socketMarkRead,
     startTyping: socketStartTyping,
     stopTyping: socketStopTyping,
     reconnect,
@@ -357,9 +502,6 @@ export function ChatPage() {
     onReconnect: handleReconnect,
   })
 
-  useEffect(() => {
-    socketMarkReadRef.current = socketMarkRead
-  }, [socketMarkRead])
 
   const handleTypingStart = useCallback(() => {
     if (activeConversationId) {
@@ -427,51 +569,65 @@ export function ChatPage() {
     async (selectedUser) => {
       try {
         const conv = await chatService.createConversation(selectedUser.id)
+        conversationLoadVersionRef.current += 1
+        setIsLoadingConversations(false)
         setConversations((prev) => {
           if (prev.some((c) => c.id === conv.id)) return prev
           return [conv, ...prev]
         })
-        setActiveConversationId(conv.id)
-        loadActiveMessages(conv.id)
+        activateConversation(conv.id)
       } catch (err) {
         console.error("Failed to create conversation:", err)
+        toast.error(err.message || "Could not start conversation.")
       }
     },
-    [loadActiveMessages]
+    [activateConversation]
   )
 
   // Handling new group created
   const handleGroupCreated = useCallback(
     (group) => {
+      conversationLoadVersionRef.current += 1
+      setIsLoadingConversations(false)
+      setIsLoadingConversations(false)
       setConversations((prev) => [group, ...prev.filter((c) => c.id !== group.id)])
-      setActiveConversationId(group.id)
-      loadActiveMessages(group.id)
+      activateConversation(group.id)
     },
-    [loadActiveMessages]
+    [activateConversation]
   )
 
   // Handling new broadcast created
   const handleBroadcastCreated = useCallback(
     (broadcast) => {
+      conversationLoadVersionRef.current += 1
+      setIsLoadingConversations(false)
       setConversations((prev) => [broadcast, ...prev.filter((c) => c.id !== broadcast.id)])
-      setActiveConversationId(broadcast.id)
-      loadActiveMessages(broadcast.id)
+      activateConversation(broadcast.id)
     },
-    [loadActiveMessages]
+    [activateConversation]
   )
 
   // Handling conversation updated (e.g. rename or participant added)
   const handleConversationUpdated = useCallback((updatedConv) => {
-    setConversations((prev) =>
-      prev.map((c) => (c.id === updatedConv.id ? { ...c, ...updatedConv } : c))
-    )
-  }, [])
+    if (updatedConv?.id) {
+      setConversations((prev) =>
+        prev.map((c) => (c.id === updatedConv.id ? { ...c, ...updatedConv } : c))
+      )
+    }
+    reloadConversations()
+  }, [reloadConversations])
 
   // Handling leaving a group
   const handleLeaveSuccess = useCallback(
     (convId) => {
+      conversationLoadVersionRef.current += 1
       setConversations((prev) => prev.filter((c) => c.id !== convId))
       if (activeConversationId === convId) {
+        loadVersionRef.current += 1
+        historyVersionRef.current += 1
+        setIsLoadingMessages(false)
+        setIsLoadingOlder(false)
+        activeConversationRef.current = null
         setActiveConversationId(null)
         setMessages([])
       }
@@ -531,6 +687,8 @@ export function ChatPage() {
           onOpenNewGroup={() => setIsGroupModalOpen(true)}
           onOpenNewBroadcast={() => setIsBroadcastModalOpen(true)}
           isLoading={isLoadingConversations}
+          error={conversationsError}
+          onRetryLoad={reloadConversations}
           socketStatus={socketStatus}
           onRetryConnect={reconnect}
           currentUserId={user?.id}
@@ -549,13 +707,25 @@ export function ChatPage() {
             messages={messages}
             currentUserId={user?.id}
             isLoadingMessages={isLoadingMessages}
+            isLoadingOlder={isLoadingOlder}
+            hasOlderMessages={Boolean(nextCursor)}
+            onLoadOlder={loadOlderMessages}
+            messagesError={messagesError}
+            onRetryLoad={() => messagesErrorKind === "older" ? loadOlderMessages() : loadActiveMessages(activeConversationId, { preserveHistory: messages.length > 0 })}
             isTyping={isTypingActive}
             typingText={typingText}
             onSendMessage={handleSendMessage}
             onRetryMessage={handleRetryMessage}
             onTypingStart={handleTypingStart}
             onTypingStop={handleTypingStop}
-            onBack={() => setActiveConversationId(null)}
+            onBack={() => {
+              loadVersionRef.current += 1
+              historyVersionRef.current += 1
+              setIsLoadingMessages(false)
+              setIsLoadingOlder(false)
+              activeConversationRef.current = null
+              setActiveConversationId(null)
+            }}
             onOpenDetails={() => setIsDetailsSheetOpen(true)}
             isMobile={isMobile}
           />
@@ -590,7 +760,10 @@ export function ChatPage() {
       {/* Group / Broadcast Details Sheet */}
       {activeConversation && activeConversation.type !== "DIRECT" && (
         <GroupDetailsSheet
+          key={activeConversation.id}
           isOpen={isDetailsSheetOpen}
+          refreshKey={detailsRefreshKey}
+          presenceByUser={presenceByUser}
           onOpenChange={setIsDetailsSheetOpen}
           conversation={activeConversation}
           currentUserId={user?.id}

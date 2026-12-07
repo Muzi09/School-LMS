@@ -2,14 +2,114 @@ import { createContext, useContext, useCallback, useEffect, useRef, useState, ty
 import { AppState, Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
-type Profile = { id: string; first_name: string; last_name: string; school_name: string | null; email: string; role: 1 | 2 };
+type Profile = {
+  id: string;
+  first_name: string;
+  last_name: string;
+  school_name: string | null;
+  school_primary_color?: string | null;
+  school_emblem_url?: string | null;
+  email: string;
+  login_mobile?: string;
+  role: 1 | 2;
+  permissions: string[];
+};
+
+export type ProfileWing = {
+  id: string;
+  name: string;
+  classes: string[];
+};
+
+export type PrincipalClass = {
+  id: string;
+  name: string;
+  sections: string[];
+};
+
+export type PrincipalWing = {
+  id: string;
+  name: string;
+  classes: (PrincipalClass | string)[];
+};
+
+export type WorkingShift = {
+  start_time: string;
+  end_time: string;
+};
+
+export type StaffProfileDetails = {
+  staff_id: string;
+  gender: number;
+  gender_label: string;
+  date_of_birth: string;
+  designation: string;
+  tag: string;
+  department: string | null;
+  is_academic: boolean;
+  is_non_academic: boolean;
+  role_classification: string;
+  wings: ProfileWing[];
+  working_shifts: WorkingShift[];
+  status: string;
+  activated_at: string | null;
+};
+
+export type PrincipalSchoolDetails = {
+  school_id: string;
+  school_name: string;
+  school_code: string;
+  school_email: string | null;
+  school_phone: string | null;
+  address: string | null;
+  primary_color: string | null;
+  emblem_url: string | null;
+  setup_completed: boolean;
+  wings: PrincipalWing[];
+  total_classes: number;
+  total_sections: number;
+  total_subjects: number;
+  total_houses: number;
+};
+
+export type MyProfileData = {
+  id: string;
+  first_name: string;
+  last_name: string;
+  full_name: string;
+  designation: string;
+  email: string | null;
+  login_mobile: string;
+  role: 1 | 2;
+  is_active: boolean;
+  school_setup_completed: boolean;
+  school_id: string | null;
+  school_name: string | null;
+  school_primary_color: string | null;
+  school_emblem_url: string | null;
+  created_at: string;
+  staff_details: StaffProfileDetails | null;
+  principal_details: PrincipalSchoolDetails | null;
+};
+
 type Credential = { token: string; expires: number; apiBase: string };
 type Auth = {
-  user: Profile | null; loading: boolean; restoreError: string;
+  user: Profile | null;
+  loading: boolean;
+  restoreError: string;
   signIn(email: string, password: string): Promise<void>;
+  getProfile(): Promise<MyProfileData>;
+  changePassword(currentPassword: string, newPassword: string, confirmPassword: string): Promise<{ message: string }>;
+  resolveAssetUrl(path: string | null | undefined): string | null;
   publishedTimetable(): Promise<import('@/components/timetable/PublishedSchedule').Edition>;
   staffAccess(path: string, init?: RequestInit): Promise<any>;
-  signOut(): Promise<void>; restore(): Promise<void>;
+  staffRequest(path?: string, init?: RequestInit): Promise<any>;
+  manageSchool(path: string, init?: RequestInit): Promise<any>;
+  chatRequest<T = any>(path: string, init?: RequestInit): Promise<T>;
+  chatSocketUrl(): string | null;
+  chatSocketToken(): string | null;
+  signOut(): Promise<void>;
+  restore(): Promise<void>;
 };
 const Context = createContext<Auth | null>(null);
 const key = 'school-lms.mobile.session.v1';
@@ -64,6 +164,42 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       : SecureStore.deleteItemAsync(key));
     return writes.current;
   }
+  const getProfile = useCallback(async (): Promise<MyProfileData> => {
+    const credential = current.current;
+    if (!credential) throw new Error('Sign in to view your profile.');
+    const profile = await request('auth/profile', { headers: bearer(credential.token) });
+    if (current.current !== credential) throw new Error('Your session changed.');
+    return profile;
+  }, []);
+
+  const changePassword = useCallback(async (
+    currentPassword: string,
+    newPassword: string,
+    confirmPassword: string,
+  ): Promise<{ message: string }> => {
+    const credential = current.current;
+    if (!credential) throw new Error('Sign in to update your password.');
+    const result = await request('auth/change-password', {
+      method: 'POST',
+      headers: { ...bearer(credential.token), 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        current_password: currentPassword,
+        new_password: newPassword,
+        confirm_password: confirmPassword,
+      }),
+    });
+    if (current.current !== credential) throw new Error('Your session changed.');
+    return result;
+  }, []);
+
+  const resolveAssetUrl = useCallback((path: string | null | undefined): string | null => {
+    if (!path) return null;
+    if (/^https?:\/\//i.test(path)) return path;
+    const base = api.replace(/\/api\/v1$/, '');
+    if (!base) return null;
+    return base + (path.startsWith('/') ? path : '/' + path);
+  }, []);
+
   const publishedTimetable = useCallback(async () => {
     const credential = current.current;
     if (!credential) throw new Error('Sign in to view your timetable.');
@@ -80,6 +216,62 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (current.current !== credential) throw new Error('Your session changed.');
     return result;
   }
+  const staffRequest = useCallback(async (path = '', init: RequestInit = {}) => {
+    const credential = current.current;
+    if (!credential || !user?.permissions?.includes('MANAGE_STAFF')) {
+      throw new Error('Manage Staff access required.');
+    }
+    let result;
+    try {
+      result = await request('staff' + path, {
+        ...init,
+        headers: { ...bearer(credential.token), 'Content-Type': 'application/json', ...init.headers },
+      });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 403) {
+        void restore();
+        throw new Error('Your Manage Staff access changed. Returning to Home.');
+      }
+      throw error;
+    }
+    if (current.current !== credential) throw new Error('Your session changed.');
+    return result;
+  }, [user]);
+  async function manageSchool(path: string, init: RequestInit = {}) {
+    const credential = current.current;
+    if (!credential || user?.role !== 1) throw new Error('Principal access required.');
+    const result = await request('school' + path, {
+      ...init,
+      headers: { ...bearer(credential.token), 'Content-Type': 'application/json', ...init.headers },
+    });
+    if (current.current !== credential) throw new Error('Your session changed.');
+    return result;
+  }
+  const chatRequest = useCallback(async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
+    const credential = current.current;
+    if (!credential || !user || credential.expires <= Date.now()) throw new Error('Sign in to use chat.');
+    const headers = new Headers(init.headers);
+    headers.set('Authorization', 'Bearer ' + credential.token);
+    if (init.body && !(init.body instanceof FormData)) headers.set('Content-Type', 'application/json');
+    const result = await request('chat' + path, {
+      ...init,
+      headers,
+    });
+    if (current.current !== credential) throw new Error('Your session changed.');
+    return result as T;
+  }, [user]);
+  const chatSocketUrl = useCallback(() => {
+    const credential = current.current;
+    if (!credential || credential.expires <= Date.now() || !api || Platform.OS === 'web') return null;
+    const socketBase = credential.apiBase.replace(/\/api\/v1\/?$/, '').replace(/\/$/, '');
+    const url = new URL(socketBase + '/ws/chat');
+    url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+    return url.toString();
+  }, []);
+  const chatSocketToken = useCallback(() => {
+    const credential = current.current;
+    return credential && credential.expires > Date.now() ? credential.token : null;
+  }, []);
   async function signOut() {
     ++generation.current;
     const previous = current.current;
@@ -142,5 +334,5 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const timer = setTimeout(() => void signOut(), Math.max(0, current.current.expires - Date.now()));
     return () => clearTimeout(timer);
   }, [user]);
-  return <Context.Provider value={{ user, loading, restoreError, signIn, signOut, restore, staffAccess, publishedTimetable }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ user, loading, restoreError, signIn, signOut, restore, staffAccess, staffRequest, manageSchool, chatRequest, chatSocketUrl, chatSocketToken, publishedTimetable, getProfile, changePassword, resolveAssetUrl }}>{children}</Context.Provider>;
 }

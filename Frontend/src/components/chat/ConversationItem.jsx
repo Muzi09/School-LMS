@@ -34,8 +34,8 @@ export function ConversationItem({ conversation, isActive, onSelect, currentUser
       previewText = lastMsg.content
     } else if (lastMsg.sender_id === currentUserId) {
       previewText = `You: ${lastMsg.content}`
-    } else if (isGroup && lastMsg.sender?.first_name) {
-      previewText = `${lastMsg.sender.first_name}: ${lastMsg.content}`
+    } else if (isGroup && lastMsg.sender_name) {
+      previewText = `${lastMsg.sender_name}: ${lastMsg.content}`
     } else {
       previewText = lastMsg.content
     }

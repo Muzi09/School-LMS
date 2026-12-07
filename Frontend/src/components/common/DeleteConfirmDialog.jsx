@@ -1,4 +1,5 @@
 import { AlertTriangle, Loader2 } from "lucide-react"
+import { createPortal } from "react-dom"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
@@ -21,8 +22,8 @@ export function DeleteConfirmDialog({
 }) {
   if (!isOpen) return null
 
-  return (
-    <div className={cn("fixed inset-0 z-50 flex items-center justify-center p-4", className)}>
+  return createPortal(
+    <div className={cn("fixed inset-0 z-[200] flex items-center justify-center p-4", className)}>
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-background/80 backdrop-blur-xs transition-opacity animate-in fade-in-0 duration-200"
@@ -82,7 +83,8 @@ export function DeleteConfirmDialog({
           </Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }
 

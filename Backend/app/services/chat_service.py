@@ -672,6 +672,7 @@ class ChatService:
         conversation_id: UUID,
         limit: int = 50,
         before: datetime | None = None,
+        before_id: UUID | None = None,
     ) -> ConversationMessagesResponse:
         """Retrieve persisted messages for a conversation that current user participates in."""
         conv = self.chat_repo.get_conversation_by_id(conversation_id)
@@ -691,12 +692,13 @@ class ChatService:
             conversation_id=conversation_id,
             limit=limit,
             before=before,
+            before_id=before_id,
         )
 
         other_last_read = self.chat_repo.get_other_participant_last_read(conversation_id, current_user.id)
         user_last_read = self.chat_repo.get_participant_last_read(conversation_id, current_user.id)
 
-        next_cursor = messages[0].created_at.isoformat() if has_more and messages else None
+        next_cursor = f"{messages[0].created_at.isoformat()}|{messages[0].id}" if has_more and messages else None
 
         message_reads = []
         for m in messages:

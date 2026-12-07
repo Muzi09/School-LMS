@@ -309,7 +309,7 @@ export function PublishTimetableModal({
               type="button"
               variant="destructive"
               size="default"
-              disabled
+              isDisabled
               className="h-9 px-5 text-xs font-bold gap-2 opacity-60 cursor-not-allowed"
             >
               <AlertTriangle className="size-4" />
@@ -321,7 +321,7 @@ export function PublishTimetableModal({
               variant="default"
               size="default"
               onClick={handlePublish}
-              disabled={publishMutation.isPending || isDiffLoading}
+              isDisabled={publishMutation.isPending || isDiffLoading || isDiffError || !diffData}
               className="h-9 px-5 text-xs font-bold gap-2 cursor-pointer shadow-xs bg-primary hover:bg-primary/90 text-primary-foreground"
             >
               {publishMutation.isPending ? (

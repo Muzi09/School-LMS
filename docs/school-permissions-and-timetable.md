@@ -1,12 +1,12 @@
 # School-LMS decisions — permissions, settings, screens and timetable
 
-Living discussion record · 29 November 2026. These are product decisions and proposals. Current code differs in the places noted below.
+Living discussion record · 30 November 2026. These are product decisions and proposals. Current code differs in the places noted below.
 
 ## Implementation status
 
-The first milestone is implemented locally: the Principal can grant and revoke staff access on web and mobile. Server checks apply on the next request; reactivated staff return to baseline. Live, Class-wise, Teacher-wise and Today's Schedule on web and mobile use the latest published edition. Only the web editor shows draft edits. Before first publication, viewers show an empty state. Manage School now counts required class-teacher and subject-teacher assignments. The draft lists missing assignments, unfilled teaching periods and lesson conflicts. Publication requires 100% school completion and a valid timetable. Scheduled start dates and advance impact warnings are pending. Production migration and rollout are pending.
+The first milestone is implemented locally: the Principal can grant and revoke staff access on web and mobile. Server checks apply on the next request; reactivated staff return to baseline. Live, Class-wise, Teacher-wise and Today's Schedule on web and mobile use the latest published edition. Only the web editor shows draft edits. Before first publication, viewers show an empty state. Manage School now counts required class-teacher and subject-teacher assignments. The draft lists missing assignments, unfilled teaching periods and lesson conflicts. Publication requires 100% school completion and a valid timetable. Web and mobile Manage Staff now preview the impact of account deactivation, working-hour changes and wing removal. Scheduled start dates and warnings for other configuration changes are pending. Production migration and rollout are pending.
 
-Antigravity verified the publication API with a synthetic school. Removing the Maths teacher lowered completion to 75% and flagged the Monday lesson. The previous edition stayed visible until the replacement was published. A missing class teacher also blocked publication.
+Antigravity verified the publication API and the full Manage School flow in Chrome with synthetic data. Unassigning the Maths teacher in the browser showed 75%, flagged Monday Maths and disabled Publish. Reassigning the teacher restored 100%, cleared the warning and enabled Publish. After publication, Classwise showed the replacement. The previous edition stayed visible until the replacement was published. A missing class teacher also blocked publication.
 
 ## Permissions and settings
 
@@ -47,7 +47,7 @@ The goal from the first discussion is to let the Principal delegate everyday wor
 - Recheck affected current, upcoming and draft lessons after changes to staff hours, status, eligibility, wings, school structure, subjects, grouped teaching or rooms. Keep past lessons intact.
 - Before implementation, reconcile today’s platform Admin permissions and staff student-view access with the Principal-only rules. Apply grants to direct links and backend requests as well as menus. Keep a record of grants and revocations.
 
-## Impact messages to build later
+## Impact warnings and next steps
 
 Before saving an affected change, show what will happen. After saving, list unresolved issues on Timetable. Name the edition, section, lesson, day/time, consequence and available fix where relevant. Use actual affected records. Examples below are illustrative.
 
@@ -57,3 +57,13 @@ Before saving an affected change, show what will happen. After saving, list unre
 - **Section added or removed, class moved, or shared subjects changed.** List missing lessons, affected bell times and teacher eligibility. Example: “5B moves to Senior Wing. Its assigned Maths teacher does not teach in that wing.”
 - **Section or subject room changed.** Identify affected lessons and outputs. Flag overlapping bookings if the school requires exclusive rooms. Example: “After the next publication, Friday’s 5B Science lesson and its printout will show Lab 2.”
 - **Class teacher, names or display order.** A vacancy lowers school completion and blocks publication: “5B needs a class teacher before you can publish.” Spelling and order changes need ordinary save feedback only; they do not displace lessons.
+
+## Handoff for the next chat
+
+Start with this file. The changes are in the local School-LMS workspace. Antigravity is the agreed independent verifier. Use scripts/verify-with-antigravity.ps1 for handoffs and synthetic school data for verification.
+
+In web Manage Staff, open Edit Staff Member. Deactivation always opens a review. Edits that newly affect teaching duties or lessons show the class, subject, weekday, time, timetable and reason where applicable. The user can return to editing or confirm. The latest published lessons stay visible until republication.
+
+On 30 November 2026, Antigravity reran the focused backend impact test after the database join fix. One test passed and five were deselected. The full frontend TypeScript check also passed.
+
+Next, have Antigravity verify deactivation, shorter hours and wing removal in web and mobile Manage Staff using synthetic data. Check the exact classes and lessons shown, cancel once to confirm the edit is discarded, then confirm and check the draft against the still-published timetable. Advance warnings outside Manage Staff and production rollout remain open.

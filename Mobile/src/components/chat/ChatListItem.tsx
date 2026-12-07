@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   previewUnread: {
-    color: '#dce3e6',
+    color: ChatColors.textPrimary,
     fontWeight: '700',
   },
 

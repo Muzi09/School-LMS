@@ -21,7 +21,7 @@ from app.models.section import Section
 from app.models.staff import StaffProfile
 from app.models.student import StudentProfile
 from app.models.subject import ClassSubject, Subject
-from app.models.timetable import TimetableEntry, TimetablePeriod
+from app.models.timetable import Timetable, TimetableEntry, TimetablePeriod, TimetableSetup
 from app.models.user import User
 from app.models.wing import Wing, WingClass
 from app.schemas.school_config import (
@@ -693,9 +693,9 @@ def get_school_full_config(
 # Classes Endpoints
 # -------------------------------------------------------------
 
-def _ensure_source_wings_keep_classes(
+def _source_wings_emptied_by_classes(
     db: Session, school_id: UUID, class_ids: list[UUID], destination_wing_id: UUID | None = None,
-) -> None:
+) -> list[Wing]:
     source_wings = select(WingClass.wing_id).where(
         WingClass.school_id == school_id,
         WingClass.deleted_at.is_(None),
@@ -704,7 +704,7 @@ def _ensure_source_wings_keep_classes(
     if destination_wing_id is not None:
         source_wings = source_wings.where(WingClass.wing_id != destination_wing_id)
 
-    emptied_wing = db.query(Wing.name).join(WingClass).join(SchoolClass).filter(
+    return db.query(Wing).join(WingClass).join(SchoolClass).filter(
         Wing.id.in_(source_wings),
         Wing.school_id == school_id,
         Wing.deleted_at.is_(None),
@@ -713,9 +713,53 @@ def _ensure_source_wings_keep_classes(
         SchoolClass.deleted_at.is_(None),
     ).group_by(Wing.id, Wing.name).having(
         func.count().filter(WingClass.class_id.not_in(class_ids)) == 0,
-    ).order_by(Wing.name).first()
-    if emptied_wing:
-        raise HTTPException(409, f"{emptied_wing.name} must keep at least one class.")
+    ).order_by(Wing.name).all()
+
+
+def _soft_delete_wings(wings: list[Wing], actor_id: UUID) -> None:
+    if not wings:
+        return
+    now = datetime.now(timezone.utc)
+    for wing in wings:
+        wing.deleted_at = now
+        wing.deleted_by = actor_id
+
+
+def _active_timetable_entry_count(db: Session, school_id: UUID, section_ids: list[UUID]) -> int:
+    """Count entries that still belong to a live timetable structure.
+
+    Timetables are soft-deleted independently from their entries. Looking only at
+    TimetableEntry.deleted_at therefore treats rows from deleted timetables (or
+    deleted periods/setups, or inactive timetable versions) as active and
+    prevents otherwise safe deletion.
+    """
+    if not section_ids:
+        return 0
+
+    resolved_timetable_id = func.coalesce(
+        TimetableEntry.timetable_id,
+        TimetablePeriod.timetable_id,
+        TimetableSetup.timetable_id,
+    )
+    return db.query(TimetableEntry.id).join(
+        TimetablePeriod,
+        TimetablePeriod.id == TimetableEntry.period_id,
+    ).outerjoin(
+        TimetableSetup,
+        TimetableSetup.id == TimetablePeriod.setup_id,
+    ).join(
+        Timetable,
+        Timetable.id == resolved_timetable_id,
+    ).filter(
+        TimetableEntry.school_id == school_id,
+        TimetableEntry.section_id.in_(section_ids),
+        TimetableEntry.deleted_at.is_(None),
+        TimetablePeriod.deleted_at.is_(None),
+        or_(TimetablePeriod.setup_id.is_(None), TimetableSetup.deleted_at.is_(None)),
+        Timetable.school_id == school_id,
+        Timetable.deleted_at.is_(None),
+        Timetable.is_active.is_(True),
+    ).count()
 
 
 def _wing_classes_for_assignment(db: Session, school_id: UUID, ids: list[UUID]) -> list[SchoolClass]:
@@ -946,8 +990,11 @@ def update_class(
             school_id=current_user.school_id, class_id=class_id, deleted_at=None,
         ).limit(1).scalar()
         if existing_wing != wing.id:
-            _ensure_source_wings_keep_classes(db, current_user.school_id, [class_id], wing.id)
+            emptied_wings = _source_wings_emptied_by_classes(
+                db, current_user.school_id, [class_id], wing.id,
+            )
             _assign_wing_classes(db, wing, [school_class], _next_class_order(db, wing.id), current_user.id)
+            _soft_delete_wings(emptied_wings, current_user.id)
 
     school_class.updated_by = current_user.id
     if (payload.same_for_all_sections is not None
@@ -1003,7 +1050,7 @@ def delete_class(
             detail="Class not found.",
         )
 
-    _ensure_source_wings_keep_classes(db, current_user.school_id, [class_id])
+    emptied_wings = _source_wings_emptied_by_classes(db, current_user.school_id, [class_id])
 
     # 1. Dependency check: Students enrolled
     student_count = db.query(StudentProfile).filter(
@@ -1022,11 +1069,7 @@ def delete_class(
         if s.deleted_at is None
     ]
     if active_sec_ids:
-        tt_count = db.query(TimetableEntry).filter(
-            TimetableEntry.school_id == current_user.school_id,
-            TimetableEntry.section_id.in_(active_sec_ids),
-            TimetableEntry.deleted_at.is_(None),
-        ).count()
+        tt_count = _active_timetable_entry_count(db, current_user.school_id, active_sec_ids)
         if tt_count > 0:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -1052,6 +1095,8 @@ def delete_class(
         WingClass.class_id == school_class.id,
         WingClass.school_id == current_user.school_id,
     ).delete(synchronize_session=False)
+
+    _soft_delete_wings(emptied_wings, current_user.id)
 
     db.commit()
     return {"success": True, "message": f"Class '{school_class.name}' deleted successfully."}
@@ -1221,11 +1266,7 @@ def delete_section(
         )
 
     # Check timetable entries
-    tt_count = db.query(TimetableEntry).filter(
-        TimetableEntry.school_id == current_user.school_id,
-        TimetableEntry.section_id == sec.id,
-        TimetableEntry.deleted_at.is_(None),
-    ).count()
+    tt_count = _active_timetable_entry_count(db, current_user.school_id, [sec.id])
     if tt_count > 0:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -2419,7 +2460,9 @@ def create_wing(
         )
 
     classes = _wing_classes_for_assignment(db, current_user.school_id, payload.class_ids)
-    _ensure_source_wings_keep_classes(db, current_user.school_id, [record.id for record in classes])
+    emptied_wings = _source_wings_emptied_by_classes(
+        db, current_user.school_id, [record.id for record in classes],
+    )
     wing = Wing(
         school_id=current_user.school_id,
         name=name_clean,
@@ -2432,6 +2475,7 @@ def create_wing(
     db.flush()
 
     _assign_wing_classes(db, wing, classes, 0, current_user.id)
+    _soft_delete_wings(emptied_wings, current_user.id)
 
     db.commit()
     db.refresh(wing)
@@ -2470,10 +2514,9 @@ def update_wing(
         if assigned.difference(payload.class_ids):
             raise HTTPException(409, "Move classes to another wing to remove them from this wing.")
         incoming_classes = [record for record in classes if record.id not in assigned]
-        if incoming_classes:
-            _ensure_source_wings_keep_classes(
-                db, current_user.school_id, [record.id for record in incoming_classes], wing.id,
-            )
+        emptied_wings = _source_wings_emptied_by_classes(
+            db, current_user.school_id, [record.id for record in incoming_classes], wing.id,
+        ) if incoming_classes else []
 
     if payload.name is not None:
         name_clean = payload.name.strip()
@@ -2500,6 +2543,7 @@ def update_wing(
 
     if incoming_classes:
         _assign_wing_classes(db, wing, incoming_classes, _next_class_order(db, wing.id), current_user.id)
+        _soft_delete_wings(emptied_wings, current_user.id)
 
     wing.updated_by = current_user.id
     db.commit()
@@ -2511,8 +2555,9 @@ def delete_wing(
     wing_id: UUID,
     current_user: Annotated[User, Depends(require_manage_school)],
     db: Annotated[Session, Depends(get_db)],
+    destination_wing_id: UUID | None = Query(None),
 ):
-    """Delete a wing after its classes have been moved."""
+    """Delete a wing, atomically moving its classes to a chosen destination."""
     db.query(School.id).filter(School.id == current_user.school_id).with_for_update().first()
     wing = db.query(Wing).filter(
         Wing.id == wing_id,
@@ -2525,17 +2570,44 @@ def delete_wing(
             detail="Wing not found.",
         )
 
-    if db.query(WingClass.id).join(SchoolClass).filter(
+    assigned_classes = db.query(SchoolClass).join(WingClass).filter(
         WingClass.wing_id == wing.id, WingClass.school_id == current_user.school_id,
         WingClass.deleted_at.is_(None), SchoolClass.deleted_at.is_(None),
-    ).first():
-        raise HTTPException(409, "Move this wing’s classes before deleting it.")
+    ).order_by(SchoolClass.order_index, SchoolClass.name).all()
+
+    destination = None
+    if assigned_classes:
+        if not destination_wing_id:
+            raise HTTPException(409, "Select a destination wing for this wing’s classes.")
+        if destination_wing_id == wing.id:
+            raise HTTPException(400, "Select a different destination wing.")
+        destination = db.query(Wing).filter(
+            Wing.id == destination_wing_id,
+            Wing.school_id == current_user.school_id,
+            Wing.deleted_at.is_(None),
+        ).first()
+        if not destination:
+            raise HTTPException(400, "Destination wing not found.")
+
+        _assign_wing_classes(
+            db, destination, assigned_classes, _next_class_order(db, destination.id), current_user.id,
+        )
 
     now = datetime.now(timezone.utc)
     wing.deleted_at = now
     wing.deleted_by = current_user.id
     db.commit()
-    return {"success": True, "message": f"Wing '{wing.name}' deleted."}
+    moved = len(assigned_classes)
+    message = f"Wing '{wing.name}' deleted."
+    if destination:
+        message = f"Moved {moved} class(es) to '{destination.name}' and deleted wing '{wing.name}'."
+    return {
+        "success": True,
+        "message": message,
+        "moved_class_count": moved,
+        "destination_wing_id": str(destination.id) if destination else None,
+        "timetable_review_recommended": bool(destination),
+    }
 
 
 # -------------------------------------------------------------

@@ -140,7 +140,7 @@ export function TimetableHeader({
               variant="default"
               size="default"
               onClick={onOpenPublish}
-              disabled={conflictsCount > 0}
+              isDisabled={conflictsCount > 0}
               className={cn(
                 "h-9 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all whitespace-nowrap cursor-pointer",
                 conflictsCount > 0

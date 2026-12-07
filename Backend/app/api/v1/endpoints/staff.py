@@ -26,6 +26,7 @@ from app.models.enums import UserRole
 from app.models.school import School
 from app.models.staff import StaffProfile
 from app.models.user import User
+from app.models.wing import Wing
 from app.schemas.common import MessageResponse, PaginatedResponse
 from app.schemas.staff import (
     BulkStaffCreationResponse,
@@ -350,6 +351,22 @@ def generate_staff_id(
     )
 
 
+@router.get("/options")
+def get_staff_form_options(
+    current_user: Annotated[User, Depends(require_manage_staff)],
+    db: Annotated[Session, Depends(get_db)],
+):
+    """Return school-scoped reference data needed by staff-management forms."""
+    school_id = require_school_id(current_user)
+    wings = (
+        db.query(Wing)
+        .filter(Wing.school_id == school_id, Wing.deleted_at.is_(None))
+        .order_by(Wing.order_index, Wing.name, Wing.id)
+        .all()
+    )
+    return {"wings": [{"id": wing.id, "name": wing.name} for wing in wings]}
+
+
 @router.get(
     "/{staff_id}",
     response_model=StaffDetailRead,
@@ -363,6 +380,21 @@ def get_staff(
 ):
     user = service.get_staff_by_id(staff_id=staff_id, school_id=require_school_id(current_user))
     return StaffDetailRead.model_validate(user)
+
+
+@router.post("/{staff_id}/impact")
+def preview_staff_impact(staff_id: UUID, data: StaffUpdate,
+                       db: Annotated[Session, Depends(get_db)],
+                       current_user: Annotated[User, Depends(require_update_staff)]):
+    from app.services.staff_impact import staff_impact
+    school_id = require_school_id(current_user)
+    target = db.query(User).join(StaffProfile).filter(
+        User.id == staff_id, User.role == UserRole.STAFF, User.deleted_at.is_(None),
+        StaffProfile.school_id == school_id,
+    ).one_or_none()
+    if not target:
+        raise HTTPException(status_code=404, detail="Staff member not found.")
+    return staff_impact(db, school_id, target, data)
 
 
 @router.put(

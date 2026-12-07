@@ -258,7 +258,13 @@ export function AppSidebar({ ...props }) {
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
-                  <DropdownMenuItem className="cursor-pointer gap-2 py-1.5">
+                  <DropdownMenuItem
+                    onAction={() => {
+                      navigate("/my-profile")
+                      if (isMobile) setOpenMobile(false)
+                    }}
+                    className="cursor-pointer gap-2 py-1.5"
+                  >
                     <UserCheck className="size-4 text-muted-foreground" />
                     <span>My Profile</span>
                   </DropdownMenuItem>

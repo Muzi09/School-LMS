@@ -186,3 +186,35 @@ def test_live_dashboard_keeps_the_published_schedule_after_a_draft_edit(school_b
     assert replacement["version"] > published["version"]
     assert not replacement["lessons"] and not replacement["grid"]["entries"]
     assert not any(slot["lessons"] for slot in replacement["slots"])
+
+def test_staff_impact_previews_without_changing_assignments(school_bells):
+    from app.models.staff import StaffWing
+    from app.schemas.staff import StaffUpdate
+    from app.services.staff_impact import staff_impact
+    f = school_bells
+    user = f.db.get(User, f.actor)
+    profile = user.staff_profile
+    profile.working_shifts = [{"start_time": "07:00", "end_time": "15:00"}]
+    wings = f.db.query(Wing).filter_by(school_id=f.school).order_by(Wing.name).all()
+    for wing in wings:
+        f.db.add(StaffWing(school_id=f.school, wing_id=wing.id, staff_profile_id=profile.id))
+    f.db.get(Section, f.sections[0]).class_teacher_id = user.id
+    for row in f.db.query(ClassSubject).filter_by(school_id=f.school):
+        row.teacher_id = user.id
+    f.db.commit()
+    assign(f, 0, "MONDAY", f.periods[0][0])
+    assign(f, 1, "SATURDAY", f.periods[1][1])
+
+    def preview(**fields):
+        return staff_impact(f.db, f.school, user, StaffUpdate.model_validate(fields))
+
+    deactivated = preview(is_active=False)
+    assert len(deactivated["duties"]) == 3
+    assert len(deactivated["lessons"]) == 2
+    clipped = preview(profile={"working_shifts": [{"start_time":"08:15","end_time":"15:00"}]})
+    assert len(clipped["lessons"]) == 1 and "Monday 08:00" in clipped["lessons"][0]
+    moved = preview(profile={"assigned_wing_ids": [wings[1].id]})
+    assert len(moved["lessons"]) == len(moved["duties"]) == 1
+    assert "Primary" in moved["lessons"][0]
+    assert not any(preview(profile={"working_shifts":[{"start_time":"06:00","end_time":"16:00"}]}).values())
+    assert user.is_active and profile.working_shifts[0]["start_time"] == "07:00"

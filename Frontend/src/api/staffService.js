@@ -138,3 +138,8 @@ export async function createBulkStaffImportApi(/** @type {File} */ file) {
 }
 
 
+
+/** @param {string} staffId @param {{ is_active?: boolean, profile?: Record<string, unknown> }} change */
+export function previewStaffImpact(staffId, change) {
+  return apiClient.post(`/staff/${staffId}/impact`, change)
+}

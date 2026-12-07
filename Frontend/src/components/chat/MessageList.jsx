@@ -1,5 +1,6 @@
 import { useEffect, useRef, useMemo } from "react"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Button } from "@/components/ui/button"
 import { MessageBubble } from "./MessageBubble"
 import { TypingIndicator } from "./TypingIndicator"
 import { getDateDivider } from "@/lib/chatDate"
@@ -12,10 +13,36 @@ export function MessageList({
   typingText = null,
   isGroup = false,
   onRetryMessage,
+  isLoadingOlder = false,
+  hasOlderMessages = false,
+  onLoadOlder,
+  error,
+  onRetryLoad,
 }) {
   const containerRef = useRef(null)
   const scrollBottomRef = useRef(null)
   const isInitialLoadRef = useRef(true)
+  const restoreScrollRef = useRef(null)
+  const skipBottomScrollRef = useRef(false)
+
+  useEffect(() => {
+    if (!isLoadingOlder && restoreScrollRef.current && containerRef.current) {
+      const { height, top } = restoreScrollRef.current
+      containerRef.current.scrollTop = containerRef.current.scrollHeight - height + top
+      restoreScrollRef.current = null
+      skipBottomScrollRef.current = containerRef.current.scrollHeight !== height
+    }
+  }, [isLoadingOlder, messages?.length])
+
+  const handleLoadOlder = () => {
+    if (containerRef.current) {
+      restoreScrollRef.current = {
+        height: containerRef.current.scrollHeight,
+        top: containerRef.current.scrollTop,
+      }
+    }
+    onLoadOlder?.()
+  }
 
   useEffect(() => {
     if (isLoading) {
@@ -26,6 +53,10 @@ export function MessageList({
   // Scroll to bottom when message count changes or finishes loading
   useEffect(() => {
     if (!isLoading && containerRef.current) {
+      if (skipBottomScrollRef.current) {
+        skipBottomScrollRef.current = false
+        return
+      }
       if (isInitialLoadRef.current) {
         containerRef.current.scrollTop = containerRef.current.scrollHeight
         isInitialLoadRef.current = false
@@ -96,6 +127,12 @@ export function MessageList({
   }
 
   if (!messages || messages.length === 0) {
+    if (error) {
+      return <div className="flex-1 flex flex-col items-center justify-center gap-2 p-4 text-sm" role="alert">
+        <span>{error}</span>
+        <Button variant="outline" size="sm" onClick={onRetryLoad}>Retry</Button>
+      </div>
+    }
     if (isTyping) {
       return (
         <div ref={containerRef} className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3">
@@ -118,6 +155,17 @@ export function MessageList({
 
   return (
     <div ref={containerRef} className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3">
+      {(hasOlderMessages || isLoadingOlder) && (
+        <div className="flex justify-center">
+          <Button variant="outline" size="sm" onClick={handleLoadOlder} disabled={isLoadingOlder}>
+            {isLoadingOlder ? "Loading…" : "Load older messages"}
+          </Button>
+        </div>
+      )}
+      {error && <div className="flex justify-center items-center gap-2 text-sm text-destructive" role="alert">
+        <span>{error}</span>
+        <Button variant="outline" size="sm" onClick={onRetryLoad}>Retry</Button>
+      </div>}
       {itemsWithDividers.map((item) => {
         if (item.type === "divider") {
           return (

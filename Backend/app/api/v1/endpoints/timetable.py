@@ -795,7 +795,12 @@ def get_published_timetable(
         raise BadRequestException("User does not belong to a school.")
     edition = service.published_timetable(current_user.school_id)
     if compact:
-        return {key: edition[key] for key in ("id", "version", "published", "slots") if key in edition}
+        compact_edition = {key: edition[key] for key in ("id", "version", "published", "slots") if key in edition}
+        if edition["published"]:
+            compact_edition["wings"] = [
+                {"id": wing["id"], "name": wing["name"]} for wing in edition["wings"]
+            ]
+        return compact_edition
     return edition
 
 

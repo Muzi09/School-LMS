@@ -24,7 +24,7 @@ from app.api.deps import (
     require_staff_or_principal,
 )
 from app.core.connection_manager import chat_connection_manager
-from app.core.browser_session import COOKIE_NAME, find_browser_user
+from app.core.browser_session import COOKIE_NAME, find_browser_user, find_mobile_user
 from app.core.config import settings
 from app.core.database import SessionLocal
 from app.models.enums import UserRole
@@ -87,15 +87,22 @@ def list_conversations(
     summary="Get or Create Direct Conversation",
     description="Retrieve existing or create a new 1-to-1 conversation with another school member.",
 )
-def create_conversation(
+async def create_conversation(
     data: CreateConversationRequest,
     current_user: Annotated[User, Depends(require_staff_or_principal)],
     service: Annotated[ChatService, Depends(get_chat_service)],
 ):
-    return service.get_or_create_conversation(
+    conversation = await run_in_threadpool(
+        service.get_or_create_conversation,
         current_user=current_user,
         target_user_id=data.user_id,
     )
+    participant_ids = await run_in_threadpool(service.chat_repo.get_participant_ids, conversation.id)
+    await chat_connection_manager.broadcast_to_users(
+        participant_ids,
+        {"type": "conversation_created", "conversation_id": str(conversation.id)},
+    )
+    return conversation
 
 
 @router.post(
@@ -299,13 +306,23 @@ def get_messages(
     current_user: Annotated[User, Depends(require_staff_or_principal)],
     service: Annotated[ChatService, Depends(get_chat_service)],
     limit: Annotated[int, Query(ge=1, le=100, description="Page limit")] = 50,
-    before: Annotated[datetime | None, Query(description="Cursor for pagination before timestamp")] = None,
+    before: Annotated[str | None, Query(description="Opaque cursor from the previous page")] = None,
 ):
+    before_at = None
+    before_id = None
+    if before:
+        try:
+            timestamp, separator, message_id = before.partition("|")
+            before_at = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+            before_id = UUID(message_id) if separator else None
+        except ValueError as exc:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Invalid message cursor.") from exc
     return service.get_messages(
         current_user=current_user,
         conversation_id=conversation_id,
         limit=limit,
-        before=before,
+        before=before_at,
+        before_id=before_id,
     )
 
 
@@ -328,7 +345,7 @@ async def send_message_rest(
     if created:
         participant_ids = await run_in_threadpool(service.chat_repo.get_participant_ids, conversation_id)
         await chat_connection_manager.broadcast_to_users(
-            [user_id for user_id in participant_ids if user_id != current_user.id],
+            participant_ids,
             {"type": "message", "message": msg.model_dump(mode="json")},
         )
     return msg
@@ -369,7 +386,7 @@ async def mark_as_read(
 
 
 def _socket_actor(db: Session, token: str | None) -> User | None:
-    user = find_browser_user(db, token)
+    user = find_mobile_user(db, token) if token and token.startswith("mobile.") else find_browser_user(db, token)
     if user is None or user.school_id is None or user.role not in {UserRole.STAFF, UserRole.PRINCIPAL}:
         return None
     return user
@@ -433,8 +450,17 @@ def _process_socket_event(token: str, identity: tuple[UUID, UUID], data: dict):
 
 
 async def handle_chat_websocket(websocket: WebSocket) -> None:
-    token = websocket.cookies.get(COOKIE_NAME)
-    if websocket.headers.get("origin") not in settings.frontend_origins or not token:
+    browser_token = websocket.cookies.get(COOKIE_NAME)
+    authorization = websocket.headers.get("authorization", "")
+    mobile_token = authorization[7:] if authorization.lower().startswith("bearer ") else None
+    token = browser_token or mobile_token
+    origin = websocket.headers.get("origin")
+    browser_allowed = bool(browser_token and not browser_token.startswith("mobile.") and origin in settings.frontend_origins)
+    # Native clients may supply an Origin that differs from the web frontend.
+    # Browser JavaScript cannot set this Authorization header; cookie sessions
+    # still require a trusted frontend Origin above.
+    mobile_allowed = bool(mobile_token and mobile_token.startswith("mobile.") and not browser_token)
+    if not token or not (browser_allowed or mobile_allowed):
         await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
         return
 

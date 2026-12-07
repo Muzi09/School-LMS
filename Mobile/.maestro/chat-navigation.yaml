@@ -1,0 +1,15 @@
+appId: host.exp.exponent
+name: Chat navigation smoke
+---
+- openLink: ${EXPO_URL}
+- assertVisible: "Chat"
+- tapOn: "Chat"
+- assertVisible:
+    id: "chat_inbox"
+- tapOn:
+    id: "chat_new_direct"
+- assertVisible:
+    id: "chat_user_search"
+- tapOn: "Cancel"
+- assertVisible:
+    id: "chat_inbox"

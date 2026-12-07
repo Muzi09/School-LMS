@@ -579,7 +579,7 @@ function AddWingForm({ onClose, onAddWing, classes = [], wings = [] }) {
   const [selectedClassIds, setSelectedClassIds] = useState([])
 
   const emptiedWing = wingEmptiedBySelection(wings, selectedClassIds)
-  const canCreate = name.trim() && selectedClassIds.length > 0 && !emptiedWing
+  const canCreate = name.trim() && selectedClassIds.length > 0
 
   const toggleClass = (cid) => {
     setSelectedClassIds((prev) =>
@@ -667,8 +667,8 @@ function AddWingForm({ onClose, onAddWing, classes = [], wings = [] }) {
           </div>
         </div>
 
-        {emptiedWing && <p role="status" className="text-xs text-destructive">
-          {emptiedWing.name} must keep at least one class.
+        {emptiedWing && <p role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-foreground">
+          Moving the selected last class(es) will also delete the empty {emptiedWing.name} wing.
         </p>}
         <DialogFooter className="pt-2 flex items-center justify-end gap-3">
           <Button
@@ -2086,7 +2086,7 @@ function ChangeClassWingForm({ onClose, targetClass, wings = [], onSaveWingAssig
   const emptiedWing = wingEmptiedBySelection(wings, [targetClass.id], selectedWingId)
 
   const handleSave = () => {
-    if (!selectedWingId || emptiedWing) return
+    if (!selectedWingId) return
     onSaveWingAssignment(targetClass.id, selectedWingId)
     onClose()
   }
@@ -2145,9 +2145,12 @@ function ChangeClassWingForm({ onClose, targetClass, wings = [], onSaveWingAssig
         </div>
       </div>
 
-      {emptiedWing && <p role="status" className="text-xs text-destructive">
-        {emptiedWing.name} must keep at least one class.
-      </p>}
+      {emptiedWing && <div role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-foreground">
+        <p className="font-semibold">This is the last class in {emptiedWing.name}.</p>
+        <p className="mt-1 text-muted-foreground">
+          Moving it will also delete the empty {emptiedWing.name} wing. If the destination uses a different bell schedule, timetable lessons may need review.
+        </p>
+      </div>}
       <DialogFooter className="pt-2 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5">
         <div className="flex items-center justify-end gap-2.5 w-full sm:w-auto">
           <Button
@@ -2161,10 +2164,10 @@ function ChangeClassWingForm({ onClose, targetClass, wings = [], onSaveWingAssig
           <Button
             type="button"
             onClick={handleSave}
-            isDisabled={!selectedWingId || Boolean(emptiedWing)}
+            isDisabled={!selectedWingId}
             className="h-9 sm:h-10 px-5 text-xs sm:text-sm font-semibold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm cursor-pointer flex-1 sm:flex-initial"
           >
-            Save Assignment
+            {emptiedWing ? "Move & Delete Wing" : "Save Assignment"}
           </Button>
         </div>
       </DialogFooter>
@@ -2198,7 +2201,98 @@ export function ChangeClassWingDialog({
 }
 
 // ==============================================================
-// 9. Manage Wing Classes Dialog
+// 9. Delete Wing and Move Classes Dialog
+// ==============================================================
+function DeleteWingForm({ onClose, targetWing, wings = [], onConfirm, isPending = false }) {
+  const [destinationWingId, setDestinationWingId] = useState("")
+  const classCount = targetWing?.class_ids?.length || 0
+  const destinationOptions = wings
+    .filter((wing) => wing.id !== targetWing?.id)
+    .map((wing) => ({ value: String(wing.id), label: wing.name }))
+  const needsDestination = classCount > 0
+  const canConfirm = !isPending && (!needsDestination || Boolean(destinationWingId))
+
+  return (
+    <>
+      <DialogHeader>
+        <div className="flex items-center gap-2.5">
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
+            <Trash2 className="size-4" />
+          </div>
+          <div className="min-w-0">
+            <DialogTitle className="truncate text-base font-bold">Delete Wing '{targetWing?.name}'?</DialogTitle>
+            <DialogDescription className="text-xs">
+              {needsDestination
+                ? `Select where to move its ${classCount} class${classCount === 1 ? "" : "es"} before the wing is deleted.`
+                : "This wing has no classes and can be deleted safely."}
+            </DialogDescription>
+          </div>
+        </div>
+      </DialogHeader>
+
+      {needsDestination && <div className="space-y-3 py-2">
+        <div className="space-y-1.5">
+          <label className="text-xs font-semibold text-foreground">Destination wing</label>
+          <Combobox
+            options={destinationOptions}
+            value={destinationWingId}
+            onValueChange={(value) => setDestinationWingId(value || "")}
+            placeholder={destinationOptions.length ? "Select destination wing" : "No other wing available"}
+            className="h-10 w-full rounded-xl bg-background text-sm"
+          />
+        </div>
+        <div className="flex gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs">
+          <AlertCircle className="mt-0.5 size-4 shrink-0 text-amber-600" />
+          <p className="text-muted-foreground">
+            Classes will be moved before this wing is deleted. If the destination uses a different bell schedule, existing timetable lessons may need review.
+          </p>
+        </div>
+        {!destinationOptions.length && <p role="alert" className="text-xs text-destructive">
+          Create another wing before deleting this one.
+        </p>}
+      </div>}
+
+      <DialogFooter className="pt-2">
+        <Button type="button" variant="outline" onClick={onClose} isDisabled={isPending} className="cursor-pointer">
+          Cancel
+        </Button>
+        <Button
+          type="button"
+          variant="destructive"
+          onClick={() => onConfirm(targetWing.id, destinationWingId || null)}
+          isDisabled={!canConfirm || (needsDestination && !destinationOptions.length)}
+          className="cursor-pointer"
+        >
+          {isPending ? "Deleting…" : needsDestination ? "Move Classes & Delete Wing" : "Delete Wing"}
+        </Button>
+      </DialogFooter>
+    </>
+  )
+}
+
+export function DeleteWingDialog({
+  isOpen,
+  onClose,
+  targetWing,
+  wings = [],
+  onConfirm,
+  isPending = false,
+}) {
+  return (
+    <Dialog isOpen={isOpen} onOpenChange={(open) => !open && !isPending && onClose()} className="sm:max-w-md">
+      {isOpen && targetWing && <DeleteWingForm
+        onClose={onClose}
+        targetWing={targetWing}
+        wings={wings}
+        onConfirm={onConfirm}
+        isPending={isPending}
+      />}
+    </Dialog>
+  )
+}
+
+// ==============================================================
+// 10. Manage Wing Classes Dialog
 // ==============================================================
 function ManageWingClassesForm({
   onClose,
@@ -2210,7 +2304,7 @@ function ManageWingClassesForm({
   const [selectedClassIds, setSelectedClassIds] = useState(() => targetWing?.class_ids || [])
 
   const emptiedWing = wingEmptiedBySelection(wings, selectedClassIds, targetWing.id)
-  const canSave = selectedClassIds.length > 0 && !emptiedWing
+  const canSave = selectedClassIds.length > 0
 
   const toggleClass = (cid) => {
     setSelectedClassIds((prev) =>
@@ -2290,8 +2384,8 @@ function ManageWingClassesForm({
         </div>
       </div>
 
-      {emptiedWing && <p role="status" className="text-xs text-destructive">
-        {emptiedWing.name} must keep at least one class.
+      {emptiedWing && <p role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-foreground">
+        Moving the selected last class(es) will also delete the empty {emptiedWing.name} wing.
       </p>}
       <DialogFooter className="pt-2 flex items-center justify-end gap-3">
         <Button

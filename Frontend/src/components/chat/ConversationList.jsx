@@ -28,6 +28,8 @@ export function ConversationList({
   onOpenNewGroup,
   onOpenNewBroadcast,
   isLoading,
+  error,
+  onRetryLoad,
   socketStatus,
   onRetryConnect,
   currentUserId,
@@ -62,6 +64,10 @@ export function ConversationList({
 
   return (
     <div className="flex flex-col h-full border-r border-border bg-card/40">
+      {error && <div className="flex items-center justify-between gap-2 p-2 text-xs text-destructive" role="alert">
+        <span>{error}</span>
+        <Button variant="outline" size="sm" onClick={onRetryLoad}>Retry</Button>
+      </div>}
       {/* Header */}
       <div className="p-3.5 border-b border-border/80 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">

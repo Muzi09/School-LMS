@@ -34,6 +34,7 @@ const StudentList = lazyNamed(() => import("@/pages/user-management/students/Stu
 const ChatPage = lazyNamed(() => import("@/pages/chat/ChatPage"), "ChatPage")
 const TimeTable = lazyNamed(() => import("@/pages/timetable/TimeTable"), "TimeTable")
 const ManageSchool = lazyNamed(() => import("@/pages/school-management/ManageSchool"), "ManageSchool")
+const MyProfile = lazyNamed(() => import("@/pages/profile/MyProfile"), "MyProfile")
 
 export function App() {
   return (
@@ -96,6 +97,7 @@ export function App() {
                       <Route path="school-settings" element={<Navigate to="/manage-school" replace />} />
                     </Route>
                     <Route path="chat" element={<ChatPage />} />
+                    <Route path="my-profile" element={<MyProfile />} />
                     <Route element={<PermissionRoute permission={Permission.VIEW_TIMETABLE} redirectTo="/" />}>
                       <Route path="timetable" element={<TimeTable />} />
                     </Route>

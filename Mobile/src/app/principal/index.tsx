@@ -16,6 +16,7 @@ import {
   CalendarDays,
   Radio,
   Users,
+  School,
 } from 'lucide-react-native';
 
 // ─── Design Tokens (Identical to Teacher) ─────────────────────────────
@@ -46,7 +47,8 @@ const QUICK_ACCESS = [
   { key: 'timetable', label: 'Timetable', Icon: CalendarDays, bg: C.timetableBg, fg: C.timetableFg, route: '/timetable' },
   { key: 'live', label: 'Live', Icon: Radio, bg: C.liveBg, fg: C.liveFg, route: '/live-timetable' },
   { key: 'access', label: 'Staff access', Icon: Users, bg: C.staffBg, fg: C.staffFg, route: '/staff-access' },
-  { key: 'staff', label: 'My Staff', Icon: Users, bg: C.staffBg, fg: C.staffFg, route: '/principal/staff' },
+  { key: 'school', label: 'Manage School', Icon: School, bg: '#DCFCE7', fg: '#15803D', route: '/manage-school' },
+  { key: 'staff', label: 'Manage Staff', Icon: Users, bg: C.staffBg, fg: C.staffFg, route: '/manage-staff' },
 ];
 
 export default function PrincipalHomeScreen() {

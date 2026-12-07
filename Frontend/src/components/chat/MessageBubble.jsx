@@ -21,9 +21,9 @@ export function MessageBubble({ message, isOutgoing, isGroup = false, onRetry })
   }
 
   // 2. Regular User Messages
-  const senderName = message.sender
+  const senderName = message.sender_name || (message.sender
     ? `${message.sender.first_name || ""} ${message.sender.last_name || ""}`.trim()
-    : null
+    : null)
 
   return (
     <div
@@ -91,7 +91,7 @@ export function MessageBubble({ message, isOutgoing, isGroup = false, onRetry })
                 title={message.is_read ? "Read" : "Delivered"}
                 className={cn(
                   "inline-flex items-center transition-colors",
-                  message.is_read ? "text-primary" : "text-white"
+                  message.is_read ? "text-primary" : "text-muted-foreground"
                 )}
               >
                 <Check className="size-3" />

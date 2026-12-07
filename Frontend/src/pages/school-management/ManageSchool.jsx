@@ -25,6 +25,7 @@ import {
   SectionSubjectsDialog,
   ConfirmDeleteDialog,
   ChangeClassWingDialog,
+  DeleteWingDialog,
   ManageWingClassesDialog,
   AssignClassTeacherDialog,
   UnifySubjectsDialog,
@@ -115,6 +116,7 @@ export function ManageSchool() {
   const [targetClassForWing, setTargetClassForWing] = useState(null)
   const [isManageWingClassesOpen, setIsManageWingClassesOpen] = useState(false)
   const [targetWingForClasses, setTargetWingForClasses] = useState(null)
+  const [targetWingForDeletion, setTargetWingForDeletion] = useState(null)
   const [isAssignClassTeacherOpen, setIsAssignClassTeacherOpen] = useState(false)
   const [targetSectionForClassTeacher, setTargetSectionForClassTeacher] = useState({ class: null, section: null })
   const [unifyModalTargetClass, setUnifyModalTargetClass] = useState(null)
@@ -258,11 +260,13 @@ export function ManageSchool() {
   })
 
   const deleteWingMutation = useMutation({
-    mutationFn: (/** @type {string} */ wingId) => schoolConfigService.deleteWing(wingId),
-    onSuccess: () => {
+    mutationFn: (/** @type {{ wingId: string, destinationWingId?: string | null }} */ { wingId, destinationWingId }) =>
+      schoolConfigService.deleteWing(wingId, destinationWingId),
+    onSuccess: (data) => {
       invalidateConfig()
       setSelectedWingId("all")
-      toast.success("Wing deleted.")
+      setTargetWingForDeletion(null)
+      toast.success(data?.message || "Wing deleted.")
     },
     onError: (err) => {
       toast.error(err.message || "Failed to delete wing.")
@@ -426,11 +430,15 @@ export function ManageSchool() {
   }
 
   const handleDeleteClass = (cls) => {
+    const sourceWing = wings.find((wing) => (wing.class_ids || []).includes(cls.id))
+    const deletesWing = sourceWing?.class_ids?.length === 1
     setConfirmDialog({
       isOpen: true,
       title: `Delete ${cls.name}?`,
-      description: `Are you sure you want to delete '${cls.name}' and its sections? This action cannot be undone. Any enrolled students or active timetable entries will prevent deletion.`,
-      confirmLabel: "Delete Class",
+      description: deletesWing
+        ? `'${cls.name}' is the last class in '${sourceWing.name}'. Deleting it will also delete that empty wing. Any enrolled students or active timetable entries will prevent deletion.`
+        : `Are you sure you want to delete '${cls.name}' and its sections? This action cannot be undone. Any enrolled students or active timetable entries will prevent deletion.`,
+      confirmLabel: deletesWing ? "Delete Class & Wing" : "Delete Class",
       isLoading: false,
       onConfirm: async () => {
         setConfirmDialog((prev) => ({ ...prev, isLoading: true }))
@@ -546,26 +554,15 @@ export function ManageSchool() {
   }
 
   const handleDeleteWing = (wing) => {
-    if (wing.class_ids?.length) {
-      toast.error("Move this wing’s classes before deleting it.")
-      return
+    setTargetWingForDeletion(wing)
+  }
+
+  const handleConfirmDeleteWing = async (wingId, destinationWingId) => {
+    try {
+      await deleteWingMutation.mutateAsync({ wingId, destinationWingId })
+    } catch {
+      // The mutation displays the API error and keeps the dialog open.
     }
-    setConfirmDialog({
-      isOpen: true,
-      title: `Delete Wing '${wing.name}'?`,
-      description: `Are you sure you want to delete '${wing.name}'?`,
-      confirmLabel: "Delete Wing",
-      isLoading: false,
-      onConfirm: async () => {
-        setConfirmDialog((prev) => ({ ...prev, isLoading: true }))
-        try {
-          await deleteWingMutation.mutateAsync(wing.id)
-          setConfirmDialog((prev) => ({ ...prev, isOpen: false }))
-        } catch {
-          setConfirmDialog((prev) => ({ ...prev, isLoading: false }))
-        }
-      },
-    })
   }
 
   // Wing Reassignment / Class Association Actions
@@ -842,6 +839,15 @@ export function ManageSchool() {
         targetClass={targetClassForWing}
         wings={wings}
         onSaveWingAssignment={handleSaveWingAssignment}
+      />
+
+      <DeleteWingDialog
+        isOpen={Boolean(targetWingForDeletion)}
+        onClose={() => setTargetWingForDeletion(null)}
+        targetWing={targetWingForDeletion}
+        wings={wings}
+        onConfirm={handleConfirmDeleteWing}
+        isPending={deleteWingMutation.isPending}
       />
 
       {/* Manage Wing Classes Dialog */}

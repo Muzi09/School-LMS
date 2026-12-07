@@ -34,6 +34,7 @@ export function useChatSocket({
   const socketRef = useRef(null)
   const reconnectTimeoutRef = useRef(null)
   const reconnectAttemptsRef = useRef(0)
+  const manualReconnectRef = useRef(false)
   const pingIntervalRef = useRef(null)
   const connectRef = useRef(null)
 
@@ -75,7 +76,8 @@ export function useChatSocket({
       return
     }
 
-    const wsUrl = new URL("/ws/chat", window.location.origin)
+    const apiUrl = new URL(import.meta.env.VITE_API_BASE_URL || "/api/v1", window.location.origin)
+    const wsUrl = new URL("/ws/chat", apiUrl.origin)
     wsUrl.protocol = wsUrl.protocol === "https:" ? "wss:" : "ws:"
 
     try {
@@ -85,8 +87,9 @@ export function useChatSocket({
       ws.onopen = () => {
         if (socketRef.current !== ws) return
         setStatus("connected")
-        const wasReconnecting = reconnectAttemptsRef.current > 0
+        const wasReconnecting = reconnectAttemptsRef.current > 0 || manualReconnectRef.current
         reconnectAttemptsRef.current = 0
+        manualReconnectRef.current = false
 
         // Start ping heartbeat
         if (pingIntervalRef.current) clearInterval(pingIntervalRef.current)
@@ -119,7 +122,7 @@ export function useChatSocket({
             callbacksRef.current.onReadReceipt?.(data.conversation_id, data.reader_id, data.last_read_at)
           } else if (data.type === "typing") {
             callbacksRef.current.onTyping?.(data.conversation_id, data.user_id, data.is_typing, data.user_name)
-          } else if (data.type === "conversation_updated") {
+          } else if (data.type === "conversation_updated" || data.type === "conversation_created") {
             callbacksRef.current.onConversationUpdated?.(data)
           }
         } catch (err) {
@@ -229,14 +232,21 @@ export function useChatSocket({
     }
   }, [])
 
+  const reconnect = useCallback(() => {
+    if (!userId) return
+    manualReconnectRef.current = true
+    setStatus("connecting")
+    connect()
+  }, [connect, userId])
+
   return {
-    status,
-    isConnected: status === "connected",
-    isReconnecting: status === "reconnecting",
+    status: userId ? status : "disconnected",
+    isConnected: Boolean(userId) && status === "connected",
+    isReconnecting: Boolean(userId) && status === "reconnecting",
     sendMessage,
     markRead,
     startTyping,
     stopTyping,
-    reconnect: connect,
+    reconnect,
   }
 }

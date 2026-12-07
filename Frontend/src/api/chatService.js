@@ -83,7 +83,7 @@ export const chatService = {
    */
   async addParticipants(conversationId, participantIds) {
     return apiClient.post(`chat/conversations/${conversationId}/participants`, {
-      participant_ids: participantIds,
+      user_ids: participantIds,
     })
   },
 
@@ -98,9 +98,8 @@ export const chatService = {
    * Leave a group (optionally transferring ownership)
    */
   async leaveGroup(conversationId, newOwnerId = null) {
-    return apiClient.post(`chat/conversations/${conversationId}/leave`, {
-      new_owner_id: newOwnerId,
-    })
+    return apiClient.post(`chat/conversations/${conversationId}/leave`,
+      newOwnerId ? { new_owner_id: newOwnerId } : undefined)
   },
 }
 

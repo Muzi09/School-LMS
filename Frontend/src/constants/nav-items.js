@@ -113,6 +113,14 @@ export const sidebarNavGroups = [
 ]
 
 export function getRouteMeta(pathname) {
+  if (pathname === "/my-profile" || pathname.startsWith("/my-profile/")) {
+    return {
+      groupLabel: "Account",
+      title: "My Profile",
+      description: "View your profile details and update your account password.",
+    }
+  }
+
   for (const group of sidebarNavGroups) {
     const item = group.items.find((i) => {
       if (i.url === "/") return pathname === "/"

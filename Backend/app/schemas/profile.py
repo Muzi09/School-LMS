@@ -38,6 +38,7 @@ class StaffProfileBase(BaseModel):
     date_of_birth: date = Field(..., description="Date of birth")
     tag: str = Field(default="Teacher", max_length=100, description="Designation tag displayed below teacher name")
     designation: str | None = Field(default=None, max_length=100)
+    department: str | None = Field(default=None, max_length=100)
     is_academic: bool = Field(default=True, description="Teaching & academic responsibilities")
     is_non_academic: bool = Field(default=False, description="Administrative / non-academic responsibilities")
     working_shifts: list[dict] = Field(default_factory=list, description="List of working intervals [{'start_time': '08:00', 'end_time': '14:00'}]")

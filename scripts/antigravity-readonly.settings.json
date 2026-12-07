@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [],
+    "deny": [
+      "command(*)",
+      "write_file(*)"
+    ]
+  }
+}

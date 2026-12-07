@@ -96,7 +96,7 @@ export function CreateBroadcastModal({ isOpen, onOpenChange, onBroadcastCreated,
       handleOpenChange(false)
     } catch (err) {
       console.error("Failed to create broadcast:", err)
-      toast.error(err.response?.data?.detail || "Failed to create broadcast. Please try again.")
+      toast.error(err.message || "Failed to create broadcast. Please try again.")
     } finally {
       setIsSubmitting(false)
     }

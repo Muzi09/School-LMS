@@ -1,0 +1,108 @@
+- generic [ref=f2e2]:
+  - generic [ref=f2e6]:
+    - generic [ref=f2e9]:
+      - link "Ideal International School Indore Ideal International School Indore" [ref=f2e12] [cursor=pointer]:
+        - /url: /
+        - img "Ideal International School Indore" [ref=f2e14]
+        - generic [ref=f2e15]: Ideal International School Indore
+      - generic [ref=f2e17]:
+        - generic [ref=f2e18]:
+          - generic [ref=f2e19]: Communication
+          - button "Chat" [ref=f2e23] [cursor=pointer]
+        - generic [ref=f2e28]:
+          - generic [ref=f2e29]: Academic
+          - button "Time Table" [ref=f2e33] [cursor=pointer]
+      - button "Mubashir Khan Mubashir Khan Staff" [ref=f2e41]:
+        - img "Mubashir Khan" [ref=f2e44]
+        - generic [ref=f2e45]:
+          - generic [ref=f2e46]: Mubashir Khan
+          - generic [ref=f2e47]: Staff
+      - button "Toggle Sidebar" [ref=f2e50]
+    - main [ref=f2e51]:
+      - generic [ref=f2e52]:
+        - generic [ref=f2e53]:
+          - button "Toggle Sidebar" [ref=f2e54]
+          - separator [ref=f2e56]
+          - navigation "breadcrumb" [ref=f2e57]:
+            - list "Breadcrumbs" [ref=f2e58]:
+              - listitem [ref=f2e59]:
+                - generic [ref=f2e60]: Communication
+              - listitem [ref=f2e64]:
+                - link "Chat" [disabled] [ref=f2e65]
+        - button "Toggle theme" [ref=f2e67] [cursor=pointer]
+      - generic [ref=f2e69]:
+        - generic [ref=f2e71]:
+          - generic [ref=f2e72]:
+            - heading "Messages" [level=2] [ref=f2e74]
+            - button "New" [ref=f2e76]
+          - generic [ref=f2e78]:
+            - textbox "Search conversations..." [ref=f2e80]
+            - generic [ref=f2e81]:
+              - button "All" [ref=f2e82] [cursor=pointer]
+              - button "Direct" [ref=f2e83] [cursor=pointer]
+              - button "Groups" [ref=f2e84] [cursor=pointer]
+              - button "Broadcasts" [ref=f2e85] [cursor=pointer]
+          - generic [ref=f2e86]:
+            - button "MK Online Mubashir Khan 12:59 PM Receipt timing 2 20261205 1" [ref=f2e87] [cursor=pointer]:
+              - generic [ref=f2e88]:
+                - generic [ref=f2e89]: MK
+                - generic "Online" [ref=f2e91]
+              - generic [ref=f2e92]:
+                - generic [ref=f2e93]:
+                  - generic [ref=f2e94]: Mubashir Khan
+                  - generic [ref=f2e96]: 12:59 PM
+                - generic [ref=f2e97]:
+                  - paragraph [ref=f2e98]: Receipt timing 2 20261205
+                  - generic [ref=f2e99]: "1"
+            - button "Synthetic group 17e63db2 12:47 PM Mubashir Khan left the group. 2" [ref=f2e100] [cursor=pointer]:
+              - generic [ref=f2e109]:
+                - generic [ref=f2e110]:
+                  - generic [ref=f2e111]: Synthetic group 17e63db2
+                  - generic [ref=f2e118]: 12:47 PM
+                - generic [ref=f2e119]:
+                  - paragraph [ref=f2e120]: Mubashir Khan left the group.
+                  - generic [ref=f2e121]: "2"
+            - button "Native_group_renamed_20261205 12:45 PM Mubashir Khan left the group." [ref=f2e187] [cursor=pointer]:
+              - generic [ref=f2e131]:
+                - generic [ref=f2e132]:
+                  - generic [ref=f2e133]: Native_group_renamed_20261205
+                  - generic [ref=f2e140]: 12:45 PM
+                - paragraph [ref=f2e142]: Mubashir Khan left the group.
+            - 'button "Native_broadcast_test_20261205 9:54 AM You: Native_broadcast_message_20261205" [ref=f2e144] [cursor=pointer]':
+              - generic [ref=f2e151]:
+                - generic [ref=f2e152]:
+                  - generic [ref=f2e153]: Native_broadcast_test_20261205
+                  - generic [ref=f2e158]: 9:54 AM
+                - paragraph [ref=f2e160]: "You: Native_broadcast_message_20261205"
+            - button "Synthetic broadcast 17e63db2 Yesterday Synthetic announcement 17e63db2 1" [ref=f2e161] [cursor=pointer]:
+              - generic [ref=f2e168]:
+                - generic [ref=f2e169]:
+                  - generic [ref=f2e170]: Synthetic broadcast 17e63db2
+                  - generic [ref=f2e175]: Yesterday
+                - generic [ref=f2e176]:
+                  - paragraph [ref=f2e177]: Synthetic announcement 17e63db2
+                  - generic [ref=f2e178]: "1"
+        - generic [ref=f2e188]:
+          - generic [ref=f2e189]:
+            - generic [ref=f2e199] [cursor=pointer]:
+              - generic [ref=f2e200]:
+                - generic [ref=f2e201]: Native_group_renamed_20261205
+                - generic [ref=f2e202]: Group
+              - generic [ref=f2e203]: 1 participants
+            - button [ref=f2e204]
+          - generic [ref=f2e205]:
+            - generic [ref=f2e206]: Today
+            - generic [ref=f2e208]: Mubashir Khan created group "Native_group_test_20261205"
+            - generic [ref=f2e210]: Mubashir changed the group name to "Native_group_renamed_20261205".
+            - generic [ref=f2e212]:
+              - generic [ref=f2e213]: Native_group_message_20261205
+              - generic [ref=f2e214]:
+                - generic [ref=f2e215]: 9:49 AM
+                - generic "Delivered" [ref=f2e217]
+            - generic [ref=f2e220]: Mubashir removed Mubashir Khan from the group.
+            - generic [ref=f2e222]: Mubashir added Mubashir Khan to the group.
+            - generic [ref=f2e224]: Mubashir Khan left the group.
+          - generic [ref=f2e227]:
+            - textbox "Type a message..." [active] [ref=f2e229]
+            - button "Send" [ref=f2e230]
+  - region "Notifications alt+T"

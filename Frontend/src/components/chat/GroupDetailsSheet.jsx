@@ -40,9 +40,11 @@ export function GroupDetailsSheet({
   currentUserId,
   onConversationUpdated,
   onLeaveSuccess,
+  refreshKey,
+  presenceByUser = {},
 }) {
   const [details, setDetails] = useState(null)
-  const [isLoading, setIsLoading] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
   const [isEditingName, setIsEditingName] = useState(false)
   const [newName, setNewName] = useState("")
   const [isSavingName, setIsSavingName] = useState(false)
@@ -90,12 +92,12 @@ export function GroupDetailsSheet({
     return () => {
       isSubscribed = false
     }
-  }, [isOpen, conversation?.id, conversation?.type])
+  }, [isOpen, conversation?.id, conversation?.type, refreshKey])
 
   const isAdmin =
     details?.created_by_id === currentUserId ||
     details?.participants?.some(
-      (p) => p.user_id === currentUserId && p.role === "ADMIN"
+      (p) => p.user_id === currentUserId && p.group_role === "ADMIN"
     )
 
   // Save new name
@@ -111,11 +113,11 @@ export function GroupDetailsSheet({
       const updated = await chatService.updateConversation(conversation.id, { name: trimmed })
       setDetails((prev) => ({ ...prev, name: updated.name }))
       setIsEditingName(false)
-      onConversationUpdated?.(updated)
+      onConversationUpdated?.({ id: conversation.id, name: updated.name })
       toast.success("Name updated successfully!")
     } catch (err) {
       console.error("Failed to update name:", err)
-      toast.error("Failed to update conversation name.")
+      toast.error(err.message || "Failed to update conversation name.")
     } finally {
       setIsSavingName(false)
     }
@@ -149,18 +151,19 @@ export function GroupDetailsSheet({
 
     setIsSubmittingAdd(true)
     try {
-      const updated = await chatService.addParticipants(
+      await chatService.addParticipants(
         conversation.id,
         selectedToAdd.map((u) => u.id)
       )
-      setDetails(updated)
+      const details = await chatService.getConversationDetails(conversation.id)
+      setDetails(details)
       setSelectedToAdd([])
       setIsAddModalOpen(false)
-      onConversationUpdated?.(updated)
+      onConversationUpdated?.()
       toast.success("Participants added successfully!")
     } catch (err) {
       console.error("Failed to add participants:", err)
-      toast.error(err.response?.data?.detail || "Failed to add participants.")
+      toast.error(err.message || "Failed to add participants.")
     } finally {
       setIsSubmittingAdd(false)
     }
@@ -171,13 +174,14 @@ export function GroupDetailsSheet({
     if (!window.confirm("Are you sure you want to remove this member?")) return
 
     try {
-      const updated = await chatService.removeParticipant(conversation.id, userId)
-      setDetails(updated)
-      onConversationUpdated?.(updated)
+      await chatService.removeParticipant(conversation.id, userId)
+      const details = await chatService.getConversationDetails(conversation.id)
+      setDetails(details)
+      onConversationUpdated?.()
       toast.success("Member removed.")
     } catch (err) {
       console.error("Failed to remove participant:", err)
-      toast.error(err.response?.data?.detail || "Failed to remove member.")
+      toast.error(err.message || "Failed to remove member.")
     }
   }
 
@@ -187,14 +191,14 @@ export function GroupDetailsSheet({
     try {
       await chatService.leaveGroup(
         conversation.id,
-        selectedNewOwnerId ? parseInt(selectedNewOwnerId) : null
+        selectedNewOwnerId || null
       )
       setIsLeaveModalOpen(false)
       onOpenChange(false)
       onLeaveSuccess?.(conversation.id)
     } catch (err) {
       console.error("Failed to leave group:", err)
-      toast.error(err.response?.data?.detail || "Failed to leave group.")
+      toast.error(err.message || "Failed to leave group.")
     } finally {
       setIsLeaving(false)
     }
@@ -301,9 +305,7 @@ export function GroupDetailsSheet({
                   <Badge variant="outline" className="text-[10px] px-2 py-0.5 font-medium">
                     {details?.type}
                   </Badge>
-                  <span>
-                    Created by {details?.creator?.first_name} {details?.creator?.last_name}
-                  </span>
+                  <span>Created by {details?.participants?.find((p) => p.user_id === details?.created_by_id)?.first_name || "member"} {details?.participants?.find((p) => p.user_id === details?.created_by_id)?.last_name || ""}</span>
                 </div>
               </div>
 
@@ -331,9 +333,9 @@ export function GroupDetailsSheet({
 
                 <div className="space-y-1 divide-y divide-border/40">
                   {details?.participants?.map((p) => {
-                    const u = p.user
+                    const u = { ...p, ...presenceByUser[String(p.user_id).toLowerCase()] }
                     const initials = `${u?.first_name?.[0] || ""}${u?.last_name?.[0] || ""}`.toUpperCase()
-                    const isMemberAdmin = p.role === "ADMIN"
+                    const isMemberAdmin = p.group_role === "ADMIN"
                     const isSelf = p.user_id === currentUserId
 
                     return (
@@ -579,7 +581,7 @@ export function GroupDetailsSheet({
             </label>
             <div className="max-h-48 overflow-y-auto space-y-1">
               {otherMembersForTransfer.map((p) => {
-                const u = p.user
+                const u = p
                 const isSelected = String(p.user_id) === String(selectedNewOwnerId)
                 return (
                   <button

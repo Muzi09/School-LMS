@@ -421,6 +421,7 @@ class ChatRepository:
         conversation_id: UUID,
         limit: int = 50,
         before: datetime | None = None,
+        before_id: UUID | None = None,
     ) -> Tuple[List[Message], bool]:
         """
         Retrieve persisted messages for a conversation, ordered chronologically.
@@ -432,10 +433,15 @@ class ChatRepository:
             .options(joinedload(Message.sender))
         )
         if before:
-            stmt = stmt.where(Message.created_at < before)
+            stmt = stmt.where(
+                or_(
+                    Message.created_at < before,
+                    and_(Message.created_at == before, Message.id < before_id),
+                ) if before_id else Message.created_at < before
+            )
 
         # Fetch limit + 1 to check if there are more
-        stmt = stmt.order_by(Message.created_at.desc()).limit(limit + 1)
+        stmt = stmt.order_by(Message.created_at.desc(), Message.id.desc()).limit(limit + 1)
         fetched = list(self.db.scalars(stmt).all())
 
         has_more = len(fetched) > limit

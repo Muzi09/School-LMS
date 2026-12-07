@@ -12,6 +12,11 @@ export function ChatWindow({
   messages,
   currentUserId,
   isLoadingMessages,
+  isLoadingOlder,
+  hasOlderMessages,
+  onLoadOlder,
+  messagesError,
+  onRetryLoad,
   isTyping = false,
   typingText = null,
   onSendMessage,
@@ -174,6 +179,7 @@ export function ChatWindow({
 
       {/* Message Stream */}
       <MessageList
+        key={conversation?.id}
         messages={messages}
         currentUserId={currentUserId}
         isLoading={isLoadingMessages}
@@ -181,6 +187,11 @@ export function ChatWindow({
         typingText={typingText}
         isGroup={isGroup}
         onRetryMessage={onRetryMessage}
+        isLoadingOlder={isLoadingOlder}
+        hasOlderMessages={hasOlderMessages}
+        onLoadOlder={onLoadOlder}
+        error={messagesError}
+        onRetryLoad={onRetryLoad}
       />
 
       {/* Composer OR Broadcast Read-Only Notice */}

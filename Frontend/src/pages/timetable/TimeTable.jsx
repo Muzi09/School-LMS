@@ -355,7 +355,7 @@ function TimetableEditor() {
         selectedTimetableId={selectedTimetableId}
         onSelectTimetable={handleSelectTimetable}
         onCreateNewTimetable={canManage ? () => setIsCreateTimetableOpen(true) : undefined}
-        conflictsCount={assignBarProps?.conflictsCount || 0}
+        conflictsCount={Math.max(readiness.data?.conflict_count || 0, assignBarProps?.conflictsCount || 0)}
         wings={wingsData}
         selectedWingIds={activeWingId ? [activeWingId] : []}
         onSelectWingIds={handleSelectWingIds}
@@ -411,7 +411,7 @@ function TimetableEditor() {
           isOpen={isPublishModalOpen}
           onClose={() => setIsPublishModalOpen(false)}
           timetable={currentTimetable}
-          conflictsCount={assignBarProps?.conflictsCount || 0}
+          conflictsCount={Math.max(readiness.data?.conflict_count || 0, assignBarProps?.conflictsCount || 0)}
           onPublished={() => {
             setSearchParams({ perspective: "class-wise" })
             refetchTimetables()
@@ -430,7 +430,7 @@ function TimetableEditor() {
           wings={wingsData}
           sections={allSections}
           teachers={timetableData?.eligible_teachers || []}
-          conflictsCount={assignBarProps?.conflictsCount || 0}
+          conflictsCount={Math.max(readiness.data?.conflict_count || 0, assignBarProps?.conflictsCount || 0)}
         />
       )}
 

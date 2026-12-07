@@ -96,7 +96,7 @@ export function CreateGroupModal({ isOpen, onOpenChange, onGroupCreated, current
       handleOpenChange(false)
     } catch (err) {
       console.error("Failed to create group:", err)
-      toast.error(err.response?.data?.detail || "Failed to create group. Please try again.")
+      toast.error(err.message || "Failed to create group. Please try again.")
     } finally {
       setIsSubmitting(false)
     }

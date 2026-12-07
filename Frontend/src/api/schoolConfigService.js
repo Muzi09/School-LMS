@@ -93,8 +93,10 @@ export const schoolConfigService = {
   updateWing: async (wingId, payload) => {
     return await apiClient.patch(`/school/wings/${wingId}`, payload)
   },
-  deleteWing: async (wingId) => {
-    return await apiClient.delete(`/school/wings/${wingId}`)
+  deleteWing: async (wingId, destinationWingId = null) => {
+    return await apiClient.delete(`/school/wings/${wingId}`, {
+      params: destinationWingId ? { destination_wing_id: destinationWingId } : undefined,
+    })
   },
 
   // Houses
