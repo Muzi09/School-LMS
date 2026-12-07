@@ -1,5 +1,9 @@
 # Mobile chat verification
 
+## Group controls and live send, 8 December 2026
+
+On the connected Poco F7 in Expo Go, the staff account reopened a direct chat, sent a message with the Android keyboard visible, and reopened the conversation to confirm persistence. Staff created a temporary group, sent a message, and added a member. The Add member panel initially showed an unfiltered school-wide list, pushing Remove and Leave offscreen. The member panel now has a bounded scroll area, waits for a search query before listing candidates, and limits visible suggestions to 20. On the phone, Remove remained reachable; staff removed both other members and left the temporary group. It disappeared from the inbox. `npx tsc --noEmit` passed.
+
 The teacher and principal chat tabs use the same live chat API and socket. Direct, group, and broadcast routes share one conversation screen. A principal or staff mobile session is required.
 
 ## Keyboard and scroll check, 7 December 2026
