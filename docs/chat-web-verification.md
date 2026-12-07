@@ -31,6 +31,16 @@ Run backend connection tests from `Backend` with the project environment:
 
 The Redis broker test requires an isolated loopback `LMS_TEST_REDIS_URL`. Database tests require an isolated `LMS_TEST_DATABASE_URL`; do not point mutation tests at live data.
 
+## AWS web acceptance, 7 December 2026
+
+At `https://3-104-157-30.sslip.io`, separate principal and staff browser sessions exchanged direct messages without reloading. The staff message persisted after a full reload; opening it as principal changed the sender's status to Read. A later staff message changed to Read live. Typing appeared in the other account's open conversation and cleared when the draft was emptied.
+
+The principal created a group with staff, and messages moved in both directions. A broadcast announcement reached staff live, while the recipient saw the read-only notice and no composer. Removing staff from group and broadcast removed each conversation from the staff list live. All temporary test groups and broadcasts were left by the owner; neither account lists them now. One new group did not appear in the staff list until reload, but a repeated group creation and the broadcast creation appeared live. This is an intermittent observation, not a consistently reproduced failure.
+
+On the Poco F7 in Chrome, opening the deployed web composer with the Android keyboard left the conversation area blank while the composer stayed above the keyboard. The deployed `h-screen` chat shell does not track the visual viewport height. The local `AppLayout` now adjusts that shell on mobile `visualViewport` resize; a focused regression test covers the shrink and recovery. The AWS deployment still serves the older build, so the corrected layout must be deployed and checked on the phone again.
+
+After the local fixes, frontend lint, both typechecks, the production build, `test_chat_date.js`, and the focused chat/layout tests passed. The full coverage run passed with one worker (20 files, 139 tests); the first parallel run failed while starting workers on Windows. The headless Antigravity review could not produce a result because it requested an MCP permission denied by the read-only session settings.
+
 ## Antigravity review
 
 The installed CLI can review without taking control of the IDE window:

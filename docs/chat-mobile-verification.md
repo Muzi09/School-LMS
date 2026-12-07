@@ -2,6 +2,10 @@
 
 The teacher and principal chat tabs use the same live chat API and socket. Direct, group, and broadcast routes share one conversation screen. A principal or staff mobile session is required.
 
+## Keyboard and scroll check, 7 December 2026
+
+On the connected Poco F7, the Android keyboard initially covered the composer in Expo Go. Moving keyboard avoidance to the full conversation layout kept the input and Send button above the keyboard. Typing and sending succeeded; the sent message was persisted but initially stayed offscreen. The conversation now scrolls to a newly sent or received message, while loading older history does not request a jump to the bottom. The composer returned to the bottom after dismissing the keyboard, and `npx tsc --noEmit` passed.
+
 ## Verified on Poco F7, 5 December 2026
 
 With Expo Go over USB and `adb reverse`, the principal and staff accounts both signed in and opened Chat. The device displayed direct, group, and broadcast history, unread counts, and member controls. Searching for the principal through New chat opened the existing direct conversation. The principal sent a direct message; it appeared unread in the staff inbox. Staff opened it, sent a reply, and the principal's subsequent REST message appeared in the open staff conversation through the mobile socket without navigation or refresh. The staff reply changed from Sent to Read. The principal and teacher tab bars were fixed after a device crash, and the mobile socket now accepts a bearer-authenticated native client Origin. TypeScript and the focused backend chat contract tests pass.

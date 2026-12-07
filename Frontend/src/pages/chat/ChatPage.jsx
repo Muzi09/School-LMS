@@ -134,7 +134,7 @@ export function ChatPage() {
           message.conversation_id === convId &&
           !known.has(message.id) &&
           !clientIds.has(message.temp_id || message.id)
-        )].sort((a, b) => new Date(a.created_at) - new Date(b.created_at) || String(a.id).localeCompare(String(b.id)))
+        )].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at) || String(a.id).localeCompare(String(b.id)))
       })
       if (!preserveHistory || !historyLoadedRef.current) setNextCursor(res?.next_cursor || null)
       historyLoadedRef.current = true
