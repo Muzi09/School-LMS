@@ -1,7 +1,7 @@
 """Persist section order and room mode, and unify shared Parallel settings."""
 import re
 
-from alembic import op
+from alembic import context, op
 import sqlalchemy as sa
 
 revision = "da1e2f3a4b5c"
@@ -31,25 +31,49 @@ def upgrade():
     op.create_index("uq_wing_classes_active_class", "wing_classes", ["class_id"],
                     unique=True, postgresql_where=sa.text("deleted_at IS NULL"))
 
-    connection = op.get_bind()
-    rows = connection.execute(sa.text(
-        "SELECT id, class_id, name FROM sections WHERE deleted_at IS NULL ORDER BY created_at, id"
-    )).mappings()
+    if context.is_offline_mode():
+        # Offline SQL cannot fetch rows for the Python natural sort below.
+        op.execute(r"""
+            WITH ordered AS (
+                SELECT s.id, row_number() OVER (
+                    PARTITION BY s.class_id
+                    ORDER BY coalesce((
+                        SELECT string_agg(
+                            CASE WHEN parts[1] ~ '^[0-9]+$' THEN
+                                '0' || lpad(length(coalesce(nullif(ltrim(parts[1], '0'), ''), '0'))::text, 10, '0')
+                                || ':' || coalesce(nullif(ltrim(parts[1], '0'), ''), '0')
+                            ELSE '1' || lower(parts[1]) END,
+                            E'\x1f' ORDER BY position
+                        )
+                        FROM regexp_matches(btrim(s.name), '([0-9]+|[^0-9]+)', 'g')
+                            WITH ORDINALITY AS tokens(parts, position)
+                    ), ''), s.created_at, s.id
+                ) - 1 AS position
+                FROM sections s WHERE s.deleted_at IS NULL
+            )
+            UPDATE sections s SET order_index = ordered.position
+            FROM ordered WHERE s.id = ordered.id
+        """)
+    else:
+        connection = op.get_bind()
+        rows = connection.execute(sa.text(
+            "SELECT id, class_id, name FROM sections WHERE deleted_at IS NULL ORDER BY created_at, id"
+        )).mappings()
 
-    def section_key(row):
-        return (row["class_id"], [
-            (0, int(part)) if part.isdigit() else (1, part.lower())
-            for part in re.split(r"(\d+)", row["name"].strip()) if part
-        ])
+        def section_key(row):
+            return (row["class_id"], [
+                (0, int(part)) if part.isdigit() else (1, part.lower())
+                for part in re.split(r"(\d+)", row["name"].strip()) if part
+            ])
 
-    positions = {}
-    updates = []
-    for row in sorted(rows, key=section_key):
-        position = positions.get(row["class_id"], 0)
-        updates.append({"section_id": row["id"], "position": position})
-        positions[row["class_id"]] = position + 1
-    if updates:
-        connection.execute(sa.text("UPDATE sections SET order_index = :position WHERE id = :section_id"), updates)
+        positions = {}
+        updates = []
+        for row in sorted(rows, key=section_key):
+            position = positions.get(row["class_id"], 0)
+            updates.append({"section_id": row["id"], "position": position})
+            positions[row["class_id"]] = position + 1
+        if updates:
+            connection.execute(sa.text("UPDATE sections SET order_index = :position WHERE id = :section_id"), updates)
 
     op.execute("""
         UPDATE sections AS s SET single_room = true

@@ -1,5 +1,11 @@
 # Web chat verification
 
+## Broader checks, 8 December 2026
+
+A dedicated local PostgreSQL database, `school_lms_codex_test`, was created for mutation tests; the development `school_lms` database and AWS deployment were not used. Backend coverage passed with 65 tests, one Redis broker test skipped because no local Redis server is available, and 58% statement coverage. Frontend lint, both typechecks, production build, and full coverage passed (20 files, 139 tests; 56.05% statement coverage). Expo Android export and mobile TypeScript checks passed, and the Poco F7 chat flows were verified separately.
+
+The workflow's Alembic offline SQL generation initially failed in `school_structure_order` because it attempted to fetch rows while generating SQL. The migration now emits an equivalent SQL section-order backfill in offline mode and retains the existing Python path for live upgrades. Offline generation passed; a synthetic nine-name ordering check matched the Python natural sort.
+
 The first milestone is a working web chat before mobile parity work. Review direct messages, groups, broadcasts, message history, send and retry, read receipts, typing and presence, reconnect, and group membership changes.
 
 ## Local checks
