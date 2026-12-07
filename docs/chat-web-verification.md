@@ -39,6 +39,8 @@ The principal created a group with staff, and messages moved in both directions.
 
 On the Poco F7 in Chrome, opening the old deployed web composer with the Android keyboard left the conversation area blank while the composer stayed above the keyboard. The `h-screen` chat shell did not track the visual viewport height. `AppLayout` now adjusts that shell on mobile `visualViewport` resize; a focused regression test covers the shrink and recovery. After deploying commit `59f2d6f` to Lightsail, the phone displayed the header, messages, composer, and Android keyboard together while typing. Dismissing the keyboard returned the composer to the bottom. HTTPS `/health/ready` and the deployed `AppLayout` asset both returned HTTP 200. The previous Caddy image is tagged `school-lms-caddy:pre-chat-20261207` for rollback.
 
+A further phone check exposed a focus scroll case: Chrome moved the visual viewport down while keeping the document at scroll position zero, which placed the composer above the keyboard with a large blank area below it. The layout now tracks both `visualViewport.height` and `visualViewport.offsetTop`, including viewport scroll events. The regression test covers keyboard opening, movement, closing, and desktop width.
+
 After the local fixes, frontend lint, both typechecks, the production build, `test_chat_date.js`, and the focused chat/layout tests passed. The full coverage run passed with one worker (20 files, 139 tests); the first parallel run failed while starting workers on Windows. The headless Antigravity review could not produce a result because it requested an MCP permission denied by the read-only session settings.
 
 ## Antigravity review

@@ -7,21 +7,29 @@ import { AppHeader } from "@/components/layout/AppHeader"
 export function AppLayout() {
   const location = useLocation()
   const isChat = location.pathname.startsWith("/chat")
-  const [chatViewportHeight, setChatViewportHeight] = useState(null)
+  const [chatViewport, setChatViewport] = useState(null)
 
   useEffect(() => {
     if (!isChat) return
-    const updateHeight = () => {
-      setChatViewportHeight(window.innerWidth < 768
-        ? Math.round(window.visualViewport?.height ?? window.innerHeight)
-        : null)
+    const updateViewport = () => {
+      if (window.innerWidth >= 768) {
+        setChatViewport(null)
+        return
+      }
+      const height = Math.round(window.visualViewport?.height ?? window.innerHeight)
+      const offsetTop = Math.round(window.visualViewport?.offsetTop ?? 0)
+      setChatViewport((current) => current?.height === height && current.offsetTop === offsetTop
+        ? current
+        : { height, offsetTop })
     }
-    updateHeight()
-    window.addEventListener("resize", updateHeight)
-    window.visualViewport?.addEventListener("resize", updateHeight)
+    updateViewport()
+    window.addEventListener("resize", updateViewport)
+    window.visualViewport?.addEventListener("resize", updateViewport)
+    window.visualViewport?.addEventListener("scroll", updateViewport)
     return () => {
-      window.removeEventListener("resize", updateHeight)
-      window.visualViewport?.removeEventListener("resize", updateHeight)
+      window.removeEventListener("resize", updateViewport)
+      window.visualViewport?.removeEventListener("resize", updateViewport)
+      window.visualViewport?.removeEventListener("scroll", updateViewport)
     }
   }, [isChat])
 
@@ -30,7 +38,7 @@ export function AppLayout() {
       <div className="flex min-h-screen w-full bg-background text-foreground">
         <AppSidebar />
         <SidebarInset
-          style={isChat && chatViewportHeight ? { height: chatViewportHeight } : undefined}
+          style={isChat && chatViewport ? { height: chatViewport.height, transform: `translateY(${chatViewport.offsetTop}px)` } : undefined}
           className={`flex flex-col flex-1 min-w-0 bg-background ${
             isChat ? "h-screen overflow-hidden" : ""
           }`}
