@@ -8,6 +8,8 @@ The workflow's Alembic offline SQL generation initially failed in `school_struct
 
 The production dependency audit in an earlier GitHub Actions run flagged React Router 7.18.3. Upgrading `react-router-dom` to 7.18.7 cleared the production audit (`0 vulnerabilities`). After the lockfile update, frontend lint, both typechecks, all 139 coverage tests, and the production build passed locally. The latest public Actions run for the previous commit reported a startup failure before jobs began, so remote runner status remains separate from these local results.
 
+The next Actions run exposed a missing optional `@emnapi/wasi-threads` lock entry at `npm ci`. Its registry-verified 1.2.3 entry was added to the lockfile, and `npm ci --dry-run --ignore-scripts --no-audit --no-fund` passed. A full local clean install was interrupted because Windows locked an active native module in the main checkout; a fresh-folder install was too slow to complete here. The GitHub runner will verify a true clean install.
+
 The first milestone is a working web chat before mobile parity work. Review direct messages, groups, broadcasts, message history, send and retry, read receipts, typing and presence, reconnect, and group membership changes.
 
 ## Local checks
