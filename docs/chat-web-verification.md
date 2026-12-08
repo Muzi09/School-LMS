@@ -6,6 +6,8 @@ A dedicated local PostgreSQL database, `school_lms_codex_test`, was created for 
 
 The workflow's Alembic offline SQL generation initially failed in `school_structure_order` because it attempted to fetch rows while generating SQL. The migration now emits an equivalent SQL section-order backfill in offline mode and retains the existing Python path for live upgrades. Offline generation passed; a synthetic nine-name ordering check matched the Python natural sort.
 
+The production dependency audit in an earlier GitHub Actions run flagged React Router 7.18.3. Upgrading `react-router-dom` to 7.18.7 cleared the production audit (`0 vulnerabilities`). After the lockfile update, frontend lint, both typechecks, all 139 coverage tests, and the production build passed locally. The latest public Actions run for the previous commit reported a startup failure before jobs began, so remote runner status remains separate from these local results.
+
 The first milestone is a working web chat before mobile parity work. Review direct messages, groups, broadcasts, message history, send and retry, read receipts, typing and presence, reconnect, and group membership changes.
 
 ## Local checks
