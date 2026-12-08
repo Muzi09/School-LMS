@@ -10,6 +10,8 @@ The production dependency audit in an earlier GitHub Actions run flagged React R
 
 The next Actions run exposed a missing optional `@emnapi/wasi-threads` lock entry at `npm ci`. Its registry-verified 1.2.3 entry was added to the lockfile, and `npm ci --dry-run --ignore-scripts --no-audit --no-fund` passed. A full local clean install was interrupted because Windows locked an active native module in the main checkout; a fresh-folder install was too slow to complete here. The GitHub runner will verify a true clean install.
 
+The following Ubuntu runner identified two more missing optional lock entries, `@emnapi/core` and `@emnapi/runtime` at 1.11.3. Their registry metadata was added, and a Linux x64 `npm ci` dry run passed. These entries affect only dependency resolution; the application code and tested Router version are unchanged.
+
 The first milestone is a working web chat before mobile parity work. Review direct messages, groups, broadcasts, message history, send and retry, read receipts, typing and presence, reconnect, and group membership changes.
 
 ## Local checks
