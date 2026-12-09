@@ -3168,8 +3168,10 @@ class TimetableService:
             sub = cs.subject
             if not sub or sub.deleted_at is not None:
                 continue
-            if getattr(sub, "is_split", False) and getattr(sub, "child_subjects", None):
-                for child in sub.child_subjects:
+            children = [child for child in (sub.child_subjects or [])
+                        if child.deleted_at is None and child.split_class_id == section.class_id]
+            if children:
+                for child in children:
                     if child.deleted_at is None and child.id not in seen_subject_ids:
                         seen_subject_ids.add(child.id)
                         subjects.append(child)

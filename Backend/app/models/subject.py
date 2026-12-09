@@ -72,6 +72,10 @@ class Subject(Base, AuditMixin):
         ForeignKey("subjects.id", ondelete="CASCADE"),
         nullable=True,
     )
+    # Split parts belong to one class. Top-level subjects remain school-wide.
+    split_class_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("school_classes.id", ondelete="CASCADE"), nullable=True,
+    )
 
     # Relationships
     school: Mapped["School"] = relationship(
@@ -112,6 +116,7 @@ class Subject(Base, AuditMixin):
                 "uq_subjects_school_parent_name",
                 cls.school_id,
                 cls.parent_id,
+                cls.split_class_id,
                 cls.name,
                 unique=True,
                 postgresql_where=(cls.deleted_at.is_(None) & cls.parent_id.is_not(None)),
@@ -124,6 +129,7 @@ class Subject(Base, AuditMixin):
                 "idx_subjects_parent_id",
                 cls.parent_id,
             ),
+            Index("idx_subjects_split_class_id", cls.split_class_id),
         )
 
 

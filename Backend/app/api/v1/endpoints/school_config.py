@@ -108,10 +108,11 @@ def _format_subject_response(
     teacher_id: Optional[UUID] = None,
     teacher_user: Optional[User] = None,
     sec_teachers: Optional[dict] = None,
+    class_id: Optional[UUID] = None,
 ) -> SubjectOptionResponse:
     child_responses = []
-    if getattr(sub, "is_split", False) and getattr(sub, "child_subjects", None):
-        active_children = [c for c in sub.child_subjects if c.deleted_at is None]
+    if class_id is not None and getattr(sub, "child_subjects", None):
+        active_children = [c for c in sub.child_subjects if c.deleted_at is None and c.split_class_id == class_id]
         for c in sorted(active_children, key=lambda x: (x.order_index, x.name)):
             c_tid, c_tuser = (None, None)
             if sec_teachers and c.id in sec_teachers:
@@ -139,7 +140,7 @@ def _format_subject_response(
         category=sub.category or ("academic" if sub.is_academic else "non_academic"),
         is_academic=sub.is_academic,
         order_index=sub.order_index,
-        is_split=getattr(sub, "is_split", False),
+        is_split=bool(child_responses),
         parent_id=sub.parent_id,
         parent_name=sub.parent.name if getattr(sub, "parent", None) else None,
         child_subjects=child_responses,
@@ -214,6 +215,7 @@ def get_school_classes(
                         teacher_id=sec_t_id,
                         teacher_user=sec_t_obj,
                         sec_teachers=sec_teachers,
+                        class_id=c.id,
                     )
             else:
                 # Only subjects explicitly assigned to this section (top-level only)
@@ -225,6 +227,7 @@ def get_school_classes(
                             teacher_id=cs.teacher_id,
                             teacher_user=cs.teacher,
                             sec_teachers=sec_teachers,
+                            class_id=c.id,
                         )
 
             # Sort: academic first, then order_index, then name
@@ -245,7 +248,7 @@ def get_school_classes(
 
         sorted_shared_subjects = sorted(
             [
-                _format_subject_response(cs.subject, teacher_id=None, teacher_user=None)
+                _format_subject_response(cs.subject, teacher_id=None, teacher_user=None, class_id=c.id)
                 for cs in shared_subjects_map.values()
             ],
             key=lambda x: (0 if x.is_academic else 1, x.order_index, x.name),
@@ -337,6 +340,7 @@ def get_section_subjects(
                         teacher_id=t_id,
                         teacher_user=t_obj,
                         sec_teachers=sec_teachers,
+                        class_id=school_class.id,
                     )
         else:
             if sec_obj and cs.section_id == sec_obj.id:
@@ -345,6 +349,7 @@ def get_section_subjects(
                     teacher_id=cs.teacher_id,
                     teacher_user=cs.teacher,
                     sec_teachers=sec_teachers,
+                    class_id=school_class.id,
                 )
 
     sorted_subjects = sorted(
@@ -552,6 +557,7 @@ def get_school_full_config(
                         teacher_id=sec_t_id,
                         teacher_user=sec_t_obj,
                         sec_teachers=sec_teachers,
+                        class_id=c.id,
                     )
             else:
                 for cs in active_class_subjects:
@@ -562,6 +568,7 @@ def get_school_full_config(
                             teacher_id=cs.teacher_id,
                             teacher_user=cs.teacher,
                             sec_teachers=sec_teachers,
+                            class_id=c.id,
                         )
 
             sorted_sec_subs = sorted(
@@ -587,7 +594,7 @@ def get_school_full_config(
 
         sorted_class_subs = sorted(
             [
-                _format_subject_response(cs.subject, teacher_id=None, teacher_user=None)
+                _format_subject_response(cs.subject, teacher_id=None, teacher_user=None, class_id=c.id)
                 for cs in shared_subs_map.values()
             ],
             key=lambda x: (0 if x.is_academic else 1, x.order_index, x.name),
@@ -1475,6 +1482,35 @@ def assign_class_subjects(
             detail="Class not found.",
         )
 
+    previous_parents = {
+        row.subject_id for row in db.query(ClassSubject).join(Subject, ClassSubject.subject_id == Subject.id).filter(
+            ClassSubject.class_id == class_id,
+            ClassSubject.school_id == current_user.school_id,
+            ClassSubject.deleted_at.is_(None),
+            Subject.parent_id.is_(None),
+        ).all()
+    }
+    removed_parents = previous_parents - set(payload.subject_ids)
+    removed_parts = db.query(Subject).filter(
+        Subject.school_id == current_user.school_id,
+        Subject.parent_id.in_(removed_parents),
+        Subject.split_class_id == class_id,
+        Subject.deleted_at.is_(None),
+    ).all() if removed_parents else []
+    removed_part_ids = [part.id for part in removed_parts]
+    if removed_part_ids and db.query(TimetableEntry.id).join(
+        Section, TimetableEntry.section_id == Section.id,
+    ).filter(
+        Section.class_id == class_id,
+        TimetableEntry.subject_id.in_(removed_part_ids),
+        TimetableEntry.deleted_at.is_(None),
+    ).first():
+        raise HTTPException(status_code=409, detail="Remove scheduled lessons for split parts before removing the subject.")
+    now = datetime.now(timezone.utc)
+    for part in removed_parts:
+        part.deleted_at = now
+        part.deleted_by = current_user.id
+
     # Clear existing class-level mappings
     db.query(ClassSubject).filter(
         ClassSubject.class_id == class_id,
@@ -1506,9 +1542,9 @@ def assign_class_subjects(
                 created_by=current_user.id,
             )
             db.add(cs)
-            if getattr(sub, "is_split", False) and getattr(sub, "child_subjects", None):
+            if getattr(sub, "child_subjects", None):
                 for child in sub.child_subjects:
-                    if child.deleted_at is None:
+                    if child.deleted_at is None and child.split_class_id == class_id:
                         all_assigned_ids.append(child.id)
                         child_cs = ClassSubject(
                             school_id=current_user.school_id,
@@ -1592,8 +1628,9 @@ def assign_section_subjects(
         Subject.deleted_at.is_(None),
     ).all()
     wanted = {sub.id for sub in subjects}
-    wanted.update(child.id for sub in subjects if sub.is_split for child in sub.child_subjects
-                  if child.deleted_at is None and child.school_id == current_user.school_id)
+    wanted.update(child.id for sub in subjects for child in sub.child_subjects
+                  if child.deleted_at is None and child.school_id == current_user.school_id
+                  and child.split_class_id == class_id)
     assigned_ids = {str(subject_id) for subject_id in wanted}
     sec.parallel_subject_ids = [pid for pid in (sec.parallel_subject_ids or []) if pid in assigned_ids]
     existing = db.query(ClassSubject).filter_by(
@@ -1603,10 +1640,37 @@ def assign_section_subjects(
         if row.subject_id in wanted:
             wanted.remove(row.subject_id)
         else:
+            if row.subject.parent_id is not None and db.query(TimetableEntry.id).filter(
+                TimetableEntry.section_id == sec.id,
+                TimetableEntry.subject_id == row.subject_id,
+                TimetableEntry.deleted_at.is_(None),
+            ).first():
+                raise HTTPException(status_code=409, detail="Remove scheduled lessons for split parts before removing the subject.")
             db.delete(row)
     for subject_id in wanted:
         db.add(ClassSubject(school_id=current_user.school_id, class_id=class_id, section_id=sec.id,
                             subject_id=subject_id, created_by=current_user.id))
+
+    db.flush()
+    active_parent_ids = {subject_id for (subject_id,) in db.query(ClassSubject.subject_id).join(
+        Subject, ClassSubject.subject_id == Subject.id,
+    ).filter(
+        ClassSubject.class_id == class_id,
+        ClassSubject.school_id == current_user.school_id,
+        ClassSubject.deleted_at.is_(None),
+        Subject.parent_id.is_(None),
+    ).all()}
+    orphaned_parts = db.query(Subject).filter(
+        Subject.split_class_id == class_id,
+        Subject.school_id == current_user.school_id,
+        Subject.deleted_at.is_(None),
+        Subject.parent_id.isnot(None),
+        Subject.parent_id.notin_(active_parent_ids),
+    ).all()
+    now = datetime.now(timezone.utc)
+    for part in orphaned_parts:
+        part.deleted_at = now
+        part.deleted_by = current_user.id
 
     db.commit()
     return {
@@ -1862,9 +1926,9 @@ def assign_section_subject_teacher(
 
     # Collect subject ids to sync (including split child subjects if any)
     sub_ids_to_sync = [sub.id]
-    if getattr(sub, "is_split", False) and getattr(sub, "child_subjects", None):
+    if getattr(sub, "child_subjects", None):
         for child in sub.child_subjects:
-            if child.deleted_at is None:
+            if child.deleted_at is None and child.split_class_id == sec.class_id:
                 sub_ids_to_sync.append(child.id)
                 child_cs = (
                     db.query(ClassSubject)
@@ -2211,14 +2275,37 @@ def split_subject(
             detail="Child subjects cannot be split further.",
         )
 
+    school_class = db.query(SchoolClass).filter(
+        SchoolClass.id == payload.class_id,
+        SchoolClass.school_id == current_user.school_id,
+        SchoolClass.deleted_at.is_(None),
+    ).first()
+    if school_class is None:
+        raise HTTPException(status_code=404, detail="Class not found.")
+    parent_cs_list = db.query(ClassSubject).filter(
+        ClassSubject.subject_id == sub.id,
+        ClassSubject.class_id == payload.class_id,
+        ClassSubject.school_id == current_user.school_id,
+        ClassSubject.deleted_at.is_(None),
+    ).all()
+    if not parent_cs_list:
+        raise HTTPException(status_code=400, detail="Assign this subject to the class before splitting it.")
+    class_children = [c for c in sub.child_subjects if c.split_class_id == payload.class_id]
+
     cleaned_parts = [p.strip() for p in payload.parts if p and p.strip()]
 
     # Un-split if empty parts
     if not cleaned_parts:
-        sub.is_split = False
+        active_ids = [c.id for c in class_children if c.deleted_at is None]
+        if active_ids and db.query(TimetableEntry.id).filter(
+            TimetableEntry.school_id == current_user.school_id,
+            TimetableEntry.subject_id.in_(active_ids),
+            TimetableEntry.deleted_at.is_(None),
+        ).first():
+            raise HTTPException(status_code=409, detail="Remove scheduled lessons for these parts before un-splitting.")
         sub.updated_by = current_user.id
         now = datetime.now(timezone.utc)
-        for child in sub.child_subjects:
+        for child in class_children:
             if child.deleted_at is None:
                 child.deleted_at = now
                 child.deleted_by = current_user.id
@@ -2250,25 +2337,15 @@ def split_subject(
             detail="Part names must be unique within the split subject.",
         )
 
-    sub.is_split = True
     sub.updated_by = current_user.id
     now = datetime.now(timezone.utc)
 
     # Existing active child subjects
-    existing_children = {c.name.lower(): c for c in sub.child_subjects if c.deleted_at is None}
+    existing_children = {c.name.lower(): c for c in class_children if c.deleted_at is None}
+    matched_child_ids = {c.id for name, c in existing_children.items() if name in lower_names}
     kept_child_ids = []
 
     # Map of classes/sections where parent subject is assigned
-    parent_cs_list = (
-        db.query(ClassSubject)
-        .filter(
-            ClassSubject.subject_id == sub.id,
-            ClassSubject.school_id == current_user.school_id,
-            ClassSubject.deleted_at.is_(None),
-        )
-        .all()
-    )
-
     child_responses = []
     for idx, part_name in enumerate(cleaned_parts):
         key = part_name.lower()
@@ -2278,36 +2355,40 @@ def split_subject(
             child.order_index = idx
             child.updated_by = current_user.id
         else:
-            # Check if there is a soft-deleted child with this name to reactivate
-            soft_deleted = (
-                db.query(Subject)
-                .filter(
-                    Subject.school_id == current_user.school_id,
-                    Subject.parent_id == sub.id,
-                    func.lower(Subject.name) == key,
-                )
-                .first()
-            )
-            if soft_deleted:
-                child = soft_deleted
+            # A renamed part keeps its identity, teacher, and existing lessons.
+            renamed = next((c for c in class_children if c.deleted_at is None
+                            and c.order_index == idx and c.id not in matched_child_ids), None)
+            if renamed is not None:
+                child = renamed
                 child.name = part_name
-                child.order_index = idx
-                child.deleted_at = None
-                child.deleted_by = None
                 child.updated_by = current_user.id
+                matched_child_ids.add(child.id)
             else:
-                child = Subject(
-                    school_id=current_user.school_id,
-                    name=part_name,
-                    category=sub.category,
-                    is_academic=True,
-                    order_index=idx,
-                    parent_id=sub.id,
-                    is_split=False,
-                    created_by=current_user.id,
-                )
-                db.add(child)
-                db.flush()
+                # Check if there is a soft-deleted child with this name to reactivate.
+                soft_deleted = next((c for c in class_children if c.deleted_at is not None
+                                     and c.name.lower() == key), None)
+                if soft_deleted:
+                    child = soft_deleted
+                    child.name = part_name
+                    child.order_index = idx
+                    child.deleted_at = None
+                    child.deleted_by = None
+                    child.updated_by = current_user.id
+                else:
+                    child = Subject(
+                        school_id=current_user.school_id,
+                        name=part_name,
+                        category=sub.category,
+                        is_academic=True,
+                        order_index=idx,
+                        parent_id=sub.id,
+                        split_class_id=payload.class_id,
+                        is_split=False,
+                        created_by=current_user.id,
+                    )
+                    db.add(child)
+                    db.flush()
+            child.order_index = idx
 
         kept_child_ids.append(child.id)
 
@@ -2352,6 +2433,12 @@ def split_subject(
     # Soft delete children no longer in cleaned_parts
     for c_key, c_obj in existing_children.items():
         if c_obj.id not in kept_child_ids:
+            if db.query(TimetableEntry.id).filter(
+                TimetableEntry.school_id == current_user.school_id,
+                TimetableEntry.subject_id == c_obj.id,
+                TimetableEntry.deleted_at.is_(None),
+            ).first():
+                raise HTTPException(status_code=409, detail=f"Remove scheduled lessons for '{c_obj.name}' before removing this part.")
             c_obj.deleted_at = now
             c_obj.deleted_by = current_user.id
             db.query(ClassSubject).filter(
@@ -2395,7 +2482,7 @@ def delete_subject(
 
     # Check if sub or any child subjects have timetable entries
     sub_ids = [sub.id]
-    if getattr(sub, "is_split", False) and getattr(sub, "child_subjects", None):
+    if getattr(sub, "child_subjects", None):
         sub_ids.extend([c.id for c in sub.child_subjects if c.deleted_at is None])
 
     tt_count = db.query(TimetableEntry).filter(

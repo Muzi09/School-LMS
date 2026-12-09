@@ -52,7 +52,8 @@ class SchoolReadiness:
                 curriculum = rows if cls.same_for_all_sections else local.values()
                 subjects = {r.subject_id: r.subject for r in curriculum if not r.subject.parent_id}
                 for subject in subjects.values():
-                    children = [s for s in subject.child_subjects if not s.deleted_at] if subject.is_split else []
+                    children = [s for s in subject.child_subjects
+                                if not s.deleted_at and s.split_class_id == cls.id]
                     for item in children or [subject]:
                         allocation = local.get(item.id) or shared.get(item.id)
                         teacher = allocation.teacher_id if allocation else None

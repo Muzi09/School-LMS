@@ -1222,13 +1222,13 @@ function SectionSubjectsForm({
                 : s
             )
           )
-          setSplitDialogSubject(updatedSub)
+          setSplitDialogSubject({ ...updatedSub, class_id: targetClass.id, class_name: targetClass.name })
         }
       } catch (err) {
         toast.error(err.message || "Failed to initialize subject before splitting.")
       }
     } else {
-      setSplitDialogSubject(sub)
+      setSplitDialogSubject({ ...sub, class_id: targetClass.id, class_name: targetClass.name })
     }
   }
 
@@ -1843,7 +1843,7 @@ function SplitSubjectForm({ subject, onClose, onSplitSuccess }) {
 
     setIsSubmitting(true)
     try {
-      const res = await schoolConfigService.splitSubject(subject.id, cleaned)
+      const res = await schoolConfigService.splitSubject(subject.id, subject.class_id, cleaned)
       toast.success(res?.message || `Split "${subject.name}" into ${cleaned.length} parts.`)
       onSplitSuccess?.({
         ...subject,
@@ -1862,7 +1862,7 @@ function SplitSubjectForm({ subject, onClose, onSplitSuccess }) {
   const handleUnsplit = async () => {
     setIsSubmitting(true)
     try {
-      const res = await schoolConfigService.unsplitSubject(subject.id)
+      const res = await schoolConfigService.unsplitSubject(subject.id, subject.class_id)
       toast.success(res?.message || `Reverted "${subject.name}" to a unified subject.`)
       onSplitSuccess?.({
         ...subject,
@@ -1887,10 +1887,10 @@ function SplitSubjectForm({ subject, onClose, onSplitSuccess }) {
           </div>
           <div className="min-w-0">
             <DialogTitle className="text-base font-bold truncate">
-              Split Subject: {subject?.name}
+              Split {subject?.name} in {subject?.class_name}
             </DialogTitle>
             <DialogDescription className="text-xs">
-              Divide into 2 or more parts so different teachers can be assigned to each part.
+              These parts apply to sections of this class that have the subject selected. Each part can have a different teacher.
             </DialogDescription>
           </div>
         </div>

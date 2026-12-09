@@ -263,6 +263,7 @@ class SubjectUpdateRequest(BaseModel):
 
 class SubjectSplitRequest(BaseModel):
     parts: List[str] = []
+    class_id: UUID
 
 
 class SubjectReorderItem(BaseModel):

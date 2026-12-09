@@ -73,11 +73,11 @@ export const schoolConfigService = {
   updateSubject: async (subjectId, payload) => {
     return await apiClient.patch(`/school/subjects/${subjectId}`, payload)
   },
-  splitSubject: async (subjectId, parts) => {
-    return await apiClient.put(`/school/subjects/${subjectId}/split`, { parts })
+  splitSubject: async (subjectId, classId, parts) => {
+    return await apiClient.put(`/school/subjects/${subjectId}/split`, { class_id: classId, parts })
   },
-  unsplitSubject: async (subjectId) => {
-    return await apiClient.put(`/school/subjects/${subjectId}/split`, { parts: [] })
+  unsplitSubject: async (subjectId, classId) => {
+    return await apiClient.put(`/school/subjects/${subjectId}/split`, { class_id: classId, parts: [] })
   },
   reorderSubjects: async (payload) => {
     return await apiClient.put("/school/subjects/reorder", payload)
