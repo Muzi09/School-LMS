@@ -5,7 +5,7 @@
 
 import { parseTime, toMinutes } from "./timeUtils"
 
-export const MIN_PERIOD_DURATION_MINUTES = 15
+export const MIN_PERIOD_DURATION_MINUTES = 5
 export const MAX_PERIOD_DURATION_MINUTES = 180
 export const MAX_PERIODS_PER_SCHEDULE = 20
 

@@ -69,6 +69,12 @@ def test_validate_period_sequence_overlap_and_crossing_midnight():
 
 
 def test_validate_period_sequence_min_max_duration():
+    p_minimum = [
+        {"period_number": 1, "start_time": "08:30", "end_time": "08:35", "type": "CLASS", "label": "P1"}
+    ]
+    errs_minimum, _ = validate_period_sequence(p_minimum)
+    assert errs_minimum == []
+
     # Less than 5 min
     p_short = [
         {"period_number": 1, "start_time": "08:30", "end_time": "08:32", "type": "CLASS", "label": "P1"}

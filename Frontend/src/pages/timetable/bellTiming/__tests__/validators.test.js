@@ -20,6 +20,7 @@ describe("validators", () => {
   describe("validatePeriodTimes", () => {
     it("accepts valid period times", () => {
       expect(validatePeriodTimes({ start_time: "08:30", end_time: "09:15" })).toEqual([])
+      expect(validatePeriodTimes({ start_time: "08:30", end_time: "08:35" })).toEqual([])
     })
 
     it("rejects end <= start (same time or crossing midnight)", () => {

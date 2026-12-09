@@ -201,7 +201,7 @@ describe("Bell Timing Components Integration", () => {
       expect(onEditBoundary).toHaveBeenCalledWith(1, "09:25", false)
     })
 
-    it("enforces minimum 15-minute duration when dragging period boundaries", async () => {
+    it("enforces minimum 5-minute duration when dragging period boundaries", async () => {
       const onEditBoundary = vi.fn()
       render(
         <BellTimeline
@@ -223,12 +223,12 @@ describe("Bell Timing Components Integration", () => {
       // Drag left by 100px (attempting to reduce duration from 45m down to -5m)
       fireEvent.pointerMove(window, { clientX: 100 })
 
-      // P1 end time must be clamped to minimum 15 min duration (08:30 + 15m = 08:45)
-      await waitFor(() => expect(screen.getAllByText("8:45 AM").length).toBeGreaterThan(0))
+      // P1 end time must be clamped to minimum 5 min duration (08:30 + 5m = 08:35)
+      await waitFor(() => expect(screen.getAllByText("8:35 AM").length).toBeGreaterThan(0))
 
       // Finish drag
       fireEvent.pointerUp(window)
-      expect(onEditBoundary).toHaveBeenCalledWith(1, "08:45", false)
+      expect(onEditBoundary).toHaveBeenCalledWith(1, "08:35", false)
     })
 
     it("ensures a 15-minute period has wide cell width so 'P1 15m' is visible and not hidden behind chips", () => {
@@ -313,8 +313,8 @@ describe("Bell Timing Components Integration", () => {
       )
     })
 
-    it("rejects period duration < 15 minutes and shows validation error", () => {
-      const shortPeriod = { ...sampleSchedule.periods[0], start_time: "08:30", end_time: "08:40" }
+    it("rejects period duration < 5 minutes and shows validation error", () => {
+      const shortPeriod = { ...sampleSchedule.periods[0], start_time: "08:30", end_time: "08:34" }
       render(
         <PeriodModal
           isOpen={true}
@@ -327,7 +327,7 @@ describe("Bell Timing Components Integration", () => {
         />
       )
 
-      expect(screen.getByText("Duration must be at least 15 minutes.")).toBeDefined()
+      expect(screen.getByText("Duration must be at least 5 minutes.")).toBeDefined()
       const saveBtn = screen.getByText("Save Timing").closest("button")
       expect(saveBtn?.getAttribute("aria-disabled") === "true" || saveBtn?.disabled).toBeTruthy()
     })

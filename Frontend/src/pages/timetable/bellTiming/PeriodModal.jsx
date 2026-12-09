@@ -93,7 +93,7 @@ function PeriodEditor({
     return null
   }, [startTime, endTime])
 
-  // Boundary limits for time selectors (disables selecting durations < 15 mins)
+  // TimePicker treats limits as exclusive; allow the minimum duration exactly.
   const maxAllowedStartTime = useMemo(() => {
     const endMinutes = parseTime(endTime)?.totalMinutes
     if (endMinutes == null) return null
