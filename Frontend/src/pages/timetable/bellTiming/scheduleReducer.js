@@ -24,7 +24,7 @@ import {
  * Assembly periods: A1, A2, A3...
  * Extra-curricular periods: E1, E2, E3...
  */
-export function renumberPeriods(periods = []) {
+export function renumberPeriods(periods = [], numberingMode = "automatic") {
   let classCounter = 1
   let recessCounter = 1
   let assemblyCounter = 1
@@ -45,22 +45,28 @@ export function renumberPeriods(periods = []) {
       /^(activity|extra-curricular|extracurricular)(\s*\d+)?$/i.test(label)
 
     if (isClass) {
-      if (isStandardLabel || !p.hasCustomLabel) {
+      const chosenNumber = numberingMode === "manual" ? (Number(p.classNumber) || Number(/^P(\d+)/i.exec(label || "")?.[1])) : classCounter
+      const customName = p.customName || /^P\d+\s*·\s*(.+)$/i.exec(label || "")?.[1]
+      if (numberingMode === "manual" && chosenNumber) {
+        label = p.hasCustomLabel && customName ? `P${chosenNumber} · ${customName}` : `P${chosenNumber}`
+      } else if (p.hasCustomLabel && customName) {
+        label = `P${classCounter} · ${customName}`
+      } else if (isStandardLabel || !p.hasCustomLabel) {
         label = `P${classCounter}`
       }
       classCounter += 1
     } else if (pType === PERIOD_TYPES.RECESS) {
-      if (isStandardLabel || !p.hasCustomLabel) {
+      if (!p.hasCustomLabel) {
         label = `R${recessCounter}`
       }
       recessCounter += 1
     } else if (pType === PERIOD_TYPES.ASSEMBLY) {
-      if (isStandardLabel || !p.hasCustomLabel) {
+      if (!p.hasCustomLabel) {
         label = `A${assemblyCounter}`
       }
       assemblyCounter += 1
     } else if (pType === PERIOD_TYPES.ACTIVITY || pType === PERIOD_TYPES.EXTRA_CURRICULAR) {
-      if (isStandardLabel || !p.hasCustomLabel) {
+      if (!p.hasCustomLabel) {
         label = `E${extraCounter}`
       }
       extraCounter += 1
@@ -76,6 +82,7 @@ export function renumberPeriods(periods = []) {
       type: pType,
       is_break: pType === PERIOD_TYPES.RECESS,
       label,
+      ...(isClass ? { classNumber: numberingMode === "manual" ? (Number(p.classNumber) || Number(/^P(\d+)/i.exec(label || "")?.[1]) || classCounter - 1) : classCounter - 1, customName: p.customName || /^P\d+\s*·\s*(.+)$/i.exec(label || "")?.[1] || "" } : {}),
     }
   })
 }
@@ -200,6 +207,20 @@ export function bellTimingReducer(state, action) {
   }
 
   switch (action.type) {
+    case "SET_NUMBERING_MODE": {
+      const { setupId, scheduleId, mode } = action.payload
+      return pushHistory({
+        ...state,
+        setups: state.setups.map((setup) => setup.id !== setupId ? setup : {
+          ...setup,
+          schedules: setup.schedules.map((sch) => sch.id !== scheduleId ? sch : {
+            ...sch,
+            numberingMode: mode,
+            periods: renumberPeriods(sch.periods, mode),
+          }),
+        }),
+      })
+    }
     case "SET_INITIAL_STATE": {
       const { setups, sectionAssignments, activeSetupId } = action.payload
       const sortedSetups = (setups || []).map((s) => ({
@@ -413,6 +434,15 @@ export function bellTimingReducer(state, action) {
           let periods = [...sch.periods]
           const insertIdx = insertAfterIndex === -1 ? 0 : insertAfterIndex + 1
 
+          const usedClassNumbers = new Set(periods.filter((p) => p.type === PERIOD_TYPES.CLASS).map((p) => Number(p.classNumber || /^P(\d+)/i.exec(p.label || "")?.[1])))
+          let availableClassNumber = 1
+          while (usedClassNumbers.has(availableClassNumber)) availableClassNumber += 1
+          const requestedClassNumber = Number(periodData.classNumber) || availableClassNumber
+          if (sch.numberingMode === "manual" && periodData.type === PERIOD_TYPES.CLASS && usedClassNumbers.has(requestedClassNumber)) {
+            periods = periods.map((p) => p.type === PERIOD_TYPES.CLASS &&
+              Number(p.classNumber || /^P(\d+)/i.exec(p.label || "")?.[1]) === requestedClassNumber
+              ? { ...p, classNumber: availableClassNumber } : p)
+          }
           const newPeriod = {
             id: generateUUID(),
             period_number: insertIdx + 1,
@@ -422,6 +452,10 @@ export function bellTimingReducer(state, action) {
             start_time: periodData.start_time,
             end_time: periodData.end_time,
             hasCustomLabel: Boolean(periodData.hasCustomLabel),
+            customName: periodData.customName || "",
+            classNumber: sch.numberingMode === "manual" && periodData.type === PERIOD_TYPES.CLASS
+              ? requestedClassNumber
+              : periodData.classNumber,
           }
 
           periods.splice(insertIdx, 0, newPeriod)
@@ -449,7 +483,7 @@ export function bellTimingReducer(state, action) {
 
           return {
             ...sch,
-            periods: renumberPeriods(periods),
+            periods: renumberPeriods(periods, sch.numberingMode),
           }
         })
 
@@ -480,8 +514,16 @@ export function bellTimingReducer(state, action) {
           current.type = periodData.type || current.type
           current.is_break = current.type === PERIOD_TYPES.RECESS
           if (periodData.label !== undefined) {
+            if (sch.numberingMode === "manual" && current.type === PERIOD_TYPES.CLASS && periodData.classNumber) {
+              const oldNumber = Number(current.classNumber || /^P(\d+)/i.exec(current.label || "")?.[1])
+              const swapIndex = periods.findIndex((p, idx) => idx !== periodIndex && p.type === PERIOD_TYPES.CLASS &&
+                Number(p.classNumber || /^P(\d+)/i.exec(p.label || "")?.[1]) === Number(periodData.classNumber))
+              if (swapIndex >= 0) periods[swapIndex] = { ...periods[swapIndex], classNumber: oldNumber }
+            }
             current.label = periodData.label
             current.hasCustomLabel = Boolean(periodData.hasCustomLabel)
+            current.customName = periodData.customName || ""
+            current.classNumber = periodData.classNumber
           }
           current.start_time = periodData.start_time || current.start_time
           current.end_time = periodData.end_time || current.end_time
@@ -519,7 +561,7 @@ export function bellTimingReducer(state, action) {
 
           return {
             ...sch,
-            periods: renumberPeriods(periods),
+            periods: renumberPeriods(periods, sch.numberingMode),
           }
         })
 
@@ -545,7 +587,7 @@ export function bellTimingReducer(state, action) {
           const periods = sch.periods.filter((_, idx) => idx !== periodIndex)
           return {
             ...sch,
-            periods: renumberPeriods(periods),
+            periods: renumberPeriods(periods, sch.numberingMode),
           }
         })
 

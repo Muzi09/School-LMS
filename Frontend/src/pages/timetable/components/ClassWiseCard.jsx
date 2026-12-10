@@ -58,6 +58,8 @@ function PeriodBoundary({ times, atStart = false }) {
 
 /**
  * @typedef {object} ClassWiseCardProps
+ * @property {string} [className]
+ * @property {string} [wingName]
  * @property {TimetableSection} section
  * @property {TimetableSetup | null} setup
  * @property {TimetableEntry[]} [entries]
@@ -79,7 +81,9 @@ function PeriodBoundary({ times, atStart = false }) {
  */
 
 export const ClassWiseCard = memo(function ClassWiseCard(/** @type {ClassWiseCardProps} */ {
-  section,
+  section: sourceSection,
+  className,
+  wingName,
   setup,
   entries = [],
   conflictMap = {},
@@ -98,6 +102,12 @@ export const ClassWiseCard = memo(function ClassWiseCard(/** @type {ClassWiseCar
   unassignedOnly = false,
   conflictsOnly = false,
 }) {
+  const section = useMemo(() => ({
+    ...sourceSection,
+    class_name: className ?? sourceSection.class_name,
+    wing_name: wingName ?? sourceSection.wing_name,
+  }), [sourceSection, className, wingName])
+
   // Current day and time check
   const now = new Date()
   const todayWeekday = now.toLocaleDateString("en-US", { weekday: "long" }).toUpperCase()

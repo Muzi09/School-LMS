@@ -1,4 +1,5 @@
 import pytest
+from datetime import datetime, timezone
 from uuid import uuid4
 from fastapi.testclient import TestClient
 from app.main import app
@@ -10,6 +11,30 @@ from app.services.bell_timing_validator import (
     MAX_PERIOD_DURATION_MINUTES,
 )
 from app.core.exceptions import UnprocessableEntityException, ConflictException, BadRequestException
+from app.schemas.timetable import BatchSetupItem, TimetableSetupRead
+
+
+def test_schedule_numbering_mode_survives_save_and_read_schemas():
+    schedule = {
+        "id": "regular",
+        "days": ["MONDAY"],
+        "numberingMode": "manual",
+        "periods": [
+            {"period_number": 1, "start_time": "08:30", "end_time": "09:15", "type": "CLASS", "label": "P2 · Library"},
+            {"period_number": 2, "start_time": "09:15", "end_time": "10:00", "type": "CLASS", "label": "P1"},
+        ],
+    }
+    saved = BatchSetupItem(name="Setup 1", schedules=[schedule]).model_dump(mode="json")
+    assert saved["schedules"][0]["numberingMode"] == "manual"
+
+    now = datetime.now(timezone.utc)
+    read = TimetableSetupRead.model_validate({
+        "id": uuid4(), "school_id": uuid4(), "timetable_id": uuid4(),
+        "name": "Setup 1", "is_default": True, "created_at": now, "updated_at": now,
+        "schedules": [schedule],
+    }).model_dump(mode="json")
+    assert read["schedules"][0]["numberingMode"] == "manual"
+    assert read["schedules"][0]["periods"][0]["label"] == "P2 · Library"
 
 
 def test_parse_time_to_minutes():

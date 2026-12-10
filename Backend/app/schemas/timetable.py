@@ -254,6 +254,7 @@ class SetupScheduleItem(BaseModel):
     """Day schedule group e.g. Mon-Fri or Sat"""
     id: Optional[str] = None
     days: List[str] = Field(default_factory=list)
+    numberingMode: Literal["automatic", "manual"] = "automatic"
     periods: List[SetupPeriodItem] = Field(default_factory=list)
 
 

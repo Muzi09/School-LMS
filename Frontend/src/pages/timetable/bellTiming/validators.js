@@ -292,6 +292,9 @@ export function getTimetablePeriodLabel(period, allPeriods = null) {
   if (!period) return ""
   const pType = (period.type || period.period_type || (period.is_break ? PERIOD_TYPES.RECESS : PERIOD_TYPES.CLASS)).toUpperCase()
   const rawLabel = typeof period.label === "string" ? period.label.trim() : ""
+  if (period.hasCustomLabel && rawLabel) return rawLabel
+  if (/^P\d+\s*·\s*.+$/i.test(rawLabel)) return rawLabel
+  if (rawLabel && pType !== PERIOD_TYPES.CLASS && !/^(?:[RAE]\d+|recess(?:\s+\d+)?|assembly(?:\s+\d+)?|(?:extra-curricular|activity)(?:\s+\d+)?)$/i.test(rawLabel)) return rawLabel
 
   const isRecess =
     pType === "RECESS" ||
@@ -449,6 +452,16 @@ export function validateSchedule(schedule) {
   )
   if (!hasClassPeriod) {
     errors.push("A schedule needs at least 1 Class period.")
+  }
+
+  if (schedule.numberingMode === "manual") {
+    const seenNumbers = new Set()
+    periods.filter((p) => (p.type || (p.is_break ? PERIOD_TYPES.RECESS : PERIOD_TYPES.CLASS)) === PERIOD_TYPES.CLASS).forEach((p) => {
+      const number = Number(p.classNumber || /^P(\d+)/i.exec(p.label || "")?.[1])
+      if (!Number.isInteger(number) || number < 1 || number > 20) errors.push("Each Class period needs a P number from 1 to 20.")
+      else if (seenNumbers.has(number)) errors.push(`P${number} is used by more than one Class period.`)
+      seenNumbers.add(number)
+    })
   }
 
   // Label uniqueness check

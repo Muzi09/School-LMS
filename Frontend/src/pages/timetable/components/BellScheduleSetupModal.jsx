@@ -112,7 +112,18 @@ function mapSetupsToState(rawSetups, allSections = []) {
       order_index: s.order_index ?? idx,
       version: s.version ?? 1,
       applicable_days: appDays,
-      schedules,
+      schedules: schedules.map((sch) => ({
+        ...sch,
+        numberingMode: sch.numberingMode || "automatic",
+        periods: (sch.periods || []).map((p) => ({
+          ...p,
+          classNumber: p.type === "CLASS" || p.period_type === "CLASS" ? Number(/^P(\d+)/i.exec(p.label || "")?.[1]) || undefined : undefined,
+          customName: p.customName || (/^P\d+\s*·\s*(.+)$/i.exec(p.label || "")?.[1]) ||
+            ((p.type || p.period_type) !== "CLASS" && p.label && !/^[RAE]\d+$/i.test(p.label) ? p.label : ""),
+          hasCustomLabel: Boolean(p.hasCustomLabel || /^P\d+\s*·\s*.+$/i.test(p.label || "") ||
+            ((p.type || p.period_type) !== "CLASS" && p.label && !/^[RAE]\d+$/i.test(p.label))),
+        })),
+      })),
     }
   })
 
@@ -421,6 +432,10 @@ function BellScheduleEditor({
       payload: { setupId, scheduleId, templateType },
     })
     toast.success("Applied standard 8-period template.")
+  }
+
+  const handleSetNumberingMode = (setupId, scheduleId, mode) => {
+    dispatch({ type: "SET_NUMBERING_MODE", payload: { setupId, scheduleId, mode } })
   }
 
   // Class Movement Actions
@@ -844,6 +859,7 @@ function BellScheduleEditor({
                 onInsertPeriodAtBoundary={handleInsertPeriodAtBoundary}
                 onEditBoundaryTime={handleEditBoundaryTime}
                 onApplyTemplate={handleApplyTemplate}
+                onSetNumberingMode={handleSetNumberingMode}
                 onWingClick={handleWingClick}
                 onClassClick={handleClassClick}
                 onSectionClick={handleSectionClick}

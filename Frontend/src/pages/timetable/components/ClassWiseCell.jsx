@@ -9,7 +9,7 @@ import { showTimetableTooltip, hideTimetableTooltip } from "./timetableTooltipSt
 /** @typedef {{ id?: string, name?: string, first_name?: string, last_name?: string, email?: string, tag?: string, designation?: string, department?: string }} TimetableTeacher */
 /** @typedef {{ id?: string, name: string, code?: string }} TimetableSubject */
 /** @typedef {{ id?: string, subject_id: string, name: string, assigned: number, target: number, teacher?: TimetableTeacher }} TimetableSubjectStat */
-/** @typedef {{ id: string, class_name?: string, name?: string, room_number?: string | null, class_teacher_id?: string, class_teacher_name?: string, class_teacher?: TimetableTeacher, subject_stats?: TimetableSubjectStat[], school_class?: { name: string } }} TimetableSection */
+/** @typedef {{ id: string, class_name?: string, wing_name?: string, name?: string, room_number?: string | null, class_teacher_id?: string, class_teacher_name?: string, class_teacher?: TimetableTeacher, subject_stats?: TimetableSubjectStat[], school_class?: { name: string } }} TimetableSection */
 /** @typedef {{ id?: string, label?: string, period_number: number, type?: string, period_type?: string, name?: string, start_time?: string, end_time?: string, is_break?: boolean }} TimetablePeriod */
 /** @typedef {{ id: string, days?: string[], periods?: TimetablePeriod[] }} TimetableSchedule */
 /** @typedef {{ assigned_section_ids?: string[] | string, applicable_days?: string[] | string, schedules?: TimetableSchedule[], schedules_json?: string, periods?: TimetablePeriod[] }} TimetableSetup */

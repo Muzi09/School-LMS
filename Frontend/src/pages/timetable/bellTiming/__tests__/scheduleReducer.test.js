@@ -35,6 +35,17 @@ describe("scheduleReducer", () => {
       expect(renumbered[0].label).toBe("Homeroom")
       expect(renumbered[1].label).toBe("P2")
     })
+
+    it("keeps custom Class names while switching between automatic and chosen order", () => {
+      const periods = [
+        { type: PERIOD_TYPES.CLASS, label: "P1 · Library", hasCustomLabel: true, customName: "Library", classNumber: 1 },
+        { type: PERIOD_TYPES.CLASS, label: "P2", classNumber: 2 },
+      ]
+      const chosen = renumberPeriods([{ ...periods[0], classNumber: 2 }, { ...periods[1], classNumber: 1 }], "manual")
+      expect(chosen.map((p) => p.label)).toEqual(["P2 · Library", "P1"])
+      expect(chosen.map((p) => p.period_number)).toEqual([1, 2])
+      expect(renumberPeriods(chosen).map((p) => p.label)).toEqual(["P1 · Library", "P2"])
+    })
   })
 
   describe("Reducer operations", () => {
@@ -49,6 +60,46 @@ describe("scheduleReducer", () => {
         },
       }
     )
+
+    it("swaps existing Class numbers without moving lesson slots", () => {
+      const setupId = initialSetup.id
+      const scheduleId = initialSetup.schedules[0].id
+      const manual = bellTimingReducer(initialState, {
+        type: "SET_NUMBERING_MODE", payload: { setupId, scheduleId, mode: "manual" },
+      })
+      const before = manual.setups[0].schedules[0].periods
+      const swapped = bellTimingReducer(manual, {
+        type: "EDIT_PERIOD",
+        payload: {
+          setupId, scheduleId, periodIndex: 0,
+          periodData: { type: PERIOD_TYPES.CLASS, label: "P2", classNumber: 2, start_time: before[0].start_time, end_time: before[0].end_time },
+        },
+      })
+      const after = swapped.setups[0].schedules[0].periods
+      expect(after.slice(0, 2).map((p) => p.label)).toEqual(["P2", "P1"])
+      expect(after.slice(0, 2).map((p) => p.id)).toEqual(before.slice(0, 2).map((p) => p.id))
+      expect(after.slice(0, 2).map((p) => p.period_number)).toEqual([1, 2])
+    })
+
+    it("gives a newly inserted Class its chosen number and keeps existing numbers unique", () => {
+      const setupId = initialSetup.id
+      const scheduleId = initialSetup.schedules[0].id
+      const manual = bellTimingReducer(initialState, {
+        type: "SET_NUMBERING_MODE", payload: { setupId, scheduleId, mode: "manual" },
+      })
+      const inserted = bellTimingReducer(manual, {
+        type: "INSERT_PERIOD",
+        payload: {
+          setupId, scheduleId, insertAfterIndex: 0,
+          periodData: { type: PERIOD_TYPES.CLASS, label: "P2 · Library", hasCustomLabel: true,
+            customName: "Library", classNumber: 2, start_time: "09:15", end_time: "09:30" },
+        },
+      })
+      const classes = inserted.setups[0].schedules[0].periods.filter((p) => p.type === PERIOD_TYPES.CLASS)
+      expect(classes[1].label).toBe("P2 · Library")
+      expect(classes[2].label).toBe("P9")
+      expect(new Set(classes.map((p) => p.classNumber)).size).toBe(classes.length)
+    })
 
     it("inserts period between P2 and P3 with shift cascade", () => {
       const setupId = initialSetup.id

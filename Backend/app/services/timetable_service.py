@@ -1127,6 +1127,7 @@ class TimetableService:
                         schedules.append({
                             "id": sch_id,
                             "days": sch_days,
+                            "numberingMode": raw_sch.get("numberingMode", "automatic"),
                             "periods": sch_periods,
                         })
                 except Exception:
@@ -1286,6 +1287,7 @@ class TimetableService:
                     schedules.append({
                         "id": sch_id,
                         "days": sch_days,
+                        "numberingMode": raw_sch.get("numberingMode", "automatic"),
                         "periods": sch_periods,
                     })
             except Exception:

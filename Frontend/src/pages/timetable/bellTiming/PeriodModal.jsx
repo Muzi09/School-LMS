@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react"
+import { useState, useMemo, useCallback } from "react"
 import {
   Clock,
   Trash2,
@@ -7,6 +7,7 @@ import {
   X,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { TimePicker } from "@/components/ui/time-picker"
 import { toast } from "sonner"
 import {
@@ -50,6 +51,15 @@ function PeriodEditor({
   const defaultStart = previous?.end_time ?? (following ? "08:00" : "08:30")
   const previousDuration = previous ? calculateDuration(previous.start_time, previous.end_time) : 45
   const [type, setType] = useState(existingPeriod?.type || (existingPeriod?.is_break ? PERIOD_TYPES.RECESS : PERIOD_TYPES.CLASS))
+  const [isCustom, setIsCustom] = useState(Boolean(existingPeriod?.customName || (existingPeriod?.hasCustomLabel && !/^[PRAE]\d+$/i.test(existingPeriod?.label || ""))))
+  const [customName, setCustomName] = useState(existingPeriod?.customName || (existingPeriod?.hasCustomLabel ? existingPeriod?.label?.replace(/^P\d+\s*·\s*/, "") : "") || "")
+  const [classNumber, setClassNumber] = useState(() => {
+    if (existingPeriod) return String(existingPeriod.classNumber || Number(/^P(\d+)/i.exec(existingPeriod.label || "")?.[1]) || periodIndex + 1)
+    const used = new Set((schedule?.periods || []).filter((p) => p.type === PERIOD_TYPES.CLASS).map((p) => Number(p.classNumber || /^P(\d+)/i.exec(p.label || "")?.[1])))
+    let next = 1
+    while (used.has(next)) next += 1
+    return String(next)
+  })
   const [startTime, setStartTime] = useState(existingPeriod ? existingPeriod.start_time || "08:30" : defaultStart)
   const [endTime, setEndTime] = useState(existingPeriod ? existingPeriod.end_time || "09:15" : addMinutesToTime(defaultStart, previousDuration > 0 ? previousDuration : 45))
 
@@ -60,8 +70,11 @@ function PeriodEditor({
   const isFormModified = useMemo(() => {
     if (!currentTargetPeriod) return true
     const origType = currentTargetPeriod.type || (currentTargetPeriod.is_break ? PERIOD_TYPES.RECESS : PERIOD_TYPES.CLASS)
-    return type !== origType || startTime !== currentTargetPeriod.start_time || endTime !== currentTargetPeriod.end_time
-  }, [currentTargetPeriod, type, startTime, endTime])
+    return type !== origType || startTime !== currentTargetPeriod.start_time || endTime !== currentTargetPeriod.end_time ||
+      isCustom !== Boolean(currentTargetPeriod.customName || currentTargetPeriod.hasCustomLabel) ||
+      (isCustom && customName.trim() !== (currentTargetPeriod.customName || currentTargetPeriod.label?.replace(/^P\d+\s*·\s*/, "") || "")) ||
+      (schedule?.numberingMode === "manual" && type === PERIOD_TYPES.CLASS && Number(classNumber) !== Number(currentTargetPeriod.classNumber || /^P(\d+)/i.exec(currentTargetPeriod.label || "")?.[1]))
+  }, [currentTargetPeriod, type, startTime, endTime, isCustom, customName, classNumber, schedule?.numberingMode])
 
   // Handle Type Change
   const handleTypeChange = (newType) => {
@@ -90,8 +103,14 @@ function PeriodEditor({
     const dur = e.totalMinutes - s.totalMinutes
     if (dur < MIN_PERIOD_DURATION_MINUTES) return `Duration must be at least ${MIN_PERIOD_DURATION_MINUTES} minutes.`
     if (dur > 180) return "Duration cannot exceed 180 minutes."
+    if (isCustom && !customName.trim()) return "Enter a name for the custom period."
+    if (isCustom && customName.trim().length > 60) return "Custom name must be 60 characters or fewer."
+    if (schedule?.numberingMode === "manual" && type === PERIOD_TYPES.CLASS) {
+      const number = Number(classNumber)
+      if (!Number.isInteger(number) || number < 1 || number > 20) return "Choose a Class number from 1 to 20."
+    }
     return null
-  }, [startTime, endTime])
+  }, [startTime, endTime, isCustom, customName, schedule, type, classNumber])
 
   // TimePicker treats limits as exclusive; allow the minimum duration exactly.
   const maxAllowedStartTime = useMemo(() => {
@@ -106,6 +125,27 @@ function PeriodEditor({
     return format24h(startMinutes + (MIN_PERIOD_DURATION_MINUTES - 5))
   }, [startTime])
 
+  const periodLabel = useCallback(() => {
+    if (type === PERIOD_TYPES.CLASS) {
+      const number = schedule?.numberingMode === "manual" ? Number(classNumber) : 1
+      return isCustom ? `P${number} · ${customName.trim()}` : `P${number}`
+    }
+    if (isCustom) return customName.trim()
+    if (type === PERIOD_TYPES.RECESS) return "R1"
+    if (type === PERIOD_TYPES.ASSEMBLY) return "A1"
+    return "E1"
+  }, [type, schedule?.numberingMode, classNumber, isCustom, customName])
+
+  const getPeriodData = () => ({
+    type,
+    label: periodLabel(),
+    hasCustomLabel: isCustom,
+    customName: isCustom ? customName.trim() : "",
+    classNumber: type === PERIOD_TYPES.CLASS && schedule?.numberingMode === "manual" ? Number(classNumber) : undefined,
+    start_time: parseTime(startTime)?.normalized || startTime,
+    end_time: parseTime(endTime)?.normalized || endTime,
+  })
+
   // Live timeline preview generator (always follows shift behavior)
   const previewPeriods = useMemo(() => {
     if (!schedule) return []
@@ -114,23 +154,27 @@ function PeriodEditor({
 
     if (validationError) {
       // If validation error, return current schedule periods so the list of periods is always visible and clickable
-      return renumberPeriods(periods)
+      return renumberPeriods(periods, schedule.numberingMode)
     }
-
-    let defaultLabel = `P${isEdit ? activePeriodIndex + 1 : insertAfterIndex + 2}`
-    if (type === PERIOD_TYPES.RECESS) defaultLabel = "R1"
-    else if (type === PERIOD_TYPES.ASSEMBLY) defaultLabel = "A1"
-    else if (type === PERIOD_TYPES.ACTIVITY) defaultLabel = "E1"
 
     const newP = {
       type,
-      label: defaultLabel,
+      label: periodLabel(),
+      hasCustomLabel: isCustom,
+      customName: isCustom ? customName.trim() : "",
+      classNumber: Number(classNumber),
       start_time: startTime,
       end_time: endTime,
     }
 
     if (isEdit) {
       if (activePeriodIndex >= 0 && activePeriodIndex < periods.length) {
+        if (schedule.numberingMode === "manual" && type === PERIOD_TYPES.CLASS) {
+          const oldNumber = Number(periods[activePeriodIndex].classNumber || /^P(\d+)/i.exec(periods[activePeriodIndex].label || "")?.[1])
+          periods = periods.map((p, idx) => idx !== activePeriodIndex && p.type === PERIOD_TYPES.CLASS &&
+            Number(p.classNumber || /^P(\d+)/i.exec(p.label || "")?.[1]) === Number(classNumber)
+            ? { ...p, classNumber: oldNumber } : p)
+        }
         periods[activePeriodIndex] = { ...periods[activePeriodIndex], ...newP }
         let lastEnd = parseTime(endTime)?.totalMinutes || 0
         for (let i = activePeriodIndex + 1; i < periods.length; i++) {
@@ -143,6 +187,14 @@ function PeriodEditor({
         }
       }
     } else {
+      if (schedule.numberingMode === "manual" && type === PERIOD_TYPES.CLASS) {
+        const used = new Set(periods.filter((p) => p.type === PERIOD_TYPES.CLASS).map((p) => Number(p.classNumber || /^P(\d+)/i.exec(p.label || "")?.[1])))
+        let available = 1
+        while (used.has(available)) available += 1
+        periods = periods.map((p) => p.type === PERIOD_TYPES.CLASS &&
+          Number(p.classNumber || /^P(\d+)/i.exec(p.label || "")?.[1]) === Number(classNumber)
+          ? { ...p, classNumber: available } : p)
+      }
       const insertIdx = insertAfterIndex === -1 ? 0 : insertAfterIndex + 1
       periods.splice(insertIdx, 0, newP)
       let lastEnd = parseTime(endTime)?.totalMinutes || 0
@@ -156,8 +208,8 @@ function PeriodEditor({
       }
     }
 
-    return renumberPeriods(periods)
-  }, [schedule, validationError, isEdit, activePeriodIndex, insertAfterIndex, type, startTime, endTime])
+    return renumberPeriods(periods, schedule.numberingMode)
+  }, [schedule, validationError, isEdit, activePeriodIndex, insertAfterIndex, type, startTime, endTime, isCustom, customName, classNumber, periodLabel])
 
 
   // Switch to another period when clicked in the list
@@ -171,22 +223,9 @@ function PeriodEditor({
         return
       }
 
-      const parsedStart = parseTime(startTime)?.normalized || startTime
-      const parsedEnd = parseTime(endTime)?.normalized || endTime
-      let computedLabel = `P${isEdit ? activePeriodIndex + 1 : insertAfterIndex + 2}`
-      if (type === PERIOD_TYPES.RECESS) computedLabel = "R1"
-      else if (type === PERIOD_TYPES.ASSEMBLY) computedLabel = "A1"
-      else if (type === PERIOD_TYPES.ACTIVITY) computedLabel = "E1"
-
       onSave(
         {
-          periodData: {
-            type,
-            label: currentTargetPeriod?.hasCustomLabel ? currentTargetPeriod.label : computedLabel,
-            hasCustomLabel: currentTargetPeriod?.hasCustomLabel,
-            start_time: parsedStart,
-            end_time: parsedEnd,
-          },
+          periodData: getPeriodData(),
           cascadeMode: "shift",
           shiftEntireDay: false,
           periodIndex: activePeriodIndex,
@@ -207,6 +246,9 @@ function PeriodEditor({
     if (targetPeriod) {
       const pType = targetPeriod.type || (targetPeriod.is_break ? PERIOD_TYPES.RECESS : PERIOD_TYPES.CLASS)
       setType(pType)
+      setIsCustom(Boolean(targetPeriod.customName || targetPeriod.hasCustomLabel))
+      setCustomName(targetPeriod.customName || (targetPeriod.hasCustomLabel ? targetPeriod.label?.replace(/^P\d+\s*·\s*/, "") : "") || "")
+      setClassNumber(String(targetPeriod.classNumber || Number(/^P(\d+)/i.exec(targetPeriod.label || "")?.[1]) || targetIdx + 1))
       setStartTime(targetPeriod.start_time || "08:30")
       setEndTime(targetPeriod.end_time || "09:15")
     }
@@ -214,22 +256,8 @@ function PeriodEditor({
 
   const handleSave = () => {
     if (validationError) return
-    const parsedStart = parseTime(startTime)?.normalized || startTime
-    const parsedEnd = parseTime(endTime)?.normalized || endTime
-
-    let computedLabel = `P${isEdit ? activePeriodIndex + 1 : insertAfterIndex + 2}`
-    if (type === PERIOD_TYPES.RECESS) computedLabel = "R1"
-    else if (type === PERIOD_TYPES.ASSEMBLY) computedLabel = "A1"
-    else if (type === PERIOD_TYPES.ACTIVITY) computedLabel = "E1"
-
     onSave({
-      periodData: {
-        type,
-        label: currentTargetPeriod?.hasCustomLabel ? currentTargetPeriod.label : computedLabel,
-        hasCustomLabel: currentTargetPeriod?.hasCustomLabel,
-        start_time: parsedStart,
-        end_time: parsedEnd,
-      },
+      periodData: getPeriodData(),
       cascadeMode: "shift",
       shiftEntireDay: false,
       periodIndex: activePeriodIndex,
@@ -312,14 +340,14 @@ function PeriodEditor({
             <label className="font-semibold text-muted-foreground uppercase tracking-wider text-[11px]">
               PERIOD TYPE
             </label>
-            <div className="grid grid-cols-4 gap-1 p-1 bg-muted/40 rounded-xl border border-border/60">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-1 p-1 bg-muted/40 rounded-xl border border-border/60">
               {Object.entries(PERIOD_TYPE_LABELS).map(([t, tLabel]) => {
-                const isSel = type === t
+                const isSel = type === t && !isCustom
                 return (
                   <button
                     key={t}
                     type="button"
-                    onClick={() => handleTypeChange(t)}
+                    onClick={() => { setIsCustom(false); handleTypeChange(t) }}
                     className={cn(
                       "py-2 px-1 rounded-lg font-semibold text-xs transition-all cursor-pointer select-none text-center whitespace-nowrap overflow-hidden",
                       isSel
@@ -332,8 +360,26 @@ function PeriodEditor({
                   </button>
                 )
               })}
+              <button type="button" onClick={() => { setIsCustom(true); handleTypeChange(PERIOD_TYPES.CLASS) }}
+                className={cn("py-2 px-1 rounded-lg font-semibold text-xs", isCustom ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted/40")}>Custom…</button>
             </div>
           </div>
+
+          {isCustom && (
+            <div className="space-y-2 rounded-xl border border-border/60 p-3">
+              <label htmlFor="custom-period-name" className="font-semibold text-xs">Period name</label>
+              <Input id="custom-period-name" value={customName} onChange={(event) => setCustomName(event.target.value)} placeholder="e.g. Library or Prayer" maxLength={60} />
+              <p className="text-xs text-muted-foreground">Set up academic and non academic subjects in Manage School.</p>
+            </div>
+          )}
+
+          {schedule?.numberingMode === "manual" && type === PERIOD_TYPES.CLASS && (
+            <div className="space-y-1.5">
+              <label htmlFor="class-period-number" className="font-semibold text-xs">Class period number</label>
+              <Input id="class-period-number" type="number" min="1" max="20" value={classNumber} onChange={(event) => setClassNumber(event.target.value)} className="w-24" />
+              <p className="text-xs text-muted-foreground">If this number is in use, the two Class periods swap numbers.</p>
+            </div>
+          )}
 
           {/* 2. Start Time and End Time with TimePicker */}
           <div className="grid grid-cols-2 gap-3">

@@ -252,6 +252,20 @@ describe("Bell Timing Components Integration", () => {
   })
 
   describe("PeriodModal", () => {
+    it("names a custom Class period without offering lesson eligibility", () => {
+      const onSave = vi.fn()
+      render(<PeriodModal isOpen onClose={vi.fn()} mode="add" insertAfterIndex={0} schedule={sampleSchedule} onSave={onSave} />)
+
+      fireEvent.click(screen.getByText("Custom…"))
+      expect(screen.queryByText("Lessons can be assigned:")).toBeNull()
+      fireEvent.change(screen.getByLabelText("Period name"), { target: { value: "Library" } })
+      fireEvent.click(screen.getByText("Save Timing"))
+
+      expect(onSave).toHaveBeenCalledWith(expect.objectContaining({
+        periodData: expect.objectContaining({ type: PERIOD_TYPES.CLASS, customName: "Library", hasCustomLabel: true }),
+      }))
+    })
+
     it("renders Start Time, End Time, and Period Types including Extra-curricular", () => {
       render(
         <PeriodModal

@@ -760,11 +760,11 @@ export function ClassWiseGridView({
 
   // Handle slot unassign
   const handleUnassignSlot = useCallback(
-    async (entryId, sectionIdOpt, slotContext) => {
+    async (entryId, sectionIdOpt, slotContext, fallbackEntry = null) => {
       const entryToDelete =
         entries.find((e) => String(e.id) === String(entryId)) ||
-        (String(dialogState.cellData?.currentEntry?.id) === String(entryId)
-          ? dialogState.cellData.currentEntry
+        (String(fallbackEntry?.id) === String(entryId)
+          ? fallbackEntry
           : null)
 
       if (entryToDelete?.placement_id) {
@@ -775,20 +775,17 @@ export function ClassWiseGridView({
       const secId =
         entryToDelete?.section_id ||
         sectionIdOpt ||
-        dialogState.cellData?.section?.id ||
         null
 
       const targetDay =
         slotContext?.day ||
-        entryToDelete?.day_of_week ||
-        dialogState.cellData?.day
+        entryToDelete?.day_of_week
 
       const targetPeriodId =
         slotContext?.period?.id ||
         slotContext?.periodId ||
         entryToDelete?.period_id ||
-        entryToDelete?.period?.id ||
-        dialogState.cellData?.period?.id
+        entryToDelete?.period?.id
 
       // Record for undo
       if (entryToDelete) {
@@ -857,7 +854,7 @@ export function ClassWiseGridView({
         toast.error("Failed to unassign slot")
       }
     },
-    [entries, dialogState.cellData, timetable?.id, removeEntry, assignSlot, makeSlotMutationKey]
+    [entries, timetable?.id, removeEntry, assignSlot, makeSlotMutationKey]
   )
 
   // Handle moving / swapping slots via drag and drop
@@ -1372,6 +1369,29 @@ export function ClassWiseGridView({
     getSplitDaysForSectionAndDay,
   ])
 
+  const selectSlot = useCallback((slotKey, slotData) => {
+    if (!isAssignMode) return
+    setSelectedSlotKey(slotKey)
+    setSelectedSlotData(slotData || null)
+  }, [isAssignMode])
+
+  const openAssignment = useCallback((cell) => {
+    if (!isAssignMode) return
+    setDialogState({
+      isOpen: true,
+      cellData: {
+        ...cell,
+        scheduleDays: cell.scheduleDays || getSplitDaysForSectionAndDay(cell.section, cell.day),
+        allDays: getAllDaysForSection(cell.section),
+        timetableId: timetable?.id,
+      },
+    })
+  }, [isAssignMode, getSplitDaysForSectionAndDay, getAllDaysForSection, timetable?.id])
+
+  const quickUnassign = useCallback((entry, section, context) =>
+    handleUnassignSlot(entry.id, section?.id || entry.section_id, context, entry),
+  [handleUnassignSlot])
+
   // LOADING SKELETON
   if (isLoading) {
     return (
@@ -1474,47 +1494,25 @@ export function ClassWiseGridView({
                   <div key={cls.id} id={`class-group-${cls.id}`} className="space-y-4 scroll-mt-32 sm:scroll-mt-36">
                     {cls.sections?.map((section) => {
                       const secSetup = setupForSection(section, setups)
-                      const secEntries = entriesBySection.get(section.id) || []
+                      const secEntries = entriesBySection.get(section.id) || EMPTY_ITEMS
 
                       return (
                         <ClassWiseCard
                           key={section.id}
-                          section={{
-                            ...section,
-                            class_name: cls.name,
-                            wing_name: wing.name,
-                          }}
+                          section={section}
+                          className={cls.name}
+                          wingName={wing.name}
                           setup={secSetup}
                           placements={timetableData.lecture_plan?.placements}
                           entries={secEntries}
                           conflictMap={conflictMap}
                           isAssignMode={isAssignMode}
-                          selectedSlot={selectedSlotKey}
+                          selectedSlot={selectedSlotKey?.startsWith(section.id + "_") ? selectedSlotKey : null}
                           copiedSlot={copiedSlotData}
-                          onSelectSlot={(slotKey, slotData) => {
-                            if (!isAssignMode) return
-                            setSelectedSlotKey(slotKey)
-                            setSelectedSlotData(slotData || null)
-                          }}
-                          onOpenAssignDialog={(cellInfo) => {
-                            if (!isAssignMode) return
-                            setDialogState({
-                              isOpen: true,
-                              cellData: {
-                                ...cellInfo,
-                                scheduleDays:
-                                  cellInfo.scheduleDays ||
-                                  getSplitDaysForSectionAndDay(cellInfo.section, cellInfo.day),
-                                allDays: getAllDaysForSection(cellInfo.section),
-                                timetableId: timetable.id,
-                              },
-                            })
-                          }}
-                          onClearSlot={(entryId) => handleUnassignSlot(entryId)}
-                          onQuickUnassign={(entry, sec, context) =>
-                            handleUnassignSlot(entry?.id, sec?.id || entry?.section_id, context)
-                          }
-                          onMoveSlot={(src, tgt, isCopy) => handleMoveSlot(src, tgt, isCopy)}
+                          onSelectSlot={selectSlot}
+                          onOpenAssignDialog={openAssignment}
+                          onQuickUnassign={quickUnassign}
+                          onMoveSlot={handleMoveSlot}
                           density={density}
                           zoom={zoom}
                           searchQuery={searchQuery}
@@ -1554,10 +1552,10 @@ export function ClassWiseGridView({
             periodMap={periodMap}
             onAssign={handleAssignSlot}
             onUnassign={(entryId, secId) =>
-              handleUnassignSlot(entryId, secId, {
+              handleUnassignSlot(entryId, secId || dialogState.cellData?.section?.id, {
                 day: dialogState.cellData?.day,
                 period: dialogState.cellData?.period,
-              })
+              }, dialogState.cellData?.currentEntry)
             }
             isSubmitting={isAssigningSlot || isRemovingEntry}
             />} />
