@@ -1,5 +1,5 @@
 import { memo } from "react"
-import { AlertTriangle, Plus, CircleDashed, X } from "lucide-react"
+import { AlertTriangle, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { classLessonRoomLabel } from "../rooms"
 import { format12h } from "../bellTiming/timeUtils"
@@ -320,7 +320,7 @@ export const ClassWiseCell = memo(function ClassWiseCell(/** @type {ClassWiseCel
           isAssignMode && isSelected && "hidden"
         )}
       >
-        <CircleDashed className="size-2.5 opacity-65 text-muted-foreground" />
+        <span aria-hidden="true" className="size-2.5 rounded-full border border-dashed border-current opacity-65" />
         <span>Unassigned</span>
       </span>
 
@@ -337,7 +337,7 @@ export const ClassWiseCell = memo(function ClassWiseCell(/** @type {ClassWiseCel
             isSelected ? "inline-flex" : "hidden group-hover:inline-flex"
           )}
         >
-          <Plus className="size-3" />
+          <span aria-hidden="true" className="inline-block w-3 text-center text-sm leading-none">+</span>
           <span>Assign</span>
         </button>
       )}

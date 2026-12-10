@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/dialog"
 import { ErrorBoundary } from "@/components/common/ErrorBoundary"
 import { ClassWiseCard } from "./ClassWiseCard"
+import { VirtualizedClassSection } from "./VirtualizedClassSection"
 import { JumpToRail } from "./JumpToRail"
 import { LecturePlannerDialog } from "./LecturePlannerDialog"
 import { SlotAssignmentDialog } from "./SlotAssignmentDialog"
@@ -1497,28 +1498,34 @@ export function ClassWiseGridView({
                       const secEntries = entriesBySection.get(section.id) || EMPTY_ITEMS
 
                       return (
-                        <ClassWiseCard
+                        <VirtualizedClassSection
                           key={section.id}
-                          section={section}
-                          className={cls.name}
-                          wingName={wing.name}
-                          setup={secSetup}
-                          placements={timetableData.lecture_plan?.placements}
-                          entries={secEntries}
-                          conflictMap={conflictMap}
-                          isAssignMode={isAssignMode}
-                          selectedSlot={selectedSlotKey?.startsWith(section.id + "_") ? selectedSlotKey : null}
-                          copiedSlot={copiedSlotData}
-                          onSelectSlot={selectSlot}
-                          onOpenAssignDialog={openAssignment}
-                          onQuickUnassign={quickUnassign}
-                          onMoveSlot={handleMoveSlot}
-                          density={density}
-                          zoom={zoom}
-                          searchQuery={searchQuery}
-                          unassignedOnly={unassignedOnly}
-                          conflictsOnly={conflictsOnly}
-                        />
+                          sectionId={section.id}
+                          estimatedHeight={Math.max(260, 64 + scheduleGroups(secSetup).reduce((height, group) => height + 40 + group.days.length * (density === "compact" ? 40 : 48), 0))}
+                          keepMounted={selectedSlotKey?.startsWith(section.id + "_") || dialogState.cellData?.section?.id === section.id}
+                        >
+                          <ClassWiseCard
+                            section={section}
+                            className={cls.name}
+                            wingName={wing.name}
+                            setup={secSetup}
+                            placements={timetableData.lecture_plan?.placements}
+                            entries={secEntries}
+                            conflictMap={conflictMap}
+                            isAssignMode={isAssignMode}
+                            selectedSlot={selectedSlotKey?.startsWith(section.id + "_") ? selectedSlotKey : null}
+                            copiedSlot={copiedSlotData}
+                            onSelectSlot={selectSlot}
+                            onOpenAssignDialog={openAssignment}
+                            onQuickUnassign={quickUnassign}
+                            onMoveSlot={handleMoveSlot}
+                            density={density}
+                            zoom={zoom}
+                            searchQuery={searchQuery}
+                            unassignedOnly={unassignedOnly}
+                            conflictsOnly={conflictsOnly}
+                          />
+                        </VirtualizedClassSection>
                       )
                     })}
                   </div>
