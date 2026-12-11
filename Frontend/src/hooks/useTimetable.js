@@ -518,17 +518,17 @@ export function useBulkAssignSlot() {
       }
     },
     onSuccess: () => {
-      // Coalescing: Only trigger active refetch of class-wise timetable when the last mutation settles
-      // This prevents earlier intermediate mutations from overwriting newer optimistic states
-      const activeMutations = queryClient.isMutating({ mutationKey: ["bulk-assign-slot"] })
-      if (activeMutations <= 1) {
-        queryClient.invalidateQueries({ queryKey: ["timetable", "class-wise"] })
-        queryClient.refetchQueries({ queryKey: ["timetable", "class-wise"] })
-      }
       queryClient.invalidateQueries({ queryKey: timetableKeys.timetables(), refetchType: "none" })
       queryClient.invalidateQueries({ queryKey: timetableKeys.activeTimetable(), refetchType: "none" })
       queryClient.invalidateQueries({ queryKey: timetableKeys.insights(), refetchType: "none" })
       queryClient.invalidateQueries({ queryKey: timetableKeys.all, refetchType: "none" })
+    },
+    onSettled: () => {
+      // Invalidation already refetches active queries. Reconcile once after the
+      // final mutation, including when that last mutation fails.
+      if (queryClient.isMutating({ mutationKey: ["bulk-assign-slot"] }) <= 1) {
+        queryClient.invalidateQueries({ queryKey: ["timetable", "class-wise"] })
+      }
     },
   })
 }

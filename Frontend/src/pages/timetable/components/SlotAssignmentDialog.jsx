@@ -94,12 +94,37 @@ function SlotAssignmentEditor({
   groupPanel,
   preferGroup,
   groupBusy,
+  panel = false,
 }) {
   const [selectedSubjectId, setSelectedSubjectId] = useState(() => cellData.currentEntry?.subject?.id || "")
   const [selectedDays, setSelectedDays] = useState(() => [cellData.day])
   const [validationError, setValidationError] = useState("")
 
   const selectedItemRef = useRef(null)
+  const panelCloseRef = useRef(null)
+  const panelRef = useRef(null)
+
+  useEffect(() => {
+    if (!panel) return
+    const previousFocus = document.activeElement
+    const panelNode = panelRef.current
+    panelCloseRef.current?.focus()
+    return () => {
+      if (panelNode?.contains(document.activeElement) && previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus()
+    }
+  }, [panel])
+
+  useEffect(() => {
+    if (!panel) return
+    const closeOnEscape = (event) => {
+      if (event.key !== "Escape" || groupBusy || isSubmitting) return
+      event.preventDefault()
+      event.stopPropagation()
+      onClose()
+    }
+    window.addEventListener("keydown", closeOnEscape)
+    return () => window.removeEventListener("keydown", closeOnEscape)
+  }, [panel, groupBusy, isSubmitting, onClose])
 
   // Map sections by ID for 0 ms section and class lookup
   const sectionMap = useMemo(() => {
@@ -112,6 +137,26 @@ function SlotAssignmentEditor({
     }
     return map
   }, [allSections])
+
+  // Build these once per timetable update instead of scanning every booking
+  // for each subject shown in the assignment list.
+  const teacherMap = useMemo(() => new Map(
+    eligibleTeachers.map((teacher) => [String(teacher.id || teacher.user_id), teacher])
+  ), [eligibleTeachers])
+  const entriesByTeacherDay = useMemo(() => {
+    const index = new Map()
+    for (const entry of existingEntries) {
+      const teacherId = entry.teacher_user_id || entry.teacher?.id || entry.teacher?.user_id
+      if (!teacherId || !entry.day_of_week) continue
+      const key = `${teacherId}|${String(entry.day_of_week).toUpperCase()}`
+      if (!index.has(key)) index.set(key, [])
+      index.get(key).push(entry)
+    }
+    return index
+  }, [existingEntries])
+  const occupiedSlots = useMemo(() => new Set(existingEntries.map(entry =>
+    `${entry.section_id}|${entry.day_of_week}|${entry.period_id || entry.period?.id}`
+  )), [existingEntries])
 
   const currentEntry = cellData.currentEntry ?? null
   const currentSubject = currentEntry?.subject
@@ -147,21 +192,21 @@ function SlotAssignmentEditor({
     if (matchedSubject.teacher && matchedSubject.teacher.name) {
       return matchedSubject.teacher
     }
-    if (matchedSubject.teacher_id && eligibleTeachers?.length > 0) {
-      const found = eligibleTeachers.find((t) => String(t.id) === String(matchedSubject.teacher_id))
+    if (matchedSubject.teacher_id) {
+      const found = teacherMap.get(String(matchedSubject.teacher_id))
       if (found) return found
     }
     if (cellData?.currentEntry?.subject?.id === selectedSubjectId && cellData.currentEntry.teacher) {
       return cellData.currentEntry.teacher
     }
     return null
-  }, [matchedSubject, eligibleTeachers, cellData, selectedSubjectId])
+  }, [matchedSubject, teacherMap, cellData, selectedSubjectId])
 
   // Helper to resolve teacher for any subject card
   const resolveTeacherForSubject = (sub) => {
     if (sub.teacher && sub.teacher.name) return sub.teacher
-    if (sub.teacher_id && eligibleTeachers?.length > 0) {
-      const found = eligibleTeachers.find((t) => String(t.id) === String(sub.teacher_id))
+    if (sub.teacher_id) {
+      const found = teacherMap.get(String(sub.teacher_id))
       if (found) return found
     }
     if (cellData?.currentEntry?.subject?.id === sub.id && cellData.currentEntry.teacher) {
@@ -187,12 +232,12 @@ function SlotAssignmentEditor({
   }, [filteredSubjects])
 
   // Synchronous in-memory conflict check helper
-  const checkInstantConflict = (teacher, cell, allEntries, allTeachers, pMap, sMap) => {
+  const checkInstantConflict = (teacher, cell, pMap, sMap) => {
     const tId = String(teacher?.id || teacher?.user_id || "")
     if (!tId || !cell?.period || !cell?.day) return null
 
     // 1. Check if non-academic
-    const fullTeacher = allTeachers.find((t) => String(t.id || t.user_id) === tId) || teacher
+    const fullTeacher = teacherMap.get(tId) || teacher
     if (fullTeacher.is_academic === false) {
       return `${fullTeacher.name || "Teacher"} is registered as Non-Academic staff and cannot be assigned teaching periods.`
     }
@@ -226,11 +271,11 @@ function SlotAssignmentEditor({
     }
 
     // 3. Check double-booking against existingEntries
-    if (allEntries && allEntries.length > 0 && pStart && pEnd) {
+    if (pStart && pEnd) {
       const currentEntryId = cell.currentEntry?.id
       const targetDay = String(cell.day).toUpperCase()
 
-      for (const e of allEntries) {
+      for (const e of entriesByTeacherDay.get(`${tId}|${targetDay}`) || []) {
         if (currentEntryId && String(e.id) === String(currentEntryId)) continue
         const entryTeacherId = String(e.teacher_user_id || e.teacher?.id || e.teacher?.user_id || "")
         if (!entryTeacherId || entryTeacherId !== tId) continue
@@ -279,7 +324,7 @@ function SlotAssignmentEditor({
   const teacherId = assignedTeacher?.id || assignedTeacher?.user_id
   const canCheckConflict = Boolean(teacherId && cellData.period && cellData.day && cellData.timetableId)
   const localConflict = canCheckConflict
-    ? checkInstantConflict(assignedTeacher, cellData, existingEntries, eligibleTeachers, periodMap, sectionMap)
+    ? checkInstantConflict(assignedTeacher, cellData, periodMap, sectionMap)
     : null
   const conflictRequest = {
     timetable_id: cellData.timetableId,
@@ -330,10 +375,9 @@ function SlotAssignmentEditor({
     const matching = periodsOn(bellGroups, date).filter(p => p.period_number === period.period_number)
     if (matching.length !== 1 || !isTeachingSlot(matching[0])) return [date, "No matching teaching period"]
     const destination = matching[0]
-    const occupied = existingEntries.some(entry => String(entry.section_id) === String(section.id) &&
-      entry.day_of_week === date && String(entry.period_id || entry.period?.id) === String(destination.id))
+    const occupied = occupiedSlots.has(`${section.id}|${date}|${destination.id}`)
     return [date, occupied ? "This period is already scheduled" : checkInstantConflict(
-      assignedTeacher, { ...cellData, day: date, period: destination }, existingEntries, eligibleTeachers, periodMap, sectionMap,
+      assignedTeacher, { ...cellData, day: date, period: destination }, periodMap, sectionMap,
     )]
   }))
   const applyDays = selectedDays.filter(date => !dayProblems[date])
@@ -391,7 +435,7 @@ function SlotAssignmentEditor({
     const theme = getSubjectTheme(sub.name)
     const teacher = resolveTeacherForSubject(sub)
     const hasTeacher = Boolean(teacher?.name)
-    const unavailable = teacher && checkInstantConflict(teacher, cellData, existingEntries, eligibleTeachers, periodMap, sectionMap)
+    const unavailable = teacher && checkInstantConflict(teacher, cellData, periodMap, sectionMap)
 
     const assignedCount = sub.assigned ?? sub.current_assigned ?? 0
     const targetCount = sub.target ?? sub.target_weekly ?? (isAcademic ? 6 : 3)
@@ -448,9 +492,7 @@ function SlotAssignmentEditor({
                   {teacher.name}
                 </span>
                 {(() => {
-                  const tLoad = (existingEntries || []).filter(
-                    (e) => String(e.teacher_user_id || e.teacher?.id) === String(teacher.id) && e.day_of_week === cellData?.day
-                  ).length
+                  const tLoad = (entriesByTeacherDay.get(`${teacher.id}|${String(cellData?.day).toUpperCase()}`) || []).length
                   return tLoad >= 5 ? (
                     <span
                       className="ml-1 text-[9px] font-bold text-amber-700 dark:text-amber-300 bg-amber-500/15 px-1 py-0.2 rounded border border-amber-500/30 shrink-0"
@@ -502,12 +544,7 @@ function SlotAssignmentEditor({
     )
   }
 
-  return (
-    <Dialog
-      isOpen={isOpen}
-      onOpenChange={(open) => !open && !groupBusy && onClose()}
-      className="sm:max-w-3xl md:max-w-4xl p-0 gap-0 overflow-hidden max-h-[92vh] flex flex-col [&>[data-slot=dialog]]:flex [&>[data-slot=dialog]]:flex-col [&>[data-slot=dialog]]:overflow-hidden [&>[data-slot=dialog]]:h-full [&>[data-slot=dialog]]:max-h-[92vh]"
-    >
+  const content = <>
       {/* 1. FIXED HEADER: Never moves with body scroll */}
       <DialogHeader className="px-5 py-3 border-b border-border/60 bg-muted/15 shrink-0 pr-12">
         <DialogTitle className="text-base sm:text-lg font-bold tracking-tight text-foreground">
@@ -656,7 +693,7 @@ function SlotAssignmentEditor({
             type="button"
             onClick={handleApply}
             size="default"
-            disabled={isSubmitting || isCheckingConflict || !selectedSubjectId || !applyDays.length || (selectedDays.includes(day) && Boolean(conflictWarning))}
+            isDisabled={isSubmitting || isCheckingConflict || !selectedSubjectId || !applyDays.length || (selectedDays.includes(day) && Boolean(conflictWarning))}
             className={cn(
               "h-8 px-4 text-xs font-bold gap-1.5 shadow-xs cursor-pointer",
               (isCheckingConflict || !selectedSubjectId || !applyDays.length) && "opacity-50 cursor-not-allowed"
@@ -674,6 +711,21 @@ function SlotAssignmentEditor({
         </div>
       </DialogFooter>
       </AssignmentTabs>
+    </>
+
+  if (panel) return (
+    <aside ref={panelRef} role="dialog" aria-modal="false" aria-label="Assign timetable slot"
+      className="fixed inset-y-0 right-0 z-50 flex w-full flex-col overflow-hidden border-l border-border bg-popover shadow-2xl sm:w-[min(44rem,65vw)]">
+      <Button ref={panelCloseRef} type="button" variant="ghost" size="sm" onPress={onClose} isDisabled={groupBusy || isSubmitting}
+        aria-label="Close assignment panel" className="absolute right-3 top-3 z-10">Close</Button>
+      {content}
+    </aside>
+  )
+
+  return (
+    <Dialog isOpen={isOpen} onOpenChange={(open) => !open && !groupBusy && onClose()}
+      className="sm:max-w-3xl md:max-w-4xl p-0 gap-0 overflow-hidden max-h-[92vh] flex flex-col [&>[data-slot=dialog]]:flex [&>[data-slot=dialog]]:flex-col [&>[data-slot=dialog]]:overflow-hidden [&>[data-slot=dialog]]:h-full [&>[data-slot=dialog]]:max-h-[92vh]">
+      {content}
     </Dialog>
   )
 }

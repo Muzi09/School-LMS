@@ -194,6 +194,7 @@ export function ClassWiseGridView({
     const conflicts = {}
     const incidents = []
     const teacherDayMap = new Map() // key: `${teacher_user_id}_${day_of_week}` -> array of entries
+    const teachersById = new Map(eligible_teachers.map(teacher => [String(teacher.id), teacher]))
 
     // Section-Subject fallback teacher lookup map
     const secSubTeacherLookup = new Map()
@@ -214,7 +215,7 @@ export function ClassWiseGridView({
       if (!teacherDayMap.has(key)) {
         teacherDayMap.set(key, [])
       }
-      const teacherObj = e.teacher || eligible_teachers.find((t) => String(t.id) === String(teacherId)) || { id: teacherId, name: "Teacher" }
+      const teacherObj = e.teacher || teachersById.get(teacherId) || { id: teacherId, name: "Teacher" }
       teacherDayMap.get(key).push({
         ...e,
         teacher: teacherObj,
@@ -1542,12 +1543,14 @@ export function ClassWiseGridView({
       {/* SLOT ASSIGNMENT DIALOG */}
       {dialogState.isOpen && (
         <ErrorBoundary>
-          <LecturePlannerDialog data={timetableData} cell={dialogState.cellData}
+          <LecturePlannerDialog key={[dialogState.cellData.section?.id, dialogState.cellData.day, dialogState.cellData.period?.id].join(":")}
+            data={timetableData} cell={dialogState.cellData} panel={Boolean(dialogState.cellData.currentEntry?.placement_id)}
             onClose={() => setDialogState({isOpen:false,cellData:null})}
             renderAssignment={dialogState.cellData.currentEntry?.placement_id ? undefined : (groupPanel, preferGroup, groupBusy) => <SlotAssignmentDialog canManageSchool={canManageSchool}
             groupPanel={dialogState.cellData.currentEntry ? null : groupPanel}
             preferGroup={preferGroup}
             groupBusy={groupBusy}
+            panel
             isOpen={dialogState.isOpen}
             onClose={() => setDialogState({ isOpen: false, cellData: null })}
             cellData={dialogState.cellData}

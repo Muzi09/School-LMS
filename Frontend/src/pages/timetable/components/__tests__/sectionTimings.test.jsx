@@ -238,6 +238,22 @@ it("renders the same class, period and exact times in both tabs on Monday and Sa
   expect(screen.getAllByText("Time clash")).toHaveLength(2)
 })
 
+it("switches Classwise assignment cells while the side panel stays open", async () => {
+  const data = fixture()
+  show(<ClassWiseGridView timetableData={data} isAssignMode />)
+  const monday = document.querySelector('[data-slot-key="sec0_MONDAY_PrimaryMONDAY"] [role="button"]')
+  const saturday = document.querySelector('[data-slot-key="sec0_SATURDAY_PrimarySATURDAY"] [role="button"]')
+  fireEvent.click(monday)
+  expect((await screen.findByRole("dialog")).textContent).toContain("monday")
+
+  fireEvent.click(saturday)
+  expect(screen.getAllByRole("dialog")).toHaveLength(1)
+  expect(screen.getByRole("dialog").textContent).toContain("saturday")
+
+  fireEvent.keyDown(window, { key: "Escape" })
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+})
+
 it("shares matching period boundaries and displays both times across a gap", () => {
   const data = fixture()
   data.setups[0].schedules[0].periods.push(
@@ -289,6 +305,62 @@ function electiveFixture() {
   data.lecture_plan = {groups:{g:{id:"g",name:"Morning electives",options:opts}},placements:{}}
   return {data,sections,opts}
 }
+
+it("switches between a scheduled group and an ordinary Classwise cell", async () => {
+  const { data, sections, opts } = electiveFixture()
+  const period = data.setups[0].schedules[0].periods[0]
+  data.lecture_plan.placements.place = { group_id: "g", day: "MONDAY", expected: opts }
+  data.entries = [{ id: "group-entry", placement_id: "place", option_id: "math", section: sections[0],
+    section_id: sections[0].id, teacher, subject: { id: "Maths", name: "Maths" },
+    day_of_week: "MONDAY", period, period_id: period.id }]
+  show(<ClassWiseGridView timetableData={data} isAssignMode />)
+
+  fireEvent.click(document.querySelector('[data-slot-key="sec0_MONDAY_PrimaryMONDAY"] button'))
+  expect(await screen.findByRole("dialog", { name: "Edit timetable group" })).toBeTruthy()
+  expect(screen.getByText("Morning electives")).toBeTruthy()
+
+  fireEvent.click(within(document.querySelector('[data-slot-key="sec0_SATURDAY_PrimarySATURDAY"]')).getByText("Assign"))
+  expect(screen.getAllByRole("dialog")).toHaveLength(1)
+  expect(screen.getByRole("dialog", { name: "Assign timetable slot" })).toBeTruthy()
+  fireEvent.keyDown(window, { key: "Escape" })
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+})
+
+it("closes a saved group while the timetable refresh is still pending", async () => {
+  const { data, sections, opts } = electiveFixture()
+  const period = data.setups[0].schedules[0].periods[0]
+  data.lecture_plan.placements.place = { group_id: "g", day: "MONDAY", expected: opts }
+  data.entries = [{ id: "group-entry", placement_id: "place", option_id: "math", section: sections[0],
+    section_id: sections[0].id, teacher, subject: { id: "Maths", name: "Maths" },
+    day_of_week: "MONDAY", period, period_id: period.id }]
+  const post = vi.spyOn(apiClient, "post").mockResolvedValue({ success: true })
+  let resolveRefresh
+  const refresh = new Promise(resolve => { resolveRefresh = resolve })
+  const fetchTimetable = vi.fn(() => refresh)
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  function View() {
+    const query = useQuery({ queryKey: ["timetable", "class-wise", "tt"], queryFn: fetchTimetable,
+      initialData: data, staleTime: Infinity })
+    return <ClassWiseGridView timetableData={query.data} isAssignMode />
+  }
+  try {
+    render(<MemoryRouter><QueryClientProvider client={client}><View /></QueryClientProvider></MemoryRouter>)
+    fireEvent.click(document.querySelector('[data-slot-key="sec0_MONDAY_PrimaryMONDAY"] button'))
+    fireEvent.click(within(await screen.findByRole("dialog", { name: "Edit timetable group" }))
+      .getByRole("button", { name: "Save weekdays" }))
+    await waitFor(() => expect(post).toHaveBeenCalled())
+    await waitFor(() => expect(fetchTimetable).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    resolveRefresh({ ...data, entries: data.entries.map(entry => ({
+      ...entry, subject: { id: "Science", name: "Science" },
+    })) })
+    await waitFor(() => expect(within(document.querySelector('[data-slot-key="sec0_MONDAY_PrimaryMONDAY"]'))
+      .getByText("Science")).toBeTruthy())
+  } finally {
+    resolveRefresh(data)
+    post.mockRestore()
+  }
+})
 
 it("edits a split subject room in Manage School and can restore inheritance", async () => {
   const child = {id:"ai", name:"AI", is_academic:true}

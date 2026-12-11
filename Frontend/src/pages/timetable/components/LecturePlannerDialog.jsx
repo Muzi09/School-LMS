@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -20,8 +20,10 @@ function scheduledOption({ id, subject_id, teacher_id, section_ids }) {
 const dayName = day => day[0] + day.slice(1).toLowerCase()
 const selectClass = "rounded-md border bg-background px-2 py-1.5 text-sm"
 
-export function LecturePlannerDialog({data, cell = /** @type {{ day?: string, section?: import('./ClassWiseCell').TimetableSection, teacher?: import('./ClassWiseCell').TimetableTeacher, period?: import('./ClassWiseCell').TimetablePeriod, at?: string, currentEntry?: import('./ClassWiseCell').TimetableEntry, remove?: boolean, stretch?: string[] }} */ ({}), onClose, renderAssignment}) {
+export function LecturePlannerDialog({data, cell = /** @type {{ day?: string, section?: import('./ClassWiseCell').TimetableSection, teacher?: import('./ClassWiseCell').TimetableTeacher, period?: import('./ClassWiseCell').TimetablePeriod, at?: string, currentEntry?: import('./ClassWiseCell').TimetableEntry, remove?: boolean, stretch?: string[] }} */ ({}), onClose, renderAssignment, panel = false}) {
   const index = useMemo(() => plannerIndex(data), [data])
+  const panelRef = useRef(null)
+  const panelCloseRef = useRef(null)
   const cache = useQueryClient()
   const plan = data.lecture_plan || {}
   const groups = plan.groups || {}, placements = plan.placements || {}
@@ -41,11 +43,30 @@ export function LecturePlannerDialog({data, cell = /** @type {{ day?: string, se
   const [action,setAction] = useState(cell.remove ? "removeScope" : "edit")
   const [error,setError] = useState("")
   const [busy,setBusy] = useState(false)
+  useEffect(() => {
+    if (!panel) return
+    const previousFocus = document.activeElement
+    const panelNode = panelRef.current
+    panelCloseRef.current?.focus()
+    return () => {
+      if (panelNode?.contains(document.activeElement) && previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus()
+    }
+  }, [panel])
+  useEffect(() => {
+    if (!panel) return
+    const closeOnEscape = event => {
+      if (event.key !== "Escape" || busy) return
+      event.preventDefault()
+      event.stopPropagation()
+      onClose()
+    }
+    window.addEventListener("keydown",closeOnEscape)
+    return () => window.removeEventListener("keydown",closeOnEscape)
+  }, [panel,busy,onClose])
   const [point,setPoint] = useState(at || "")
   const [groupSearch,setGroupSearch] = useState("")
   const [updatedGroup,setUpdatedGroup] = useState(null)
-  const restores = useMemo(() => restoresForCell(index, data.lecture_plan || {}, day, section?.id, teacher?.id),
-    [index, data.lecture_plan, day, section?.id, teacher?.id])
+  const restores = restoresForCell(index, data.lecture_plan || {}, day, section?.id, teacher?.id)
   const group = choice?.options ? choice : null
   const title = teacher?.name || [teacher?.first_name,teacher?.last_name].filter(Boolean).join(" ") || index.sections.get(section?.id)
   const groupsHere = Object.values(groups).filter(g => g.options.some(r => teacher ? r.teacher_id === teacher.id : r.section_ids.includes(section?.id)))
@@ -83,8 +104,10 @@ export function LecturePlannerDialog({data, cell = /** @type {{ day?: string, se
       const url = "/timetable/timetables/" + data.timetable.id + "/" + path
       const result = payload === null ? await apiClient.delete(url,{params:{version}}) : await apiClient.post(url,{...payload,version})
       setVersion(version + 1)
-      await cache.invalidateQueries({queryKey:["timetable"]})
       onSuccess(result)
+      // The server has confirmed the edit. Keep the grid fresh without making
+      // closing this panel wait for every active timetable query to refetch.
+      void cache.invalidateQueries({queryKey:["timetable"]})
     } catch (err) {
       setError(err.message)
       if (err.status === 409) await cache.invalidateQueries({queryKey:["timetable"]})
@@ -203,5 +226,11 @@ export function LecturePlannerDialog({data, cell = /** @type {{ day?: string, se
     </div>}
   </>
   if (renderAssignment) return renderAssignment(content, availableTimes.some(t => restores.has(t)), busy)
+  if (panel) return <aside ref={panelRef} role="dialog" aria-modal="false" aria-label="Edit timetable group"
+    className="fixed inset-y-0 right-0 z-50 flex w-full flex-col overflow-hidden border-l border-border bg-popover shadow-2xl sm:w-[min(44rem,65vw)]">
+    <Button ref={panelCloseRef} variant="ghost" size="sm" onPress={onClose} isDisabled={busy}
+      aria-label="Close group panel" className="absolute right-3 top-3 z-10">Close</Button>
+    <div className="min-h-0 flex-1 overflow-y-auto p-5">{content()}</div>
+  </aside>
   return <Dialog isOpen onOpenChange={v => !v && !busy && onClose()} isDismissable={!busy} className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">{content()}</Dialog>
 }
