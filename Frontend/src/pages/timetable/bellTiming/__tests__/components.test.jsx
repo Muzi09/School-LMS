@@ -31,6 +31,13 @@ it("opens an empty class assignment with Enter and selects it with Space", () =>
   expect(select).toHaveBeenCalledTimes(1)
 })
 
+it("blocks assignment for a custom named period still marked CLASS", () => {
+  const open = vi.fn()
+  render(<ClassWiseCell day="Monday" period={{ period_number: 2, period_type: "CLASS", label: "Library" }} isAssignMode onAssignClick={open} />)
+  expect(screen.getByLabelText("Library • Monday")).toBeDefined()
+  expect(screen.queryByRole("button", { name: /Assign lesson/ })).toBeNull()
+})
+
 it("opens the assignment dialog for the selected timetable section", () => {
   const queryClient = new QueryClient()
   render(

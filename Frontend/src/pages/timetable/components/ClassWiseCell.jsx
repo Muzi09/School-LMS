@@ -92,19 +92,13 @@ export const ClassWiseCell = memo(function ClassWiseCell(/** @type {ClassWiseCel
   const rawLabel = typeof period?.label === "string" ? period.label.trim() : ""
   const pType = (period?.type || period?.period_type || (period?.is_break ? "RECESS" : "CLASS")).toUpperCase()
 
-  // Fast-path: Skip heavy regex checks for standard teaching class periods (95%+ of grid cells)
-  const isFastClass =
-    !isBreak &&
-    (pType === "CLASS" || pType === "TEACHING") &&
-    (!rawLabel || !/^(recess|break|assembly|activity|extra|[RAE]\d)/i.test(rawLabel))
-
-  let isNonTeachingSlot = false
+  const isNonTeachingSlot = isNonTeachingPeriod(period)
   let isRecessType = false
   let isActivityType = false
   let isAssemblyType = false
   let fullBodyLabel = ""
 
-  if (!isFastClass) {
+  if (isNonTeachingSlot) {
     isRecessType =
       pType === "RECESS" ||
       pType === "BREAK" ||
@@ -132,7 +126,6 @@ export const ClassWiseCell = memo(function ClassWiseCell(/** @type {ClassWiseCel
       /^a\d*$/i.test(rawLabel)
 
     fullBodyLabel = getTimetablePeriodLabel(period)
-    isNonTeachingSlot = isBreak || isRecessType || isActivityType || isAssemblyType || isNonTeachingPeriod(period)
   }
 
   const periodLabel = fullBodyLabel || (period?.period_number != null ? `P${period.period_number}` : "Period")
