@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime, timezone
 from uuid import uuid4
 import pytest
 
@@ -50,7 +50,8 @@ def _client(db):
     return TestClient(app, base_url=ORIGIN)
 
 
-def test_extend_teacher_hours_from_staff_form(db, school, school_actor):
+@pytest.mark.parametrize("with_archived_wing", [False, True])
+def test_extend_teacher_hours_from_staff_form(db, school, school_actor, with_archived_wing):
     from app.models.staff import StaffWing
     from app.models.wing import Wing
 
@@ -61,12 +62,17 @@ def test_extend_teacher_hours_from_staff_form(db, school, school_actor):
     db.add(wing)
     db.flush()
     db.add(StaffWing(school_id=school.id, staff_profile_id=teacher.staff_profile.id, wing_id=wing.id))
+    if with_archived_wing:
+        archived_wing = Wing(school_id=school.id, name="Archived", deleted_at=datetime.now(timezone.utc))
+        db.add(archived_wing)
+        db.flush()
+        db.add(StaffWing(school_id=school.id, staff_profile_id=teacher.staff_profile.id, wing_id=archived_wing.id))
     db.commit()
 
     path = f"/api/v1/staff/{teacher.id}"
     headers = {"Authorization": f"Bearer {create_access_token({'sub': str(school_actor.id)})}"}
     shifts = [{"start_time": "08:00", "end_time": "16:00"}]
-    wing_ids = [str(wing.id)]
+    wing_ids = sorted(str(wing_id) for wing_id in teacher.staff_profile.assigned_wing_ids)
     payload = {
         "first_name": teacher.first_name,
         "last_name": teacher.last_name,
@@ -97,7 +103,12 @@ def test_extend_teacher_hours_from_staff_form(db, school, school_actor):
             reloaded = client.get(path, headers=headers)
             assert reloaded.status_code == 200, reloaded.text
             assert reloaded.json()["staff_profile"]["working_shifts"] == shifts
-            assert reloaded.json()["staff_profile"]["assigned_wing_ids"] == wing_ids
+            assert sorted(reloaded.json()["staff_profile"]["assigned_wing_ids"]) == wing_ids
+
+            payload["profile"]["assigned_wing_ids"] = [str(uuid4())]
+            rejected = client.put(path, headers=headers, json=payload)
+            assert rejected.status_code == 400, rejected.text
+            assert rejected.json()["detail"] == "Select unique wings from the staff member’s school."
     finally:
         app.dependency_overrides.pop(get_db, None)
 

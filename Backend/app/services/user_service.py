@@ -379,6 +379,7 @@ class UserService:
         user.updated_at = datetime.now(timezone.utc)
 
         if data.profile and user.staff_profile:
+            was_academic = user.staff_profile.is_academic
             profile_dict = data.profile.model_dump(exclude_unset=True)
             assigned_wing_ids = profile_dict.pop("assigned_wing_ids", None)
             if "tag" in profile_dict:
@@ -393,22 +394,26 @@ class UserService:
                 raise BadRequestException("At least one staff classification (Academic or Non-Academic) must be selected.")
 
             school_id = user.staff_profile.school_id
-            if school_id and user.staff_profile.is_academic and assigned_wing_ids is not None:
-                self._validate_staff_wings(school_id, assigned_wing_ids)
-
             if assigned_wing_ids is not None:
-                # Remove existing staff_wings
-                self.db.query(StaffWing).filter(StaffWing.staff_profile_id == user.staff_profile.id).delete()
-                if user.staff_profile.is_academic and assigned_wing_ids and user.staff_profile.school_id:
-                    for w_id in assigned_wing_ids:
-                        self.db.add(
-                            StaffWing(
-                                school_id=user.staff_profile.school_id,
-                                staff_profile_id=user.staff_profile.id,
-                                wing_id=w_id,
-                                created_by=updated_by_id,
+                if not user.staff_profile.is_academic:
+                    assigned_wing_ids = []
+                # The edit form resends existing assignments, including links to archived wings.
+                assignments_changed = sorted(assigned_wing_ids) != sorted(user.staff_profile.assigned_wing_ids)
+                if school_id and user.staff_profile.is_academic and (assignments_changed or not was_academic):
+                    self._validate_staff_wings(school_id, assigned_wing_ids)
+
+                if assignments_changed:
+                    self.db.query(StaffWing).filter(StaffWing.staff_profile_id == user.staff_profile.id).delete()
+                    if school_id:
+                        for wing_id in assigned_wing_ids:
+                            self.db.add(
+                                StaffWing(
+                                    school_id=school_id,
+                                    staff_profile_id=user.staff_profile.id,
+                                    wing_id=wing_id,
+                                    created_by=updated_by_id,
+                                )
                             )
-                        )
 
         self.db.commit()
         self.db.refresh(user)
