@@ -50,6 +50,58 @@ def _client(db):
     return TestClient(app, base_url=ORIGIN)
 
 
+def test_extend_teacher_hours_from_staff_form(db, school, school_actor):
+    from app.models.staff import StaffWing
+    from app.models.wing import Wing
+
+    teacher = _user(db, UserRole.STAFF, school.id, "Teacher")
+    teacher.staff_profile.status = "PENDING_ACTIVATION"
+    teacher.staff_profile.working_shifts = [{"start_time": "08:00", "end_time": "14:00"}]
+    wing = Wing(school_id=school.id, name="Middle")
+    db.add(wing)
+    db.flush()
+    db.add(StaffWing(school_id=school.id, staff_profile_id=teacher.staff_profile.id, wing_id=wing.id))
+    db.commit()
+
+    path = f"/api/v1/staff/{teacher.id}"
+    headers = {"Authorization": f"Bearer {create_access_token({'sub': str(school_actor.id)})}"}
+    shifts = [{"start_time": "08:00", "end_time": "16:00"}]
+    wing_ids = [str(wing.id)]
+    payload = {
+        "first_name": teacher.first_name,
+        "last_name": teacher.last_name,
+        "login_mobile": teacher.login_mobile,
+        "email": teacher.email,
+        "profile": {
+            "roll_no": teacher.staff_profile.roll_no,
+            "gender": teacher.staff_profile.gender,
+            "date_of_birth": teacher.staff_profile.date_of_birth.isoformat(),
+            "tag": "Teacher",
+            "designation": "Teacher",
+            "is_academic": True,
+            "is_non_academic": False,
+            "assigned_wing_ids": wing_ids,
+            "working_shifts": shifts,
+        },
+    }
+    try:
+        with _client(db) as client:
+            preview = client.post(f"{path}/impact", headers=headers, json=payload)
+            assert preview.status_code == 200, preview.text
+            assert preview.json() == {"duties": [], "lessons": [], "published": []}
+
+            saved = client.put(path, headers=headers, json=payload)
+            assert saved.status_code == 200, saved.text
+            assert saved.json()["staff_profile"]["working_shifts"] == shifts
+
+            reloaded = client.get(path, headers=headers)
+            assert reloaded.status_code == 200, reloaded.text
+            assert reloaded.json()["staff_profile"]["working_shifts"] == shifts
+            assert reloaded.json()["staff_profile"]["assigned_wing_ids"] == wing_ids
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+
+
 @pytest.mark.parametrize("deactivate_before_setup", [False, True])
 def test_pending_grants_at_first_login(db, school, school_actor, deactivate_before_setup):
     from app.api.deps import get_user_repository, get_user_service

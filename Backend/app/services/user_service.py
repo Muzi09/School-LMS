@@ -372,8 +372,6 @@ class UserService:
             user.first_name = data.first_name
         if data.last_name is not None:
             user.last_name = data.last_name
-        if data.password is not None:
-            user.password_hash = hash_password(data.password)
         if data.is_active is not None:
             user.is_active = data.is_active
 
