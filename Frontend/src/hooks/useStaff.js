@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query"
+import { toast } from "sonner"
 import {
   getStaffListApi,
   getStaffByIdApi,
@@ -55,6 +56,7 @@ export function useUpdateStaff() {
       queryClient.invalidateQueries({ queryKey: staffKeys.detail(staffId) })
       queryClient.invalidateQueries({ queryKey: ["schoolTeachers"] })
       queryClient.invalidateQueries({ queryKey: staffKeys.lists() })
+      toast.success("Staff changes saved.")
     },
   })
 }

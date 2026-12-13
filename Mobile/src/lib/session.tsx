@@ -134,8 +134,15 @@ async function request(path: string, init: RequestInit) {
     const response = await fetch(api + '/' + path, { ...init, credentials: 'omit', signal: controller.signal });
     const data = response.status === 204 ? null : await response.json().catch(() => null);
     if (!response.ok) {
-      const message = typeof data?.detail === 'string' ? data.detail : 'Sign-in service unavailable.';
-      throw new ApiError(response.status, response.status === 429 ? 'Too many attempts. Try again later.' : message);
+      if (response.status === 429) throw new ApiError(429, 'Too many attempts. Try again later.');
+      const detail: unknown = data?.detail;
+      if (typeof detail === 'string') throw new ApiError(response.status, detail);
+      if (Array.isArray(detail)) {
+        const messages = detail.flatMap(issue => typeof issue?.msg === 'string' ? [issue.msg] : []);
+        if (messages.length) throw new ApiError(response.status, messages.join('\n'));
+      }
+      const action = path === 'auth/login' ? 'Sign-in is temporarily unavailable' : 'The school server could not complete this request';
+      throw new ApiError(response.status, `${action} (HTTP ${response.status}). Try again.`);
     }
     return data;
   } catch (error) {
