@@ -224,7 +224,7 @@ describe("validators", () => {
       expect(formatPeriodShortLabel({ type: PERIOD_TYPES.ACTIVITY, label: "Extra-curricular" })).toBe("E1")
     })
 
-    it("formats sequential digits across multiple non-class periods when allPeriods is supplied", () => {
+    it("preserves custom names across multiple non-class periods", () => {
       const pR1 = { id: "1", type: PERIOD_TYPES.RECESS, label: "Short Break" }
       const pR2 = { id: "2", type: PERIOD_TYPES.RECESS, label: "Lunch Break" }
       const pA1 = { id: "3", type: PERIOD_TYPES.ASSEMBLY, label: "Morning Assembly" }
@@ -232,11 +232,11 @@ describe("validators", () => {
       const pE2 = { id: "5", type: PERIOD_TYPES.ACTIVITY, label: "Music" }
       const all = [pA1, pR1, pR2, pE1, pE2]
 
-      expect(formatPeriodShortLabel(pR1, all)).toBe("R1")
-      expect(formatPeriodShortLabel(pR2, all)).toBe("R2")
-      expect(formatPeriodShortLabel(pA1, all)).toBe("A1")
-      expect(formatPeriodShortLabel(pE1, all)).toBe("E1")
-      expect(formatPeriodShortLabel(pE2, all)).toBe("E2")
+      expect(formatPeriodShortLabel(pR1, all)).toBe("Short Break")
+      expect(formatPeriodShortLabel(pR2, all)).toBe("Lunch Break")
+      expect(formatPeriodShortLabel(pA1, all)).toBe("Morning Assembly")
+      expect(formatPeriodShortLabel(pE1, all)).toBe("Sports")
+      expect(formatPeriodShortLabel(pE2, all)).toBe("Music")
     })
 
     it("returns existing short codes directly: E1, E2, A1, R1, P4", () => {
@@ -249,6 +249,7 @@ describe("validators", () => {
 
     it("preserves explicit custom labels when hasCustomLabel is true", () => {
       expect(formatPeriodShortLabel({ label: "Homeroom", hasCustomLabel: true, type: PERIOD_TYPES.CLASS })).toBe("Homeroom")
+      expect(formatPeriodShortLabel({ label: "P2 · Library", period_type: PERIOD_TYPES.CUSTOM })).toBe("P2 · Library")
     })
   })
 
@@ -298,7 +299,15 @@ describe("validators", () => {
       expect(isNonTeachingPeriod({ type: "CLASS", period_number: 1, is_break: false })).toBe(false)
       expect(isNonTeachingPeriod({ type: "CLASS", label: "Period 1", is_break: false })).toBe(false)
       expect(isNonTeachingPeriod({ period_type: "CLASS", label: "P1", is_break: false })).toBe(false)
+      expect(isNonTeachingPeriod({ period_type: "CLASS", label: "P2 / P3" })).toBe(false)
       expect(isNonTeachingPeriod(null)).toBe(false)
+    })
+
+    it("treats new and existing custom periods as non-teaching", () => {
+      expect(isNonTeachingPeriod({ type: "CUSTOM", label: "Library" })).toBe(true)
+      expect(isNonTeachingPeriod({ period_type: "CLASS", label: "P3 · Library" })).toBe(true)
+      expect(isNonTeachingPeriod({ period_type: "CLASS", label: "Library" })).toBe(true)
+      expect(isNonTeachingPeriod({ period_type: "CLASS", label: "P3", hasCustomLabel: true })).toBe(true)
     })
   })
 

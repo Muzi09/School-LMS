@@ -33,6 +33,9 @@ export function renumberPeriods(periods = [], numberingMode = "automatic") {
   return periods.map((p, idx) => {
     const pType = p.type || (p.is_break ? PERIOD_TYPES.RECESS : PERIOD_TYPES.CLASS)
     const isClass = pType === PERIOD_TYPES.CLASS
+    const isCustom = Boolean(p.hasCustomLabel)
+    const countsAsClass = isCustom ? (p.countInClassSequence ?? isClass) : isClass
+    const customName = p.customName || /^P\d+\s*·\s*(.+)$/i.exec(p.label || "")?.[1] || (isCustom ? p.label : "")
 
     // Determine label
     let label = p.label
@@ -44,7 +47,12 @@ export function renumberPeriods(periods = [], numberingMode = "automatic") {
       /^assembly(\s*\d+)?$/i.test(label) ||
       /^(activity|extra-curricular|extracurricular)(\s*\d+)?$/i.test(label)
 
-    if (isClass) {
+    if (isCustom && !countsAsClass) {
+      label = customName
+    } else if (isCustom && countsAsClass) {
+      label = `P${classCounter} · ${customName}`
+      classCounter += 1
+    } else if (isClass) {
       const chosenNumber = numberingMode === "manual" ? (Number(p.classNumber) || Number(/^P(\d+)/i.exec(label || "")?.[1])) : classCounter
       const customName = p.customName || /^P\d+\s*·\s*(.+)$/i.exec(label || "")?.[1]
       if (numberingMode === "manual" && chosenNumber) {
@@ -82,7 +90,8 @@ export function renumberPeriods(periods = [], numberingMode = "automatic") {
       type: pType,
       is_break: pType === PERIOD_TYPES.RECESS,
       label,
-      ...(isClass ? { classNumber: numberingMode === "manual" ? (Number(p.classNumber) || Number(/^P(\d+)/i.exec(label || "")?.[1]) || classCounter - 1) : classCounter - 1, customName: p.customName || /^P\d+\s*·\s*(.+)$/i.exec(label || "")?.[1] || "" } : {}),
+      ...(isCustom ? { customName, countInClassSequence: countsAsClass } : {}),
+      ...(isClass ? { classNumber: numberingMode === "manual" ? (Number(p.classNumber) || Number(/^P(\d+)/i.exec(label || "")?.[1]) || classCounter - 1) : countsAsClass ? classCounter - 1 : undefined } : {}),
     }
   })
 }
@@ -453,6 +462,7 @@ export function bellTimingReducer(state, action) {
             end_time: periodData.end_time,
             hasCustomLabel: Boolean(periodData.hasCustomLabel),
             customName: periodData.customName || "",
+            countInClassSequence: periodData.countInClassSequence,
             classNumber: sch.numberingMode === "manual" && periodData.type === PERIOD_TYPES.CLASS
               ? requestedClassNumber
               : periodData.classNumber,
@@ -523,6 +533,7 @@ export function bellTimingReducer(state, action) {
             current.label = periodData.label
             current.hasCustomLabel = Boolean(periodData.hasCustomLabel)
             current.customName = periodData.customName || ""
+            current.countInClassSequence = periodData.countInClassSequence
             current.classNumber = periodData.classNumber
           }
           current.start_time = periodData.start_time || current.start_time

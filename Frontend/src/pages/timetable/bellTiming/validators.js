@@ -146,6 +146,7 @@ export function findIdenticalSchedulesInSetups(setups = []) {
 
 export const PERIOD_TYPES = {
   CLASS: "CLASS",
+  CUSTOM: "CUSTOM",
   RECESS: "RECESS",
   ASSEMBLY: "ASSEMBLY",
   ACTIVITY: "ACTIVITY",
@@ -162,6 +163,8 @@ export const PERIOD_TYPE_LABELS = {
 export function formatPeriodShortLabel(period, allPeriods = null) {
   if (!period) return ""
   const pType = period.type || (period.is_break ? PERIOD_TYPES.RECESS : PERIOD_TYPES.CLASS)
+
+  if (isCustomPeriod(period) && period.label) return period.label
 
   // If already formatted like P1, R1, A1, E2, return as is
   if (typeof period.label === "string" && /^[PRAE]\d+$/i.test(period.label.trim())) {
@@ -258,12 +261,28 @@ export function formatPeriodShortLabel(period, allPeriods = null) {
  * Checks whether a period is a non-teaching slot (Recess, Break, Assembly, Extra-curricular).
  * Non-teaching slots are never assigned subject teachers and are shown like RECESS in the timetable.
  */
+export function isCustomPeriod(period) {
+  if (!period) return false
+  if (period.hasCustomLabel || period.customName) return true
+  const type = String(period.type || period.period_type || (period.is_break ? "RECESS" : "CLASS")).toUpperCase()
+  if (type === PERIOD_TYPES.CUSTOM) return true
+  const label = String(period.label || "").trim()
+  if (!label) return false
+  if (type === PERIOD_TYPES.CLASS) return !/^(?:P\d+(?:\s*\/\s*P\d+)*|period\s*\d+)$/i.test(label)
+  if (type === PERIOD_TYPES.RECESS) return !/^(?:R\d+|recess(?:\s+\d+)?)$/i.test(label)
+  if (type === PERIOD_TYPES.ASSEMBLY) return !/^(?:A\d+|assembly(?:\s+\d+)?)$/i.test(label)
+  if (type === PERIOD_TYPES.ACTIVITY) return !/^(?:E\d+|activity(?:\s+\d+)?|extra-curricular(?:\s+\d+)?)$/i.test(label)
+  return false
+}
+
 export function isNonTeachingPeriod(period) {
   if (!period) return false
+  if (isCustomPeriod(period)) return true
   if (period.is_break) return true
   const rawType = String(period.type || period.period_type || "").toUpperCase()
   if (
     rawType === "RECESS" ||
+    rawType === "CUSTOM" ||
     rawType === "BREAK" ||
     rawType === "ASSEMBLY" ||
     rawType === "ACTIVITY" ||

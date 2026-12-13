@@ -8,6 +8,7 @@ from sqlalchemy import or_
 from sqlalchemy.orm import joinedload
 
 from app.core.exceptions import BadRequestException, ConflictException, NotFoundException
+from app.services.bell_timing_validator import is_teaching_period
 from app.models.section import Section
 from app.models.subject import ClassSubject, Subject
 from app.models.timetable import DayOfWeek, TimetableEntry, TimetablePeriod
@@ -183,7 +184,7 @@ class LecturePlanner:
                         raise ConflictException(f"Section is already scheduled during this period on {day.title()}.")
                     periods = [p for p in self.service._day_periods(schedules, sid, day)
                                if str(p["start_time"])[:5] == item.start and str(p["end_time"])[:5] == item.end
-                               and not p.get("is_break") and p.get("period_type", "CLASS") == "CLASS"]
+                               and not p.get("is_break") and is_teaching_period(p.get("period_type", "CLASS"), p.get("label"), p.get("hasCustomLabel", False))]
                     if len(periods) != 1:
                         raise BadRequestException(f"No matching teaching period on {day.title()} for every section.")
                     if (row.id, sid, row.subject_id, row.teacher_id, item.start, item.end) in retained:

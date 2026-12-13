@@ -27,6 +27,7 @@ import {
   sortDays,
   sortSchedules,
   PERIOD_TYPES,
+  isCustomPeriod,
   MIN_PERIOD_DURATION_MINUTES,
   calculateDuration,
   addMinutesToTime,
@@ -114,15 +115,18 @@ function mapSetupsToState(rawSetups, allSections = []) {
       applicable_days: appDays,
       schedules: schedules.map((sch) => ({
         ...sch,
-        numberingMode: sch.numberingMode || "automatic",
-        periods: (sch.periods || []).map((p) => ({
-          ...p,
-          classNumber: p.type === "CLASS" || p.period_type === "CLASS" ? Number(/^P(\d+)/i.exec(p.label || "")?.[1]) || undefined : undefined,
-          customName: p.customName || (/^P\d+\s*·\s*(.+)$/i.exec(p.label || "")?.[1]) ||
-            ((p.type || p.period_type) !== "CLASS" && p.label && !/^[RAE]\d+$/i.test(p.label) ? p.label : ""),
-          hasCustomLabel: Boolean(p.hasCustomLabel || /^P\d+\s*·\s*.+$/i.test(p.label || "") ||
-            ((p.type || p.period_type) !== "CLASS" && p.label && !/^[RAE]\d+$/i.test(p.label))),
-        })),
+        numberingMode: "automatic",
+        periods: (sch.periods || []).map((p) => {
+          const custom = isCustomPeriod(p)
+          return {
+            ...p,
+            type: custom ? PERIOD_TYPES.CUSTOM : (p.type || p.period_type || (p.is_break ? PERIOD_TYPES.RECESS : PERIOD_TYPES.CLASS)),
+            classNumber: (p.type || p.period_type) === PERIOD_TYPES.CLASS ? Number(/^P(\d+)/i.exec(p.label || "")?.[1]) || undefined : undefined,
+            customName: custom ? (p.customName || /^P\d+\s*·\s*(.+)$/i.exec(p.label || "")?.[1] || p.label || "") : "",
+            countInClassSequence: custom ? (p.countInClassSequence ?? (/^P\d+\s*·\s*.+$/i.test(p.label || "") || (p.type || p.period_type) === PERIOD_TYPES.CLASS)) : undefined,
+            hasCustomLabel: custom,
+          }
+        }),
       })),
     }
   })
@@ -432,10 +436,6 @@ function BellScheduleEditor({
       payload: { setupId, scheduleId, templateType },
     })
     toast.success("Applied standard 8-period template.")
-  }
-
-  const handleSetNumberingMode = (setupId, scheduleId, mode) => {
-    dispatch({ type: "SET_NUMBERING_MODE", payload: { setupId, scheduleId, mode } })
   }
 
   // Class Movement Actions
@@ -859,7 +859,6 @@ function BellScheduleEditor({
                 onInsertPeriodAtBoundary={handleInsertPeriodAtBoundary}
                 onEditBoundaryTime={handleEditBoundaryTime}
                 onApplyTemplate={handleApplyTemplate}
-                onSetNumberingMode={handleSetNumberingMode}
                 onWingClick={handleWingClick}
                 onClassClick={handleClassClick}
                 onSectionClick={handleSectionClick}

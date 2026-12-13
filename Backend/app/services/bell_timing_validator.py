@@ -3,6 +3,7 @@ Bell Timing Validation Rules (Backend)
 Mirrors frontend validators to guarantee invariant enforcement.
 """
 from typing import List, Dict, Any, Tuple
+import re
 
 
 MIN_PERIOD_DURATION_MINUTES = 5
@@ -10,6 +11,15 @@ MAX_PERIOD_DURATION_MINUTES = 180
 MAX_PERIODS_PER_SCHEDULE = 20
 
 ALL_WEEKDAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"]
+
+
+def is_teaching_period(period_type: str | None, label: str | None, has_custom_label: bool = False) -> bool:
+    """Only ordinary Class slots can receive subjects or teachers."""
+    return (
+        period_type == "CLASS"
+        and not has_custom_label
+        and (not label or bool(re.fullmatch(r"(?:P\d+|period\s*\d+)", label.strip(), re.IGNORECASE)))
+    )
 
 
 def parse_time_to_minutes(time_str: str) -> int:

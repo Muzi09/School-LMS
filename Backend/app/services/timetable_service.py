@@ -17,6 +17,7 @@ from app.core.exceptions import (
     UnprocessableEntityException,
 )
 from app.services.bell_timing_validator import (
+    is_teaching_period,
     validate_period_sequence,
     validate_setup_day_invariants,
 )
@@ -1128,7 +1129,10 @@ class TimetableService:
                             "id": sch_id,
                             "days": sch_days,
                             "numberingMode": raw_sch.get("numberingMode", "automatic"),
-                            "periods": sch_periods,
+                            "periods": [
+                                {**period, **(raw_sch.get("periodOptions") or {}).get(str(period["period_number"]), {})}
+                                for period in sch_periods
+                            ],
                         })
                 except Exception:
                     schedules = []
@@ -1288,7 +1292,10 @@ class TimetableService:
                         "id": sch_id,
                         "days": sch_days,
                         "numberingMode": raw_sch.get("numberingMode", "automatic"),
-                        "periods": sch_periods,
+                        "periods": [
+                            {**period, **(raw_sch.get("periodOptions") or {}).get(str(period["period_number"]), {})}
+                            for period in sch_periods
+                        ],
                     })
             except Exception:
                 schedules = []
@@ -2042,6 +2049,8 @@ class TimetableService:
             is_brk = bool(p_item.get("is_break", False))
             p_type = p_item.get("type") or p_item.get("period_type") or ("RECESS" if is_brk else "CLASS")
             lbl = p_item.get("label") or ("RECESS" if is_brk else f"P{p_num}")
+            if p_item.get("hasCustomLabel") or (p_type == "CLASS" and not is_teaching_period(p_type, lbl)):
+                p_type = "CUSTOM"
             key = (sch_id, p_num)
 
             ep = None
@@ -2063,6 +2072,13 @@ class TimetableService:
                 ep.label = lbl
                 ep.updated_by = user_id
                 ep.updated_at = now
+                if p_type == "CUSTOM":
+                    for entry in self.db.query(TimetableEntry).filter(
+                        TimetableEntry.period_id == ep.id,
+                        TimetableEntry.deleted_at.is_(None),
+                    ).all():
+                        entry.deleted_at = now
+                        entry.deleted_by = user_id
             else:
                 new_p = TimetablePeriod(
                     school_id=school_id,
@@ -2083,7 +2099,17 @@ class TimetableService:
 
         if schedules_list:
             setup_obj.schedules_json = json.dumps([
-                {key: value for key, value in schedule.items() if key != "periods"}
+                {
+                    **{key: value for key, value in schedule.items() if key != "periods"},
+                    "periodOptions": {
+                        str(period["period_number"]): {
+                            key: period[key] for key in ("hasCustomLabel", "customName", "countInClassSequence")
+                            if period.get(key) is not None
+                        }
+                        for period in schedule.get("periods", [])
+                        if period.get("hasCustomLabel") or period.get("countInClassSequence") is not None
+                    },
+                }
                 for schedule in schedules_list
             ], default=str)
         self.db.flush()
@@ -2794,7 +2820,7 @@ class TimetableService:
                 if len(matches) != 1:
                     raise BadRequestException(f"No unique P{target_period.period_number} for {section_display_name(section.name)} on {day.title()}.")
                 dest = matches[0]
-                if data.subject_id and (dest["is_break"] or dest["period_type"] in ("LUNCH", "RECESS", "ASSEMBLY")):
+                if (data.subject_id or data.teacher_user_id) and not is_teaching_period(dest.get("period_type"), dest.get("label"), dest.get("hasCustomLabel", False)):
                     raise BadRequestException(f"{dest['label']} on {day.title()} is not a teaching period.")
                 targets[section.id, day] = UUID(str(dest["id"]))
 
@@ -3386,8 +3412,12 @@ class TimetableService:
                 schedules = self._section_schedules(school_id, period.timetable_id)
             self._require_section_period(schedules, section_id, day_val, period)
 
-        if period.is_break or period.period_type in ("RECESS", "LUNCH", "ASSEMBLY"):
-            raise BadRequestException(f"Cannot schedule a subject during break/recess '{period.label or 'Break'}'.")
+        schedule_period = next(
+            (p for p in self._day_periods(schedules, section_id, day_val) if str(p["id"]) == str(period.id)),
+            None,
+        ) if schedules else None
+        if period.is_break or not is_teaching_period(period.period_type, period.label, bool(schedule_period and schedule_period.get("hasCustomLabel"))):
+            raise BadRequestException(f"Cannot schedule a subject or teacher during '{period.label or 'Custom'}'.")
 
         # 3. Subject exists in this school
         subject = (

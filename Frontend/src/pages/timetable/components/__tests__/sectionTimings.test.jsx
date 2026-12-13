@@ -476,7 +476,8 @@ it.each(["Classwise","Teacherwise"])("places the same elective group through the
       fireEvent.click(within(cell).getByText("Assign"))
     } else {
       show(<TeacherWiseGridView timetableData={data} isAssignMode />)
-      fireEvent.click(screen.getAllByText("Assign")[0])
+      fireEvent.click(within(document.getElementById("teacher-card-t"))
+        .getAllByRole("button", { name: /Free Period.*MONDAY/i })[0])
     }
     const dialog = await screen.findByRole("dialog")
     const picker = within(dialog)

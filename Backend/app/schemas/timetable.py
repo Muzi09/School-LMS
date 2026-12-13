@@ -228,6 +228,9 @@ class SetupPeriodItem(BaseModel):
     end_time: str
     is_break: bool = False
     label: Optional[str] = None
+    hasCustomLabel: Optional[bool] = None
+    customName: Optional[str] = None
+    countInClassSequence: Optional[bool] = None
     type: Optional[str] = "CLASS"
     period_type: Optional[str] = "CLASS"
     schedule_id: Optional[str] = None

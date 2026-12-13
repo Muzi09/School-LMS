@@ -252,17 +252,36 @@ describe("Bell Timing Components Integration", () => {
   })
 
   describe("PeriodModal", () => {
-    it("names a custom Class period without offering lesson eligibility", () => {
+    it("opens an existing preset period as Custom with its name", () => {
+      render(<PeriodModal isOpen onClose={vi.fn()} mode="edit" periodIndex={4} schedule={sampleSchedule} onSave={vi.fn()} />)
+      expect(screen.getByRole("button", { name: "Custom" }).className).toContain("bg-primary")
+      expect(screen.getByLabelText("Period name").value).toBe("Recess")
+      expect(screen.getByText("No teacher can be assigned to Custom periods.")).toBeDefined()
+    })
+
+    it("accepts a typed custom name and explains teacher assignment", () => {
       const onSave = vi.fn()
       render(<PeriodModal isOpen onClose={vi.fn()} mode="add" insertAfterIndex={0} schedule={sampleSchedule} onSave={onSave} />)
 
-      fireEvent.click(screen.getByText("Custom…"))
+      fireEvent.click(screen.getByText("Custom"))
       expect(screen.queryByText("Lessons can be assigned:")).toBeNull()
+      expect(screen.getByText("No teacher can be assigned to Custom periods.")).toBeDefined()
       fireEvent.change(screen.getByLabelText("Period name"), { target: { value: "Library" } })
       fireEvent.click(screen.getByText("Save Timing"))
 
       expect(onSave).toHaveBeenCalledWith(expect.objectContaining({
-        periodData: expect.objectContaining({ type: PERIOD_TYPES.CLASS, customName: "Library", hasCustomLabel: true }),
+        periodData: expect.objectContaining({ type: PERIOD_TYPES.CUSTOM, customName: "Library", hasCustomLabel: true }),
+      }))
+    })
+
+    it("lets a custom Recess stay outside the Class count", () => {
+      const onSave = vi.fn()
+      render(<PeriodModal isOpen onClose={vi.fn()} mode="add" insertAfterIndex={0} schedule={sampleSchedule} onSave={onSave} />)
+      fireEvent.click(screen.getByText("Custom"))
+      fireEvent.change(screen.getByLabelText("Period name"), { target: { value: "Snack" } })
+      fireEvent.click(screen.getByText("Save Timing"))
+      expect(onSave).toHaveBeenCalledWith(expect.objectContaining({
+        periodData: expect.objectContaining({ type: PERIOD_TYPES.CUSTOM, label: "Snack", countInClassSequence: false }),
       }))
     })
 
@@ -281,14 +300,17 @@ describe("Bell Timing Components Integration", () => {
       expect(screen.getByText("Start Time")).toBeDefined()
       expect(screen.getByText("End Time")).toBeDefined()
       expect(screen.getByText("Class")).toBeDefined()
+      expect(screen.queryByText("Recess")).toBeNull()
+      fireEvent.click(screen.getByText("Custom"))
+      expect(screen.queryByLabelText("Based on")).toBeNull()
       expect(screen.getByText("Recess")).toBeDefined()
       expect(screen.getByText("Assembly")).toBeDefined()
       expect(screen.getByText("Extra-curricular")).toBeDefined()
 
       // Selected period type has filled variant (bg-primary text-primary-foreground)
-      const classBtn = screen.getByText("Class")
-      expect(classBtn.className).toContain("bg-primary")
-      expect(classBtn.className).toContain("text-primary-foreground")
+      const customBtn = screen.getByRole("button", { name: "Custom" })
+      expect(customBtn.className).toContain("bg-primary")
+      expect(customBtn.className).toContain("text-primary-foreground")
 
       // Removed fields
       expect(screen.queryByText("TITLE / LABEL")).toBeNull()
@@ -309,8 +331,10 @@ describe("Bell Timing Components Integration", () => {
         />
       )
 
-      // Select Extra-curricular
-      fireEvent.click(screen.getByText("Extra-curricular"))
+      // Choose a preset name and include it in the P count
+      fireEvent.click(screen.getByText("Custom"))
+      fireEvent.click(screen.getByRole("button", { name: "Extra-curricular" }))
+      fireEvent.click(screen.getByLabelText(/Count in Class period sequence/))
 
       // Click Save Timing
       fireEvent.click(screen.getByText("Save Timing"))
@@ -318,8 +342,8 @@ describe("Bell Timing Components Integration", () => {
       expect(onSave).toHaveBeenCalledWith(
         expect.objectContaining({
           periodData: expect.objectContaining({
-            type: "ACTIVITY",
-            label: "E1",
+            type: PERIOD_TYPES.CUSTOM,
+            label: "P1 · Extra-curricular",
           }),
           cascadeMode: "shift",
           shiftEntireDay: false,

@@ -12,6 +12,15 @@ from app.services.bell_timing_validator import (
 )
 from app.core.exceptions import UnprocessableEntityException, ConflictException, BadRequestException
 from app.schemas.timetable import BatchSetupItem, TimetableSetupRead
+from app.services.bell_timing_validator import is_teaching_period
+
+
+def test_custom_periods_cannot_receive_teachers():
+    assert is_teaching_period("CLASS", "P3")
+    assert not is_teaching_period("CUSTOM", "P3 · Library")
+    assert not is_teaching_period("CLASS", "P3 · Library")
+    assert not is_teaching_period("CLASS", "P3", has_custom_label=True)
+    assert not is_teaching_period("ACTIVITY", "E1")
 
 
 def test_schedule_numbering_mode_survives_save_and_read_schemas():
@@ -35,6 +44,28 @@ def test_schedule_numbering_mode_survives_save_and_read_schemas():
     }).model_dump(mode="json")
     assert read["schedules"][0]["numberingMode"] == "manual"
     assert read["schedules"][0]["periods"][0]["label"] == "P2 · Library"
+
+
+def test_custom_period_count_choice_survives_save_and_read_schemas():
+    schedule = {
+        "id": "regular", "days": ["MONDAY"],
+        "periods": [
+            {"period_number": 1, "start_time": "08:30", "end_time": "09:15", "type": "RECESS",
+             "label": "P1 · Library", "hasCustomLabel": True, "customName": "Library", "countInClassSequence": True},
+            {"period_number": 2, "start_time": "09:15", "end_time": "09:30", "type": "ASSEMBLY",
+             "label": "Prayer", "hasCustomLabel": True, "customName": "Prayer", "countInClassSequence": False},
+        ],
+    }
+    saved = BatchSetupItem(name="Setup 1", schedules=[schedule]).model_dump(mode="json")
+    assert [p["countInClassSequence"] for p in saved["schedules"][0]["periods"]] == [True, False]
+    now = datetime.now(timezone.utc)
+    read = TimetableSetupRead.model_validate({
+        "id": uuid4(), "school_id": uuid4(), "timetable_id": uuid4(),
+        "name": "Setup 1", "is_default": True, "created_at": now, "updated_at": now,
+        "schedules": [schedule],
+    }).model_dump(mode="json")
+    assert [p["customName"] for p in read["schedules"][0]["periods"]] == ["Library", "Prayer"]
+    assert [p["countInClassSequence"] for p in read["schedules"][0]["periods"]] == [True, False]
 
 
 def test_parse_time_to_minutes():

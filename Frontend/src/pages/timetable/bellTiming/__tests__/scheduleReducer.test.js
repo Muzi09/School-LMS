@@ -32,19 +32,21 @@ describe("scheduleReducer", () => {
         { type: PERIOD_TYPES.CLASS, label: "P1" },
       ]
       const renumbered = renumberPeriods(periods)
-      expect(renumbered[0].label).toBe("Homeroom")
+      expect(renumbered[0].label).toBe("P1 · Homeroom")
       expect(renumbered[1].label).toBe("P2")
     })
 
-    it("keeps custom Class names while switching between automatic and chosen order", () => {
+    it("numbers custom periods individually regardless of their preset", () => {
       const periods = [
-        { type: PERIOD_TYPES.CLASS, label: "P1 · Library", hasCustomLabel: true, customName: "Library", classNumber: 1 },
-        { type: PERIOD_TYPES.CLASS, label: "P2", classNumber: 2 },
+        { type: PERIOD_TYPES.CLASS, label: "P1" },
+        { type: PERIOD_TYPES.CUSTOM, label: "Library", hasCustomLabel: true, customName: "Library", countInClassSequence: true },
+        { type: PERIOD_TYPES.CUSTOM, label: "Prayer", hasCustomLabel: true, customName: "Prayer", countInClassSequence: false },
+        { type: PERIOD_TYPES.CLASS, label: "P2" },
       ]
-      const chosen = renumberPeriods([{ ...periods[0], classNumber: 2 }, { ...periods[1], classNumber: 1 }], "manual")
-      expect(chosen.map((p) => p.label)).toEqual(["P2 · Library", "P1"])
-      expect(chosen.map((p) => p.period_number)).toEqual([1, 2])
-      expect(renumberPeriods(chosen).map((p) => p.label)).toEqual(["P1 · Library", "P2"])
+      const numbered = renumberPeriods(periods)
+      expect(numbered.map((p) => p.label)).toEqual(["P1", "P2 · Library", "Prayer", "P3"])
+      expect(numbered.map((p) => p.period_number)).toEqual([1, 2, 3, 4])
+      expect(renumberPeriods(numbered).map((p) => p.label)).toEqual(["P1", "P2 · Library", "Prayer", "P3"])
     })
   })
 

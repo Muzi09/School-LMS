@@ -81,7 +81,6 @@ export function SetupCard({
   onInsertPeriodAtBoundary,
   onEditBoundaryTime,
   onApplyTemplate,
-  onSetNumberingMode,
   onWingClick,
   onClassClick,
   onSectionClick,
@@ -246,15 +245,6 @@ export function SetupCard({
                   onOpenSplitModal={(sch, days) => onOpenSplitModal(setup.id, sch, days)}
                   onOpenMergeModal={(sch, day) => onOpenMergeModal(setup.id, sch, day)}
                 />
-
-                <div className="flex flex-wrap items-center gap-2 px-1">
-                  <span className="text-xs font-semibold text-muted-foreground">Class period order</span>
-                  <Button type="button" size="xs" variant={schedule.numberingMode === "manual" ? "outline" : "default"}
-                    disabled={readOnly} onClick={() => onSetNumberingMode(setup.id, schedule.id, "automatic")}>Automatic · P1, P2, P3</Button>
-                  <Button type="button" size="xs" variant={schedule.numberingMode === "manual" ? "default" : "outline"}
-                    disabled={readOnly} onClick={() => onSetNumberingMode(setup.id, schedule.id, "manual")}>Choose order</Button>
-                  {schedule.numberingMode === "manual" && <span className="text-xs text-muted-foreground">Edit each Class period to choose its unique P number.</span>}
-                </div>
 
                 <DeferredTimeline periodCount={schedule.periods?.length ?? 0} readOnly={readOnly}>
                   <BellTimeline
