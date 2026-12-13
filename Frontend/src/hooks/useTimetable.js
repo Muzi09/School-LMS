@@ -48,6 +48,7 @@ export const timetableKeys = {
   timetables: () => ["timetable", "list"],
   activeTimetable: () => ["timetable", "active"],
   setups: (timetableId) => ["timetable", "setups", timetableId],
+  publishDiff: () => ["timetable", "publish-diff"],
   classWise: (timetableId, wingId) => ["timetable", "class-wise", timetableId || "active", wingId || "all"],
 }
 
@@ -198,7 +199,7 @@ export function useActivateTimetable() {
 
 export function useTimetablePublishDiff(timetableId, options = {}) {
   return useQuery({
-    queryKey: ["timetable", "publish-diff", timetableId],
+    queryKey: [...timetableKeys.publishDiff(), timetableId],
     queryFn: () => getTimetablePublishDiffApi(timetableId),
     enabled: Boolean(timetableId) && (options.enabled !== undefined ? options.enabled : true),
     staleTime: 0,
@@ -262,6 +263,7 @@ export function useBatchSaveSetups() {
     mutationFn: batchSaveSetupsApi,
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: timetableKeys.setups(variables.timetable_id) })
+      queryClient.invalidateQueries({ queryKey: [...timetableKeys.publishDiff(), variables.timetable_id] })
       queryClient.invalidateQueries({ queryKey: ["timetable", "class-wise"] })
       queryClient.invalidateQueries({ queryKey: timetableKeys.timetables() })
       queryClient.invalidateQueries({ queryKey: timetableKeys.activeTimetable() })
@@ -524,10 +526,10 @@ export function useBulkAssignSlot() {
       queryClient.invalidateQueries({ queryKey: timetableKeys.all, refetchType: "none" })
     },
     onSettled: () => {
-      // Invalidation already refetches active queries. Reconcile once after the
-      // final mutation, including when that last mutation fails.
+      // Reconcile once after the final mutation, including when it fails.
       if (queryClient.isMutating({ mutationKey: ["bulk-assign-slot"] }) <= 1) {
         queryClient.invalidateQueries({ queryKey: ["timetable", "class-wise"] })
+        queryClient.invalidateQueries({ queryKey: timetableKeys.publishDiff() })
       }
     },
   })
@@ -547,6 +549,7 @@ export function useCreateTimetableEntry() {
       queryClient.invalidateQueries({ queryKey: timetableKeys.timetables(), refetchType: "none" })
       queryClient.invalidateQueries({ queryKey: timetableKeys.activeTimetable(), refetchType: "none" })
       queryClient.invalidateQueries({ queryKey: timetableKeys.all, refetchType: "none" })
+      queryClient.invalidateQueries({ queryKey: timetableKeys.publishDiff() })
     },
   })
 }
@@ -563,6 +566,7 @@ export function useUpdateTimetableEntry() {
       queryClient.invalidateQueries({ queryKey: timetableKeys.timetables(), refetchType: "none" })
       queryClient.invalidateQueries({ queryKey: timetableKeys.activeTimetable(), refetchType: "none" })
       queryClient.invalidateQueries({ queryKey: timetableKeys.all, refetchType: "none" })
+      queryClient.invalidateQueries({ queryKey: timetableKeys.publishDiff() })
     },
   })
 }
@@ -596,6 +600,7 @@ export function useDeleteTimetableEntry() {
       queryClient.invalidateQueries({ queryKey: timetableKeys.timetables(), refetchType: "none" })
       queryClient.invalidateQueries({ queryKey: timetableKeys.activeTimetable(), refetchType: "none" })
       queryClient.invalidateQueries({ queryKey: timetableKeys.insights(), refetchType: "none" })
+      queryClient.invalidateQueries({ queryKey: timetableKeys.publishDiff() })
     },
   })
 }

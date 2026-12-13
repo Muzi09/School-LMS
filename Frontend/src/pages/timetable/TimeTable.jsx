@@ -282,6 +282,7 @@ function TimetableEditor() {
     refetchClassWise()
     refetchTimetables()
     refetchActiveTimetable()
+    if (canManage && selectedTimetableId) void readiness.refetch()
   }
 
   return (
@@ -355,7 +356,6 @@ function TimetableEditor() {
         selectedTimetableId={selectedTimetableId}
         onSelectTimetable={handleSelectTimetable}
         onCreateNewTimetable={canManage ? () => setIsCreateTimetableOpen(true) : undefined}
-        conflictsCount={Math.max(readiness.data?.conflict_count || 0, assignBarProps?.conflictsCount || 0)}
         wings={wingsData}
         selectedWingIds={activeWingId ? [activeWingId] : []}
         onSelectWingIds={handleSelectWingIds}
@@ -367,7 +367,7 @@ function TimetableEditor() {
         assignBarProps={assignBarProps}
         zoomLevel={zoomLevel}
         onZoomChange={handleZoomChange}
-        onOpenPublish={() => setIsPublishModalOpen(true)}
+        onOpenPublish={currentTimetable ? () => setIsPublishModalOpen(true) : undefined}
         onOpenExport={canExport ? () => setIsExportOpen(true) : undefined}
         onOpenPrint={canExport ? () => setIsPrintOpen(true) : undefined}
       />
@@ -411,7 +411,6 @@ function TimetableEditor() {
           isOpen={isPublishModalOpen}
           onClose={() => setIsPublishModalOpen(false)}
           timetable={currentTimetable}
-          conflictsCount={Math.max(readiness.data?.conflict_count || 0, assignBarProps?.conflictsCount || 0)}
           onPublished={() => {
             setSearchParams({ perspective: "class-wise" })
             refetchTimetables()

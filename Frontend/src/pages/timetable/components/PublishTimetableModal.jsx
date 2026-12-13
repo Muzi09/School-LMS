@@ -27,14 +27,13 @@ export function PublishTimetableModal({
   isOpen,
   onClose,
   timetable,
-  conflictsCount = 0,
   onPublished,
 }) {
   const [expandedTeacherId, setExpandedTeacherId] = useState(null)
 
   const {
     data: diffData,
-    isLoading: isDiffLoading,
+    isFetching: isReviewFetching,
     isError: isDiffError,
     refetch: refetchDiff,
   } = useTimetablePublishDiff(timetable?.id, {
@@ -43,15 +42,11 @@ export function PublishTimetableModal({
 
   const publishMutation = usePublishTimetable()
 
-  const hasConflicts = conflictsCount > 0 || (diffData && !diffData.can_publish)
-  const effectiveConflictCount = Math.max(conflictsCount, diffData?.conflict_count || 0)
+  const hasConflicts = !isReviewFetching && !isDiffError && diffData && !diffData.can_publish
+  const canPublish = !isReviewFetching && !isDiffError && diffData?.can_publish
 
   const handlePublish = async () => {
-    if (!timetable?.id || !diffData) return
-    if (hasConflicts) {
-      toast.error("Cannot publish timetable with active schedule conflicts.")
-      return
-    }
+    if (!timetable?.id || !diffData || !canPublish) return
 
     try {
       const res = await publishMutation.mutateAsync({ timetableId: timetable.id, expectedVersion: diffData.current_version })
@@ -61,7 +56,7 @@ export function PublishTimetableModal({
       onPublished?.(res)
       onClose?.()
     } catch (err) {
-      if (err.status === 409) void refetchDiff()
+      if (err.status === 400 || err.status === 409) void refetchDiff()
       const msg = err.message || "Failed to publish timetable."
       toast.error(msg)
     }
@@ -110,7 +105,7 @@ export function PublishTimetableModal({
                 <ShieldAlert className="size-5 shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <h4 className="font-bold text-sm leading-tight">
-                    Publication Blocked: {effectiveConflictCount} {effectiveConflictCount === 1 ? "Conflict" : "Conflicts"} Detected
+                    Publication blocked by {diffData.conflict_count} {diffData.conflict_count === 1 ? "issue" : "issues"}
                   </h4>
                   <p className="text-xs text-destructive/90 leading-relaxed">
                     Complete the missing school assignments and resolve the draft timetable issues before publishing.
@@ -121,7 +116,7 @@ export function PublishTimetableModal({
               {diffData?.conflicts_summary?.length > 0 && (
                 <div className="mt-2 pl-8 space-y-1">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-destructive/80">
-                    Conflict details:
+                    Issues to resolve
                   </span>
                   <ul className="text-xs space-y-1 list-disc list-inside text-destructive/90">
                     {diffData.conflicts_summary.map((msg, i) => (
@@ -131,15 +126,15 @@ export function PublishTimetableModal({
                 </div>
               )}
             </div>
-          ) : isDiffLoading ? (
+          ) : isReviewFetching ? (
             <div className="py-12 flex flex-col items-center justify-center gap-3 text-muted-foreground">
               <Loader2 className="size-6 animate-spin text-primary" />
-              <span className="text-xs font-medium">Calculating schedule snapshot diff...</span>
+              <span className="text-xs font-medium">Checking publication requirements…</span>
             </div>
           ) : isDiffError ? (
             <div className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs flex items-center justify-between">
-              <span>Could not calculate schedule diff. You can still publish cleanly.</span>
-              <Button size="xs" variant="outline" onClick={() => refetchDiff()}>
+              <span>Could not check publication requirements.</span>
+              <Button size="xs" variant="outline" onPress={() => refetchDiff()}>
                 Retry
               </Button>
             </div>
@@ -313,15 +308,15 @@ export function PublishTimetableModal({
               className="h-9 px-5 text-xs font-bold gap-2 opacity-60 cursor-not-allowed"
             >
               <AlertTriangle className="size-4" />
-              <span>Resolve Conflicts First</span>
+              <span>Resolve Issues First</span>
             </Button>
           ) : (
             <Button
               type="button"
               variant="default"
               size="default"
-              onClick={handlePublish}
-              isDisabled={publishMutation.isPending || isDiffLoading || isDiffError || !diffData}
+              onPress={handlePublish}
+              isDisabled={publishMutation.isPending || !canPublish}
               className="h-9 px-5 text-xs font-bold gap-2 cursor-pointer shadow-xs bg-primary hover:bg-primary/90 text-primary-foreground"
             >
               {publishMutation.isPending ? (

@@ -23,7 +23,6 @@ export function TimetableHeader({
   selectedTimetableId,
   onSelectTimetable,
   onCreateNewTimetable,
-  conflictsCount = 0,
 
   // Wings
   wings = [],
@@ -139,19 +138,9 @@ export function TimetableHeader({
               type="button"
               variant="default"
               size="default"
-              onClick={onOpenPublish}
-              isDisabled={conflictsCount > 0}
-              className={cn(
-                "h-9 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all whitespace-nowrap cursor-pointer",
-                conflictsCount > 0
-                  ? "opacity-50 cursor-not-allowed bg-muted text-muted-foreground border border-border hover:bg-muted"
-                  : "bg-emerald-600 hover:bg-emerald-700 text-white"
-              )}
-              title={
-                conflictsCount > 0
-                  ? `Resolve ${conflictsCount} conflict(s) before publishing`
-                  : "Publish timetable and notify affected faculty"
-              }
+              onPress={onOpenPublish}
+              className="h-9 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all whitespace-nowrap cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white"
+              title="Review timetable before publishing"
             >
               <Send className="size-3.5" />
               <span>Publish</span>
