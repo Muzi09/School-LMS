@@ -31,12 +31,18 @@ def section_order():
     return (Section.order_index, Section.name, Section.id)
 
 
-def timetable_teacher_order(classes, class_to_sections):
-    """Rank class teachers by their first section in Manage School order."""
+def timetable_teacher_order(classes, class_to_sections, subject_teachers=()):
+    """Rank teachers by their first class or section in Manage School order."""
     ranks = {}
     for school_class in classes:
         for section in class_to_sections.get(school_class.id, ()):
-            if section.class_teacher_id is not None:
-                ranks.setdefault(section.class_teacher_id, len(ranks))
+            teacher_ids = [section.class_teacher_id]
+            teacher_ids.extend(
+                teacher_id for (section_id, _), teacher_id in subject_teachers.items()
+                if section_id == section.id
+            )
+            for teacher_id in teacher_ids:
+                if teacher_id is not None:
+                    ranks.setdefault(teacher_id, len(ranks))
     # Stable sorting retains alphabetical order for teachers without a class.
     return lambda teacher: ranks.get(teacher["id"], len(ranks))

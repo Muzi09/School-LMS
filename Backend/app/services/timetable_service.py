@@ -2468,7 +2468,13 @@ class TimetableService:
             t_copy["class_teacher_of"] = teacher_ct_map.get(t_id, [])
             enriched_eligible_teachers.append(t_copy)
 
-        enriched_eligible_teachers.sort(key=timetable_teacher_order(all_classes, class_to_sections))
+        subject_teacher_ids = {
+            section_subject: teacher.id
+            for section_subject, teacher in sec_sub_teacher_map.items()
+        }
+        enriched_eligible_teachers.sort(
+            key=timetable_teacher_order(all_classes, class_to_sections, subject_teacher_ids)
+        )
 
         return {
             "timetable": {

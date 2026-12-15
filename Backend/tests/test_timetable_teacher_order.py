@@ -12,9 +12,11 @@ def test_teacher_order_tracks_class_and_section_order():
     }
 
     def order():
-        ordered = sorted(teachers, key=timetable_teacher_order(classes, sections))
+        ordered = sorted(teachers, key=timetable_teacher_order(
+            classes, sections, {(12, "Math"): "A", (11, "Math"): "D"}
+        ))
         return "".join(t["id"] for t in ordered)
 
-    assert order() == "ECBAD"
+    assert order() == "ECABD"
     classes.reverse()
-    assert order() == "BECAD"
+    assert order() == "BEDCA"
