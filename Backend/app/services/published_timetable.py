@@ -2,6 +2,25 @@
 from collections import defaultdict
 
 
+def _order_grid_teachers(grid):
+    if not grid or not grid.get("eligible_teachers"):
+        return grid
+    ranks = {}
+    for wing in grid.get("wings", []):
+        for school_class in wing.get("classes", []):
+            for section in school_class.get("sections", []):
+                teacher_ids = [section.get("class_teacher_id")]
+                teacher_ids.extend(stat.get("teacher_id") or (stat.get("teacher") or {}).get("id")
+                                   for stat in section.get("subject_stats", []))
+                for teacher_id in teacher_ids:
+                    if teacher_id is not None:
+                        ranks.setdefault(str(teacher_id), len(ranks))
+    return {**grid, "eligible_teachers": sorted(
+        grid["eligible_teachers"],
+        key=lambda teacher: ranks.get(str(teacher["id"]), len(ranks)),
+    )}
+
+
 def _legacy_dashboard(publication):
     # Early editions stored only assigned teacher slots. Recover those lessons;
     # empty periods and rooms were never recorded in this format.
@@ -56,4 +75,4 @@ def published_view(publication, timetable_id):
     slots.sort(key=lambda s: (day_order.index(s["day"]), s["start"], s["section_name"]))
     return {**dashboard, "teachers": teachers, "slots": slots, "published": True,
             "active": True, "version": publication["version"], "id": timetable_id,
-            "published_at": publication.get("published_at"), "grid": publication.get("grid")}
+            "published_at": publication.get("published_at"), "grid": _order_grid_teachers(publication.get("grid"))}
