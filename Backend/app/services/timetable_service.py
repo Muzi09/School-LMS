@@ -25,7 +25,7 @@ from app.models.enums import UserRole
 from app.models.school import School
 from app.models.school_class import SchoolClass
 from app.services.school_readiness import SchoolReadiness
-from app.services.school_order import class_order, section_display_name, section_order
+from app.services.school_order import class_order, section_display_name, section_order, timetable_teacher_order
 from app.models.section import Section
 from app.services.section_rooms import effective_room
 from app.models.staff import StaffProfile
@@ -2467,6 +2467,8 @@ class TimetableService:
             t_id = t_copy.get("id")
             t_copy["class_teacher_of"] = teacher_ct_map.get(t_id, [])
             enriched_eligible_teachers.append(t_copy)
+
+        enriched_eligible_teachers.sort(key=timetable_teacher_order(all_classes, class_to_sections))
 
         return {
             "timetable": {
