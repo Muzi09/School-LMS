@@ -2166,7 +2166,12 @@ class TimetableService:
 
         timetable = self.get_timetable_by_id(school_id, timetable_id)
         publication = json.loads(timetable.last_published_entries_json or "{}")
-        return published_view(publication, timetable.id)
+        ordered_class_ids = [
+            school_class.id for school_class in self.db.query(SchoolClass)
+            .filter(SchoolClass.school_id == school_id, SchoolClass.deleted_at.is_(None))
+            .order_by(*class_order()).all()
+        ]
+        return published_view(publication, timetable.id, ordered_class_ids)
 
     def get_class_wise_timetable(
         self,
@@ -2319,7 +2324,8 @@ class TimetableService:
                         elif "senior" in w_lower and any(f"class {n}" in cl_lower or f"grade {n}" in cl_lower for n in ["11", "12"]):
                             c_ids.append(c.id)
 
-            classes_in_wing = [class_map[cid] for cid in c_ids if cid in class_map]
+            class_ids_in_wing = set(c_ids)
+            classes_in_wing = [c for c in all_classes if c.id in class_ids_in_wing]
             classes_summary = []
             wing_sections_count = 0
 

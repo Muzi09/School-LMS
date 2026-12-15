@@ -2,11 +2,19 @@
 from collections import defaultdict
 
 
-def _order_grid_teachers(grid):
+def _order_grid_teachers(grid, ordered_class_ids=()):
     if not grid or not grid.get("eligible_teachers"):
         return grid
+    class_ranks = {str(class_id): index for index, class_id in enumerate(ordered_class_ids)}
+    wings = [
+        {**wing, "classes": sorted(
+            wing.get("classes", []),
+            key=lambda school_class: class_ranks.get(str(school_class["id"]), len(class_ranks)),
+        )}
+        for wing in grid.get("wings", [])
+    ]
     ranks = {}
-    for wing in grid.get("wings", []):
+    for wing in wings:
         for school_class in wing.get("classes", []):
             for section in school_class.get("sections", []):
                 teacher_ids = [section.get("class_teacher_id")]
@@ -15,7 +23,7 @@ def _order_grid_teachers(grid):
                 for teacher_id in teacher_ids:
                     if teacher_id is not None:
                         ranks.setdefault(str(teacher_id), len(ranks))
-    return {**grid, "eligible_teachers": sorted(
+    return {**grid, "wings": wings, "eligible_teachers": sorted(
         grid["eligible_teachers"],
         key=lambda teacher: ranks.get(str(teacher["id"]), len(ranks)),
     )}
@@ -44,7 +52,7 @@ def _legacy_dashboard(publication):
                 setups=setups, lessons=lessons)
 
 
-def published_view(publication, timetable_id):
+def published_view(publication, timetable_id, ordered_class_ids=()):
     if not publication:
         return {"published": False}
     dashboard = publication.get("dashboard") or _legacy_dashboard(publication)
@@ -75,4 +83,5 @@ def published_view(publication, timetable_id):
     slots.sort(key=lambda s: (day_order.index(s["day"]), s["start"], s["section_name"]))
     return {**dashboard, "teachers": teachers, "slots": slots, "published": True,
             "active": True, "version": publication["version"], "id": timetable_id,
-            "published_at": publication.get("published_at"), "grid": _order_grid_teachers(publication.get("grid"))}
+            "published_at": publication.get("published_at"),
+            "grid": _order_grid_teachers(publication.get("grid"), ordered_class_ids)}
