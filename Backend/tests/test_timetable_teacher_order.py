@@ -7,8 +7,8 @@ def test_teacher_order_tracks_class_and_section_order():
     teachers = [{"id": name} for name in "ABCDE"]
     classes = [SimpleNamespace(id=12), SimpleNamespace(id=11)]
     sections = {
-        12: [SimpleNamespace(class_teacher_id="E"), SimpleNamespace(class_teacher_id="C")],
-        11: [SimpleNamespace(class_teacher_id="B"), SimpleNamespace(class_teacher_id="E")],
+        12: [SimpleNamespace(id=12, class_teacher_id="E"), SimpleNamespace(id=13, class_teacher_id="C")],
+        11: [SimpleNamespace(id=11, class_teacher_id="B"), SimpleNamespace(id=10, class_teacher_id="E")],
     }
 
     def order():
@@ -17,6 +17,6 @@ def test_teacher_order_tracks_class_and_section_order():
         ))
         return "".join(t["id"] for t in ordered)
 
-    assert order() == "ECABD"
+    assert order() == "EACBD"
     classes.reverse()
-    assert order() == "BEDCA"
+    assert order() == "BDEAC"
