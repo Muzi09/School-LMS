@@ -1,5 +1,11 @@
 # UI Development Guidelines
 
+## Required for every web UI change
+
+Read [the web principles](../docs/web/UI_UX_PRINCIPLES.md), [design system](../docs/web/DESIGN_SYSTEM.md) and [interaction patterns](../docs/web/UX_PATTERNS.md) before designing or editing a flow. Apply them to new screens, changes and reviews. Preserve existing login destinations. Keep headers compact, reflow before scaling, and keep long-form actions accessible.
+
+Use the [web review checklist](../docs/web/UI_UX_CHECKLIST.md) before handoff. Report the roles, sizes, themes, tests and outcomes actually checked, any skipped checks and any justified exceptions. Use synthetic data for local review. Never test mutations on production. Native mobile is separate.
+
 ## Stack
 
 This project uses:

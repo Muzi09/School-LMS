@@ -1,0 +1,161 @@
+- region "School timetable dashboard" [ref=f1e3]:
+  - generic [ref=f1e4]:
+    - group "Layout" [ref=f1e5]:
+      - button "Card View" [pressed] [ref=f1e6] [cursor=pointer]
+      - button "Wing View" [ref=f1e7] [cursor=pointer]
+    - searchbox "Filter sections, lessons or teachers" [ref=f1e8]
+    - generic [ref=f1e9]:
+      - button "Zoom out" [disabled] [ref=f1e10] [cursor=pointer]
+      - button "100%" [ref=f1e12] [cursor=pointer]
+      - button "Zoom in" [ref=f1e13] [cursor=pointer]
+    - button "Full screen" [ref=f1e15] [cursor=pointer]
+  - generic [ref=f1e16]:
+    - generic [ref=f1e17]: Live
+    - generic [ref=f1e21]: Mon · 14:52 IST
+    - group "Weekday" [ref=f1e22]:
+      - button "Mon" [pressed] [ref=f1e23] [cursor=pointer]
+      - button "Tue" [ref=f1e24] [cursor=pointer]
+      - button "Wed" [ref=f1e25] [cursor=pointer]
+      - button "Thu" [ref=f1e26] [cursor=pointer]
+      - button "Fri" [ref=f1e27] [cursor=pointer]
+      - button "Sat" [ref=f1e28] [cursor=pointer]
+    - button "Arrange cards" [ref=f1e29] [cursor=pointer]
+  - generic [ref=f1e30]:
+    - article [ref=f1e31]:
+      - generic [ref=f1e32]:
+        - generic [ref=f1e33]:
+          - button "Regular Finished at 14:40" [ref=f1e34] [cursor=pointer]:
+            - generic [ref=f1e35]:
+              - text: Regular
+              - generic [ref=f1e36]: Finished at 14:40
+          - button "Hide Regular" [ref=f1e37] [cursor=pointer]
+        - group "Regular" [ref=f1e38]:
+          - button "P1 · 08:00–08:40" [ref=f1e39] [cursor=pointer]:
+            - time: 08:00
+            - generic [ref=f1e40]: P1
+            - generic [ref=f1e41]: 40m
+          - button "P2 · 08:40–09:20" [ref=f1e42] [cursor=pointer]:
+            - time: 08:40
+            - generic [ref=f1e43]: P2
+            - generic [ref=f1e44]: 40m
+          - button "P3 · 09:20–10:00" [ref=f1e45] [cursor=pointer]:
+            - time: 09:20
+            - generic [ref=f1e46]: P3
+            - generic [ref=f1e47]: 40m
+          - button "P4 · 10:00–10:40" [ref=f1e48] [cursor=pointer]:
+            - time: 10:00
+            - generic [ref=f1e49]: P4
+            - generic [ref=f1e50]: 40m
+          - button "P5 · 10:40–11:20" [ref=f1e51] [cursor=pointer]:
+            - time: 10:40
+            - generic [ref=f1e52]: P5
+            - generic [ref=f1e53]: 40m
+          - button "P6 · 11:20–12:00" [ref=f1e54] [cursor=pointer]:
+            - time: 11:20
+            - generic [ref=f1e55]: P6
+            - generic [ref=f1e56]: 40m
+          - button "P7 · 12:00–12:40" [ref=f1e57] [cursor=pointer]:
+            - time: 12:00
+            - generic [ref=f1e58]: P7
+            - generic [ref=f1e59]: 40m
+          - button "P8 · 12:40–13:20" [ref=f1e60] [cursor=pointer]:
+            - time: 12:40
+            - generic [ref=f1e61]: P8
+            - generic [ref=f1e62]: 40m
+          - button "P9 · 13:20–14:00" [ref=f1e63] [cursor=pointer]:
+            - time: 13:20
+            - generic [ref=f1e64]: P9
+            - generic [ref=f1e65]: 40m
+          - button "P10 · 14:00–14:40" [ref=f1e66] [cursor=pointer]:
+            - time: 14:00
+            - generic [ref=f1e67]: P10
+            - generic [ref=f1e68]: 40m
+            - time: 14:40
+    - article [ref=f1e69]:
+      - generic [ref=f1e70]:
+        - generic [ref=f1e71]:
+          - button "Early Years Finished at 14:10" [ref=f1e72] [cursor=pointer]:
+            - generic [ref=f1e73]:
+              - text: Early Years
+              - generic [ref=f1e74]: Finished at 14:10
+          - button "Hide Early Years" [ref=f1e75] [cursor=pointer]
+        - group "Early Years" [ref=f1e76]:
+          - button "P1 · 08:10–08:50" [ref=f1e77] [cursor=pointer]:
+            - time: 08:10
+            - generic [ref=f1e78]: P1
+            - generic [ref=f1e79]: 40m
+          - button "P2 · 08:50–09:30" [ref=f1e80] [cursor=pointer]:
+            - time: 08:50
+            - generic [ref=f1e81]: P2
+            - generic [ref=f1e82]: 40m
+          - button "P3 · 09:30–10:10" [ref=f1e83] [cursor=pointer]:
+            - time: 09:30
+            - generic [ref=f1e84]: P3
+            - generic [ref=f1e85]: 40m
+          - button "P4 · 10:10–10:50" [ref=f1e86] [cursor=pointer]:
+            - time: 10:10
+            - generic [ref=f1e87]: P4
+            - generic [ref=f1e88]: 40m
+          - button "P5 · 10:50–11:30" [ref=f1e89] [cursor=pointer]:
+            - time: 10:50
+            - generic [ref=f1e90]: P5
+            - generic [ref=f1e91]: 40m
+          - button "P6 · 11:30–12:10" [ref=f1e92] [cursor=pointer]:
+            - time: 11:30
+            - generic [ref=f1e93]: P6
+            - generic [ref=f1e94]: 40m
+          - button "P7 · 12:10–12:50" [ref=f1e95] [cursor=pointer]:
+            - time: 12:10
+            - generic [ref=f1e96]: P7
+            - generic [ref=f1e97]: 40m
+          - button "P8 · 12:50–13:30" [ref=f1e98] [cursor=pointer]:
+            - time: 12:50
+            - generic [ref=f1e99]: P8
+            - generic [ref=f1e100]: 40m
+          - button "P9 · 13:30–14:10" [ref=f1e101] [cursor=pointer]:
+            - time: 13:30
+            - generic [ref=f1e102]: P9
+            - generic [ref=f1e103]: 40m
+            - time: 14:10
+    - article [ref=f1e104]:
+      - generic [ref=f1e105]:
+        - generic [ref=f1e106]:
+          - button "Extended Finished at 13:40" [ref=f1e107] [cursor=pointer]:
+            - generic [ref=f1e108]:
+              - text: Extended
+              - generic [ref=f1e109]: Finished at 13:40
+          - button "Hide Extended" [ref=f1e110] [cursor=pointer]
+        - group "Extended" [ref=f1e111]:
+          - button "P1 · 08:20–09:00" [ref=f1e112] [cursor=pointer]:
+            - time: 08:20
+            - generic [ref=f1e113]: P1
+            - generic [ref=f1e114]: 40m
+          - button "P2 · 09:00–09:40" [ref=f1e115] [cursor=pointer]:
+            - time: 09:00
+            - generic [ref=f1e116]: P2
+            - generic [ref=f1e117]: 40m
+          - button "P3 · 09:40–10:20" [ref=f1e118] [cursor=pointer]:
+            - time: 09:40
+            - generic [ref=f1e119]: P3
+            - generic [ref=f1e120]: 40m
+          - button "P4 · 10:20–11:00" [ref=f1e121] [cursor=pointer]:
+            - time: 10:20
+            - generic [ref=f1e122]: P4
+            - generic [ref=f1e123]: 40m
+          - button "P5 · 11:00–11:40" [ref=f1e124] [cursor=pointer]:
+            - time: 11:00
+            - generic [ref=f1e125]: P5
+            - generic [ref=f1e126]: 40m
+          - button "P6 · 11:40–12:20" [ref=f1e127] [cursor=pointer]:
+            - time: 11:40
+            - generic [ref=f1e128]: P6
+            - generic [ref=f1e129]: 40m
+          - button "P7 · 12:20–13:00" [ref=f1e130] [cursor=pointer]:
+            - time: 12:20
+            - generic [ref=f1e131]: P7
+            - generic [ref=f1e132]: 40m
+          - button "P8 · 13:00–13:40" [ref=f1e133] [cursor=pointer]:
+            - time: 13:00
+            - generic [ref=f1e134]: P8
+            - generic [ref=f1e135]: 40m
+            - time: 13:40

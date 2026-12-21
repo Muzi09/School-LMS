@@ -15,7 +15,6 @@
     "src/api/authService.js",
     "src/api/client.js",
     "src/api/staffService.js",
-    "src/api/studentService.js",
     "src/lib/chatDate.js",
     "src/lib/download.js",
     "src/lib/permissions.js",

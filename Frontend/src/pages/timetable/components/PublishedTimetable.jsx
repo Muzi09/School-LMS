@@ -51,7 +51,7 @@ export function PublishedTimetable({ params, setParams, user }) {
   const gridProps = { timetableData: grid, selectedWingId: selectedWing || "ALL", onRetry: query.refetch, searchQuery: filter }
   const outputs = grid && { timetable: grid.timetable, wings: grid.wings, sections, teachers: grid.eligible_teachers, onClose: () => setOutput("") }
   const canExport = grid && hasPermission(user, Permission.EXPORT_TIMETABLE)
-  return <main className="flex min-h-screen flex-col gap-3 p-3 sm:p-5">
+  return <main className="flex min-w-0 flex-col gap-3">
     <header className="flex flex-wrap items-center gap-2">
       <h1 className="mr-auto text-xl font-semibold">Published timetable</h1>
       {data?.published && <span>Version {data.version}</span>}
@@ -61,11 +61,13 @@ export function PublishedTimetable({ params, setParams, user }) {
     <nav aria-label="Timetable views" className="flex flex-wrap gap-2">{modes.map(([id, label]) =>
       <Button key={id} variant={mode === id ? "secondary" : "outline"} aria-pressed={mode === id}
         onPress={() => setParams({ perspective: id })}>{label}</Button>)}</nav>
-    {query.isLoading ? <p role="status">Loading published timetable…</p> : query.isError ? <p role="alert">Could not load the published timetable. Use Refresh to try again.</p>
+    {query.isError && data?.published && <p role="alert">Refresh failed. Showing the last loaded timetable. Availability may have changed. Select Refresh to retry.</p>}
+    {query.isLoading ? <p role="status">Loading published timetable…</p> : query.isError && !data?.published ? <p role="alert">Could not load the published timetable. Use Refresh to try again.</p>
       : !data?.published ? <p>No timetable has been published yet.</p> : <>
       {mode === "live-dashboard" ? <>
-        {today.length > 0 && <section><h2 className="font-semibold">Today's Schedule</h2><LessonList slots={today} teacherId={user.id}/></section>}
-        <LiveBoardView key={data.id + "/" + data.version} data={data}/>
+        {today.length > 0 && <details><summary className="cursor-pointer font-semibold">Today's Schedule ({today.length})</summary><LessonList slots={today} teacherId={user.id}/></details>}
+        <LiveBoardView key={[user.school_id, user.id, data.id, data.version].join("/")}
+          scope={user.school_id + "/" + user.id} data={data} stale={query.isError}/>
       </> : mode === "today" ? (today.length ? <LessonList slots={today} teacherId={user.id}/> : <p>You have no classes today.</p>) : <>
         <div className="flex flex-wrap items-center gap-2">
           <select aria-label="Wing" value={selectedWing} onChange={e => setWing(e.target.value)}>

@@ -655,9 +655,10 @@ class TimetableService:
         self, school_id: UUID, timetable_id: UUID
     ) -> TimetablePublishDiffResponse:
         tt = self.get_timetable_by_id(school_id, timetable_id)
-        has_conflicts, conflict_count, conflict_msgs = self.validate_timetable_conflicts(school_id, timetable_id)
+        return self._publish_diff(tt, self._publish_entries(school_id, timetable_id))
 
-        entries = (
+    def _publish_entries(self, school_id: UUID, timetable_id: UUID) -> list[TimetableEntry]:
+        return (
             self.db.query(TimetableEntry)
             .options(
                 joinedload(TimetableEntry.period),
@@ -674,6 +675,9 @@ class TimetableService:
             .all()
         )
 
+    def _publish_diff(self, tt: Timetable, entries: list[TimetableEntry]) -> TimetablePublishDiffResponse:
+        school_id, timetable_id = tt.school_id, tt.id
+        _, _, conflict_msgs = self.validate_timetable_conflicts(school_id, timetable_id)
         current_teacher_map: Dict[str, Dict[str, Any]] = {}
         for e in entries:
             if not e.teacher_user_id or not e.teacher:
@@ -802,14 +806,17 @@ class TimetableService:
         conflict_msgs.extend(readiness.lesson_issues(entries, self._section_schedules(school_id, timetable_id), tt.lecture_plan))
         conflict_count = len(conflict_msgs)
         affected_teachers.sort(key=lambda t: t.teacher_name.lower())
-        next_ver = (tt.version or 1) + 1
+        current_version = tt.version or 1
+        published_version = prev_snapshot.get("version") if prev_snapshot else None
+        already_live = published_version == current_version and self._live_timetable_id(school_id) == timetable_id
 
         return TimetablePublishDiffResponse(
             timetable_id=tt.id,
-            current_version=tt.version or 1,
-            next_version=next_ver,
+            current_version=current_version,
+            published_version=published_version,
+            next_version=current_version + 1,
             status=tt.status or "DRAFT",
-            can_publish=(conflict_count == 0),
+            can_publish=(conflict_count == 0 and not already_live),
             conflict_count=conflict_count,
             conflicts_summary=conflict_msgs,
             is_first_publish=is_first_publish,
@@ -824,29 +831,15 @@ class TimetableService:
         tt = self._lock_timetable(school_id, timetable_id)
         if (tt.version or 1) != expected_version:
             raise ConflictException("The timetable changed. Review the latest draft before publishing.")
-        diff = self.get_publish_diff(school_id, timetable_id)
+        entries = self._publish_entries(school_id, timetable_id)
+        diff = self._publish_diff(tt, entries)
 
-        if not diff.can_publish:
+        if diff.conflict_count:
             raise BadRequestException(
                 f"Cannot publish until Manage School and the draft are complete. {diff.conflicts_summary[0]}"
             )
-
-        entries = (
-            self.db.query(TimetableEntry)
-            .options(
-                joinedload(TimetableEntry.period),
-                joinedload(TimetableEntry.teacher).joinedload(User.staff_profile),
-                joinedload(TimetableEntry.section).joinedload(Section.school_class),
-                joinedload(TimetableEntry.subject),
-            )
-            .filter(
-                TimetableEntry.school_id == school_id,
-                or_(TimetableEntry.timetable_id == timetable_id,
-                    and_(TimetableEntry.timetable_id.is_(None), TimetableEntry.period.has(timetable_id=timetable_id))),
-                TimetableEntry.deleted_at.is_(None),
-            )
-            .all()
-        )
+        if not diff.can_publish:
+            raise ConflictException(f"Version {diff.current_version} is already published. There are no new draft edits.")
 
         teacher_snapshot: Dict[str, Any] = {}
         for e in entries:
@@ -903,14 +896,12 @@ class TimetableService:
         tt.updated_by = user_id
 
         self.db.commit()
-        self.db.refresh(tt)
-
         return TimetablePublishResponse(
-            message=f"Timetable published successfully as Version {tt.version}. Notifications prepared for {diff.affected_teachers_count} affected teachers.",
-            timetable_id=tt.id,
-            version=tt.version,
-            status=tt.status,
-            published_at=tt.published_at,
+            message=f"Timetable published successfully as Version {diff.next_version}. Notifications prepared for {diff.affected_teachers_count} affected teachers.",
+            timetable_id=timetable_id,
+            version=diff.next_version,
+            status="PUBLISHED",
+            published_at=now,
             affected_teachers_count=diff.affected_teachers_count,
             affected_teachers=diff.affected_teachers,
         )
@@ -2151,15 +2142,18 @@ class TimetableService:
         ]
         return {"wings": wings, "setups": data["setups"], "lessons": lessons, "teachers": teachers}
 
-    def published_timetable(self, school_id: UUID) -> dict:
+    def _live_timetable_id(self, school_id: UUID) -> UUID | None:
         # Draft selection and activation are editor state. Only a publish selects a new edition.
-        timetable = self.db.query(Timetable).filter(
+        return self.db.query(Timetable.id).filter(
             Timetable.school_id == school_id, Timetable.deleted_at.is_(None),
             Timetable.last_published_entries_json.isnot(None),
-        ).order_by(Timetable.published_at.desc().nullslast(), Timetable.id).first()
-        if timetable is None:
+        ).order_by(Timetable.published_at.desc().nullslast(), Timetable.id).limit(1).scalar()
+
+    def published_timetable(self, school_id: UUID) -> dict:
+        timetable_id = self._live_timetable_id(school_id)
+        if timetable_id is None:
             return {"published": False}
-        return self.live_dashboard(school_id, timetable.id)
+        return self.live_dashboard(school_id, timetable_id)
 
     def live_dashboard(self, school_id: UUID, timetable_id: UUID) -> dict:
         from app.services.published_timetable import published_view

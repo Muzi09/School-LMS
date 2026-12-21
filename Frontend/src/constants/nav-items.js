@@ -1,6 +1,5 @@
 import {
   ShieldCheck,
-  GraduationCap,
   Briefcase,
   MessageSquare,
   CalendarDays,
@@ -26,7 +25,7 @@ export const sidebarNavGroups = [
     label: "Academic",
     items: [
       {
-        title: "Time Table",
+        title: "Timetable",
         description: "Manage weekly class schedules and teacher assignments.",
         url: "/timetable",
         icon: CalendarDays,
@@ -46,14 +45,7 @@ export const sidebarNavGroups = [
         permission: Permission.MANAGE_STAFF,
       },
       {
-        title: "Manage Students",
-        description: "Register students, academic placement, sections, and guardian contact details.",
-        url: "/students",
-        icon: GraduationCap,
-        permission: Permission.VIEW_STUDENT,
-      },
-      {
-        title: "Staff access",
+        title: "Staff Access",
         description: "Set individual timetable and staff management permissions.",
         url: "/staff-access",
         icon: ShieldCheck,

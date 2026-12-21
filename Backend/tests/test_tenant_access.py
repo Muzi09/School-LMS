@@ -401,6 +401,7 @@ def test_chat_rest_retry_returns_the_same_message(db, school, school_actor):
 
 
 def test_publish_requires_the_reviewed_draft_version(db, school, school_actor):
+    from app.schemas.timetable import TimetableUpdate
     from app.services.timetable_service import TimetableService
 
     service = TimetableService(db)
@@ -419,7 +420,28 @@ def test_publish_requires_the_reviewed_draft_version(db, school, school_actor):
         _finish_free_schedule(db, school.id, timetable, _user(db, UserRole.STAFF, school.id, "Teacher"))
         success = client.post(f"{url}/publish", params={"expected_version": current}, headers=headers)
         assert success.status_code == 200
+        published_version = success.json()["version"]
         assert client.post(f"{url}/publish", params={"expected_version": current}, headers=headers).status_code == 409
+        confirmed = client.get(f"{url}/publish-diff", headers=headers).json()
+        assert confirmed["published_version"] == confirmed["current_version"] == published_version
+        assert not confirmed["can_publish"]
+        assert client.post(f"{url}/publish", params={"expected_version": published_version}, headers=headers).status_code == 409
+
+        service.update_timetable(school.id, timetable.id, TimetableUpdate(name="Revised timetable"), school_actor.id)
+        latest = client.get(f"{url}/publish-diff", headers=headers).json()
+        assert latest["published_version"] == published_version
+        assert latest["current_version"] > published_version
+        assert latest["can_publish"]
+        assert latest["affected_teachers_count"] == 0
+        replacement = client.post(f"{url}/publish", params={"expected_version": latest["current_version"]}, headers=headers)
+        assert replacement.status_code == 200
+        assert replacement.json()["version"] == latest["next_version"]
+
+        other = service.duplicate_timetable(school.id, timetable.id, school_actor.id)
+        service.publish_timetable(school.id, other.id, school_actor.id, other.version)
+        republished = client.post(f"{url}/publish", params={"expected_version": latest["next_version"]}, headers=headers)
+        assert republished.status_code == 200
+        assert service.published_timetable(school.id)["id"] == timetable.id
     finally:
         app.dependency_overrides.clear()
         client.close()

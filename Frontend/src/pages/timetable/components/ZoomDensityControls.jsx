@@ -3,11 +3,12 @@ import { cn } from "@/lib/utils"
 
 export function ZoomControls({
   zoomLevel = 100,
+  minZoom = 60,
   onZoomChange,
   className = undefined,
 }) {
   const handleZoomOut = () => {
-    onZoomChange(Math.max(60, zoomLevel - 10))
+    onZoomChange(Math.max(minZoom, zoomLevel - 10))
   }
 
   const handleZoomIn = () => {
@@ -28,7 +29,7 @@ export function ZoomControls({
       <button
         type="button"
         onClick={handleZoomOut}
-        disabled={zoomLevel <= 60}
+        disabled={zoomLevel <= minZoom}
         className="size-7 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/70 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40"
         aria-label="Zoom out"
         title="Zoom out"

@@ -1,5 +1,6 @@
 import { sectionDisplayName } from "@/lib/sectionNames"
 import { useState } from "react"
+import { useIsMutating } from "@tanstack/react-query"
 import {
   Send,
   AlertTriangle,
@@ -20,7 +21,7 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { useTimetablePublishDiff, usePublishTimetable } from "@/hooks/useTimetable"
+import { timetableKeys, useTimetablePublishDiff, usePublishTimetable } from "@/hooks/useTimetable"
 import { toast } from "sonner"
 
 export function PublishTimetableModal({
@@ -30,6 +31,7 @@ export function PublishTimetableModal({
   onPublished,
 }) {
   const [expandedTeacherId, setExpandedTeacherId] = useState(null)
+  const [unconfirmedVersion, setUnconfirmedVersion] = useState(null)
 
   const {
     data: diffData,
@@ -41,22 +43,56 @@ export function PublishTimetableModal({
   })
 
   const publishMutation = usePublishTimetable()
+  const isSavingDraft = useIsMutating({ mutationKey: timetableKeys.draftWrites() }) > 0
 
-  const hasConflicts = !isReviewFetching && !isDiffError && diffData && !diffData.can_publish
-  const canPublish = !isReviewFetching && !isDiffError && diffData?.can_publish
+  const hasConflicts = !isReviewFetching && !isDiffError && diffData?.conflict_count > 0
+  const alreadyPublished = diffData?.published_version != null &&
+    diffData.published_version === diffData.current_version && !diffData.can_publish && !diffData.conflict_count
+  const canPublish = !isSavingDraft && !isReviewFetching && !isDiffError && diffData?.can_publish
+  const isBusy = publishMutation.isPending || (unconfirmedVersion != null && isReviewFetching)
+
+  const checkPublication = async (expectedVersion) => {
+    setUnconfirmedVersion(expectedVersion)
+    const result = await refetchDiff()
+    if (result.isError || !result.data) {
+      toast.error("Could not confirm publication. Check the status before publishing again.")
+      return
+    }
+
+    setUnconfirmedVersion(null)
+    const latest = result.data
+    if (latest.published_version > expectedVersion) {
+      if (latest.current_version > latest.published_version) {
+        toast.success(`Version ${latest.published_version} was published. Review the newer draft edits to publish them.`)
+        return
+      }
+      toast.success(`Version ${latest.published_version} is published.`)
+      onPublished?.()
+      onClose?.()
+    } else if (latest.current_version !== expectedVersion) {
+      toast.info("The draft changed. Review the latest version before publishing.")
+    } else {
+      toast.info("Publication could not be confirmed yet. You can safely retry this version.")
+    }
+  }
 
   const handlePublish = async () => {
-    if (!timetable?.id || !diffData || !canPublish) return
+    if (!timetable?.id || !diffData || !canPublish || isBusy || unconfirmedVersion != null) return
+    const expectedVersion = diffData.current_version
 
     try {
-      const res = await publishMutation.mutateAsync({ timetableId: timetable.id, expectedVersion: diffData.current_version })
+      const res = await publishMutation.mutateAsync({ timetableId: timetable.id, expectedVersion })
       toast.success(
         res.message || `Timetable published successfully as Version ${res.version}!`
       )
       onPublished?.(res)
       onClose?.()
     } catch (err) {
-      if (err.status === 400 || err.status === 409) void refetchDiff()
+      if (err.status == null || err.status === 408 || err.status === 409 || err.status >= 500) {
+        await checkPublication(expectedVersion)
+        return
+      }
+      if (err.status === 400) void refetchDiff()
       const msg = err.message || "Failed to publish timetable."
       toast.error(msg)
     }
@@ -69,7 +105,7 @@ export function PublishTimetableModal({
   return (
     <Dialog
       isOpen={isOpen}
-      onOpenChange={(open) => !open && onClose?.()}
+      onOpenChange={(open) => !open && !isBusy && onClose?.()}
       className="sm:max-w-xl max-h-[90vh] flex flex-col p-0 gap-0 overflow-hidden [&>[data-slot=dialog]]:flex [&>[data-slot=dialog]]:flex-col [&>[data-slot=dialog]]:overflow-hidden [&>[data-slot=dialog]]:h-full [&>[data-slot=dialog]]:max-h-[90vh]"
     >
       {/* Header */}
@@ -82,7 +118,7 @@ export function PublishTimetableModal({
               <div>
                 <DialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
                   <span>Publish Timetable</span>
-                  {diffData && (
+                  {diffData && !alreadyPublished && (
                     <Badge variant="outline" className="text-xs font-semibold px-2 py-0.5 bg-primary/10 text-primary border-primary/30">
                       v{diffData.next_version}
                     </Badge>
@@ -99,7 +135,9 @@ export function PublishTimetableModal({
         {/* Content Body */}
         <div className="p-6 space-y-4 overflow-y-auto flex-1">
           {/* Active Conflict Blocker Banner */}
-          {hasConflicts ? (
+          {isSavingDraft ? (
+            <p role="status" className="text-sm text-muted-foreground">Waiting for draft edits to save…</p>
+          ) : hasConflicts ? (
             <div className="p-4 rounded-xl border border-destructive/40 bg-destructive/10 text-destructive space-y-3">
               <div className="flex items-start gap-3">
                 <ShieldAlert className="size-5 shrink-0 mt-0.5" />
@@ -134,10 +172,16 @@ export function PublishTimetableModal({
           ) : isDiffError ? (
             <div className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs flex items-center justify-between">
               <span>Could not check publication requirements.</span>
-              <Button size="xs" variant="outline" onPress={() => refetchDiff()}>
-                Retry
-              </Button>
+              {unconfirmedVersion == null && (
+                <Button size="xs" variant="outline" onPress={() => refetchDiff()}>
+                  Retry
+                </Button>
+              )}
             </div>
+          ) : alreadyPublished ? (
+            <p className="text-sm text-muted-foreground">
+              Version {diffData.published_version} is already live. There are no new draft edits to publish.
+            </p>
           ) : (
             <>
               {/* Publication Info Banner */}
@@ -198,7 +242,7 @@ export function PublishTimetableModal({
 
                 {(!diffData?.affected_teachers || diffData.affected_teachers.length === 0) ? (
                   <div className="py-6 text-center text-xs text-muted-foreground border border-dashed border-border/80 rounded-xl">
-                    No schedule changes detected compared to the published snapshot.
+                    No faculty schedule changes detected. Other draft edits can still be published.
                   </div>
                 ) : (
                   <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
@@ -293,13 +337,18 @@ export function PublishTimetableModal({
             type="button"
             variant="outline"
             size="default"
-            onClick={onClose}
+            onPress={onClose}
+            isDisabled={isBusy}
             className="h-9 px-4 text-xs font-semibold cursor-pointer"
           >
             Cancel
           </Button>
 
-          {hasConflicts ? (
+          {unconfirmedVersion != null ? (
+            <Button type="button" onPress={() => checkPublication(unconfirmedVersion)} isDisabled={isBusy}>
+              {isReviewFetching ? "Checking publication status…" : "Check publication status"}
+            </Button>
+          ) : hasConflicts ? (
             <Button
               type="button"
               variant="destructive"
@@ -316,7 +365,7 @@ export function PublishTimetableModal({
               variant="default"
               size="default"
               onPress={handlePublish}
-              isDisabled={publishMutation.isPending || !canPublish}
+              isDisabled={isBusy || !canPublish}
               className="h-9 px-5 text-xs font-bold gap-2 cursor-pointer shadow-xs bg-primary hover:bg-primary/90 text-primary-foreground"
             >
               {publishMutation.isPending ? (
@@ -327,7 +376,7 @@ export function PublishTimetableModal({
               ) : (
                 <>
                   <Send className="size-4" />
-                  <span>Publish & Notify Faculty</span>
+                  <span>{alreadyPublished ? "Already Published" : "Publish & Notify Faculty"}</span>
                 </>
               )}
             </Button>

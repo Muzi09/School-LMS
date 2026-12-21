@@ -30,7 +30,6 @@ const SchoolSetupWizard = lazyNamed(() => import("@/pages/principal/SchoolSetupW
 const StaffAccountSetup = lazyNamed(() => import("@/pages/staff/StaffAccountSetup"), "StaffAccountSetup")
 const StaffAccess = lazy(() => import("@/pages/principal/StaffAccess"))
 const StaffList = lazyNamed(() => import("@/pages/user-management/staff/StaffList"), "StaffList")
-const StudentList = lazyNamed(() => import("@/pages/user-management/students/StudentList"), "StudentList")
 const ChatPage = lazyNamed(() => import("@/pages/chat/ChatPage"), "ChatPage")
 const TimeTable = lazyNamed(() => import("@/pages/timetable/TimeTable"), "TimeTable")
 const ManageSchool = lazyNamed(() => import("@/pages/school-management/ManageSchool"), "ManageSchool")
@@ -86,9 +85,6 @@ export function App() {
                     <Route element={<PermissionRoute permission={Permission.MANAGE_STAFF} redirectTo="/" />}>
                       <Route path="staff" element={<StaffList />} />
                       <Route path="manage-staff" element={<Navigate to="/staff" replace />} />
-                    </Route>
-                    <Route element={<PermissionRoute permission={Permission.VIEW_STUDENT} redirectTo="/" />}>
-                      <Route path="students" element={<StudentList />} />
                     </Route>
                     <Route element={<PermissionRoute permission={Permission.MANAGE_SCHOOL} redirectTo="/" />}>
                       <Route path="staff-access" element={<StaffAccess />} />

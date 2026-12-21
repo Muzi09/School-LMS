@@ -49,6 +49,7 @@ export const timetableKeys = {
   activeTimetable: () => ["timetable", "active"],
   setups: (timetableId) => ["timetable", "setups", timetableId],
   publishDiff: () => ["timetable", "publish-diff"],
+  draftWrites: () => ["timetable", "draft-write"],
   classWise: (timetableId, wingId) => ["timetable", "class-wise", timetableId || "active", wingId || "all"],
 }
 
@@ -260,6 +261,7 @@ export function useSetups(timetableId, options = {}) {
 export function useBatchSaveSetups() {
   const queryClient = useQueryClient()
   return useMutation({
+    mutationKey: timetableKeys.draftWrites(),
     mutationFn: batchSaveSetupsApi,
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: timetableKeys.setups(variables.timetable_id) })
@@ -500,7 +502,7 @@ function applyOptimisticDelete(oldData, /** @type {{ entryId: string, sectionId?
 export function useBulkAssignSlot() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationKey: ["bulk-assign-slot"],
+    mutationKey: [...timetableKeys.draftWrites(), "bulk-assign-slot"],
     mutationFn: (/** @type {Parameters<typeof bulkAssignSlotApi>[0] & { target_count?: number, _optimisticSubject?: object, _optimisticTeacher?: object }} */ payload) => bulkAssignSlotApi(payload),
     onMutate: async (payload) => {
       await queryClient.cancelQueries({ queryKey: ["timetable", "class-wise"] })
@@ -527,7 +529,7 @@ export function useBulkAssignSlot() {
     },
     onSettled: () => {
       // Reconcile once after the final mutation, including when it fails.
-      if (queryClient.isMutating({ mutationKey: ["bulk-assign-slot"] }) <= 1) {
+      if (queryClient.isMutating({ mutationKey: [...timetableKeys.draftWrites(), "bulk-assign-slot"] }) <= 1) {
         queryClient.invalidateQueries({ queryKey: ["timetable", "class-wise"] })
         queryClient.invalidateQueries({ queryKey: timetableKeys.publishDiff() })
       }
@@ -543,6 +545,7 @@ export function useCreateTimetableEntry() {
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: timetableKeys.draftWrites(),
     mutationFn: createTimetableEntryApi,
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: timetableKeys.grid(variables.section_id), refetchType: "none" })
@@ -558,6 +561,7 @@ export function useUpdateTimetableEntry() {
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: timetableKeys.draftWrites(),
     mutationFn: (/** @type {{ entryId: string, payload: Record<string, unknown>, sectionId?: string }} */ { entryId, payload }) => updateTimetableEntryApi(entryId, payload),
     onSuccess: (_, variables) => {
       if (variables?.sectionId) {
@@ -575,6 +579,7 @@ export function useDeleteTimetableEntry() {
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: timetableKeys.draftWrites(),
     mutationFn: (/** @type {{ entryId: string, sectionId?: string }} */ { entryId }) => deleteTimetableEntryApi(entryId),
     onMutate: async (variables) => {
       await queryClient.cancelQueries({ queryKey: ["timetable", "class-wise"] })
@@ -650,5 +655,9 @@ export function useExportTimetableExcel() {
 
 export function useMoveLesson() {
   const client = useQueryClient()
-  return useMutation({ mutationFn: moveLessonApi, onSuccess: () => client.invalidateQueries({ queryKey: ["timetable"] }) })
+  return useMutation({
+    mutationKey: timetableKeys.draftWrites(),
+    mutationFn: moveLessonApi,
+    onSuccess: () => client.invalidateQueries({ queryKey: timetableKeys.all }),
+  })
 }

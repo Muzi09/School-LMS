@@ -14,10 +14,10 @@ test("returns the response body and preserves browser credential handling", asyn
     statusText: "OK",
   }))
 
-  await expect(apiClient.get("/students/fixture", { adapter })).resolves.toEqual(body)
+  await expect(apiClient.get("/staff/fixture", { adapter })).resolves.toEqual(body)
   expect(adapter).toHaveBeenCalledWith(expect.objectContaining({
     method: "get",
-    url: "/students/fixture",
+    url: "/staff/fixture",
     withCredentials: true,
   }))
 })
@@ -35,7 +35,7 @@ test("retains error details and reports an expired authenticated session", async
   }
   window.addEventListener("lms-session-expired", expired)
   try {
-    await expect(apiClient.get("/students", { adapter })).rejects.toEqual(expect.objectContaining({
+    await expect(apiClient.get("/staff", { adapter })).rejects.toEqual(expect.objectContaining({
       name: "ApiError",
       message: "The session expired.",
       status: 401,

@@ -354,6 +354,7 @@ function TimetableEditor() {
         timetables={timetables}
         selectedTimetable={currentTimetable}
         selectedTimetableId={selectedTimetableId}
+        publicationReview={readiness.data}
         onSelectTimetable={handleSelectTimetable}
         onCreateNewTimetable={canManage ? () => setIsCreateTimetableOpen(true) : undefined}
         wings={wingsData}

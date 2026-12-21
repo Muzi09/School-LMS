@@ -1,0 +1,338 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e9]:
+      - heading "Live timetable" [level=1] [ref=e10]
+      - text: Bell groups · Sample data
+    - searchbox "Search school" [ref=e16]
+    - generic [ref=e17]:
+      - button "View" [ref=e18] [cursor=pointer]
+      - button "Toggle theme" [ref=e22] [cursor=pointer]
+      - button "Full screen" [ref=e25] [cursor=pointer]
+  - main [ref=e31]:
+    - region "Schedule navigation" [ref=e32]:
+      - generic [ref=e33]:
+        - generic [ref=e34]:
+          - generic [ref=e35]: Live
+          - generic [ref=e37]: Tue · 10:26 IST
+        - generic [ref=e38]:
+          - button "Mon" [ref=e39] [cursor=pointer]
+          - button "Tue" [pressed] [ref=e40] [cursor=pointer]
+          - button "Wed" [ref=e41] [cursor=pointer]
+          - button "Thu" [ref=e42] [cursor=pointer]
+          - button "Fri" [ref=e43] [cursor=pointer]
+          - button "Sat" [ref=e44] [cursor=pointer]
+        - button "Arrange cards" [ref=e45] [cursor=pointer]
+    - generic [ref=e48]:
+      - generic [ref=e49]:
+        - generic [ref=e50]:
+          - generic [ref=e51]:
+            - button "Early years 6 sections" [expanded] [ref=e52] [cursor=pointer]:
+              - generic [ref=e55]:
+                - text: Early years
+                - generic [ref=e56]: 6 sections
+            - button "Hide Early years" [ref=e57] [cursor=pointer]
+          - group "Early years" [ref=e60]:
+            - button "08:30–09:05 · Early years · P1" [ref=e61] [cursor=pointer]:
+              - time: 08:30
+              - text: P1
+              - generic [ref=e62]: 35m
+            - button "09:05–09:40 · Early years · P2" [ref=e63] [cursor=pointer]:
+              - time: 09:05
+              - text: P2
+              - generic [ref=e64]: 35m
+            - button "09:40–10:15 · Early years · P3" [ref=e65] [cursor=pointer]:
+              - time: 09:40
+              - text: P3
+              - generic [ref=e66]: 35m
+            - button "10:15–10:45 · Early years · P4" [pressed] [ref=e67] [cursor=pointer]:
+              - time: 10:15
+              - text: P4
+              - generic [ref=e68]: 30m
+            - button "10:45–11:05 · Early years · Break" [ref=e69] [cursor=pointer]:
+              - time: 10:45
+              - text: Break
+              - generic [ref=e70]: 20m
+            - button "11:05–11:30 · Early years · P5" [ref=e71] [cursor=pointer]:
+              - time: 11:05
+              - text: P5
+              - generic [ref=e72]: 25m
+              - time: 11:30
+        - generic [ref=e73]:
+          - generic [ref=e74]:
+            - generic "Pre-primary · Early years" [ref=e75]:
+              - generic [ref=e76]: Nursery A
+              - generic [ref=e77]: Music
+              - generic [ref=e78]: Meera Kapoor
+              - generic [ref=e79]: "101"
+            - generic "Pre-primary · Early years" [ref=e83]:
+              - generic [ref=e84]: Nursery B
+              - generic [ref=e85]: Stories
+              - generic [ref=e86]: Ananya Sen
+              - generic [ref=e87]: "102"
+          - generic [ref=e91]:
+            - generic "Pre-primary · Early years" [ref=e92]:
+              - generic [ref=e93]: Lower KG A
+              - generic [ref=e94]: Rhymes
+              - generic [ref=e95]: Mohammad Abdul Rahman
+              - generic [ref=e96]: "103"
+            - generic "Pre-primary · Early years" [ref=e100]:
+              - generic [ref=e101]: Lower KG B
+              - generic [ref=e102]: Art
+              - generic [ref=e103]: Teacher needed
+              - generic [ref=e104]: "104"
+              - button "Assign" [ref=e108] [cursor=pointer]
+          - generic [ref=e109]:
+            - generic "Pre-primary · Early years" [ref=e110]:
+              - generic [ref=e111]: Upper KG A
+              - generic [ref=e112]: Play
+              - generic [ref=e113]: Rajesh Tiwari
+              - generic [ref=e114]: "105"
+            - generic "Pre-primary · Early years" [ref=e118]:
+              - generic [ref=e119]: Upper KG B
+              - generic [ref=e120]: English
+              - generic [ref=e121]: Pooja Roy
+              - generic [ref=e122]: "106"
+      - generic [ref=e126]:
+        - generic [ref=e127]:
+          - generic [ref=e128]:
+            - button "Primary 10 sections" [expanded] [ref=e129] [cursor=pointer]:
+              - generic [ref=e132]:
+                - text: Primary
+                - generic [ref=e133]: 10 sections
+            - button "Hide Primary" [ref=e134] [cursor=pointer]
+          - group "Primary" [ref=e137]:
+            - button "08:00–08:40 · Primary · P1" [ref=e138] [cursor=pointer]:
+              - time: 08:00
+              - text: P1
+              - generic [ref=e139]: 40m
+            - button "08:40–09:20 · Primary · P2" [ref=e140] [cursor=pointer]:
+              - time: 08:40
+              - text: P2
+              - generic [ref=e141]: 40m
+            - button "09:20–10:00 · Primary · P3" [ref=e142] [cursor=pointer]:
+              - time: 09:20
+              - text: P3
+              - generic [ref=e143]: 40m
+            - button "10:00–10:35 · Primary · Break" [pressed] [ref=e144] [cursor=pointer]:
+              - time: 10:00
+              - text: Break
+              - generic [ref=e145]: 35m
+            - button "10:35–11:15 · Primary · P4" [ref=e146] [cursor=pointer]:
+              - time: 10:35
+              - text: P4
+              - generic [ref=e147]: 40m
+            - button "11:15–11:55 · Primary · P5" [ref=e148] [cursor=pointer]:
+              - time: 11:15
+              - text: P5
+              - generic [ref=e149]: 40m
+            - button "11:55–12:35 · Primary · P6" [ref=e150] [cursor=pointer]:
+              - time: 11:55
+              - text: P6
+              - generic [ref=e151]: 40m
+            - button "12:35–13:15 · Primary · P7" [ref=e152] [cursor=pointer]:
+              - time: 12:35
+              - text: P7
+              - generic [ref=e153]: 40m
+              - time: 13:15
+        - generic [ref=e154]: 10 sections · Break until 10:35
+      - generic [ref=e157]:
+        - generic [ref=e158]:
+          - generic [ref=e159]:
+            - button "Regular +2 15 sections" [expanded] [ref=e160] [cursor=pointer]:
+              - generic [ref=e163]:
+                - text: Regular +2
+                - generic [ref=e164]: 15 sections
+            - button "Hide Regular +2" [ref=e165] [cursor=pointer]
+          - group "Regular + Secondary + Extended" [ref=e168]:
+            - button "08:15–09:00 · Extended · Early" [ref=e169] [cursor=pointer]:
+              - time: 08:15
+              - text: Early
+              - generic [ref=e170]: 45m
+            - button "09:00–09:45 · Regular · P1 / Secondary · P1 / Extended · P2" [ref=e171] [cursor=pointer]:
+              - time: 09:00
+              - text: P1
+              - generic [ref=e172]: 45m
+            - button "09:45–10:30 · Regular · P2 / Secondary · P2 / Extended · P3" [pressed] [ref=e173] [cursor=pointer]:
+              - time: 09:45
+              - text: P2
+              - generic [ref=e174]: 45m
+            - button "10:30–11:15 · Regular · P3 / Secondary · Break / Extended · P4" [ref=e175] [cursor=pointer]:
+              - time: 10:30
+              - text: P3/Break
+              - generic [ref=e176]: 45m
+            - button "11:15–11:35 · Regular · Break / Secondary · P3 / Extended · Break" [ref=e177] [cursor=pointer]:
+              - time: 11:15
+              - text: Break/P3
+              - generic [ref=e178]: 20m
+            - button "11:35–12:20 · Regular · P4 / Secondary · P4 / Extended · P5" [ref=e179] [cursor=pointer]:
+              - time: 11:35
+              - text: P4
+              - generic [ref=e180]: 45m
+            - button "12:20–13:05 · Regular · P5 / Secondary · P5 / Extended · P6" [ref=e181] [cursor=pointer]:
+              - time: 12:20
+              - text: P5
+              - generic [ref=e182]: 45m
+            - button "13:05–13:50 · Regular · P6 / Secondary · P6 / Extended · P7" [ref=e183] [cursor=pointer]:
+              - time: 13:05
+              - text: P6
+              - generic [ref=e184]: 45m
+            - button "13:50–14:35 · Regular · P7 / Secondary · P7 / Extended · P8" [ref=e185] [cursor=pointer]:
+              - time: 13:50
+              - text: P7
+              - generic [ref=e186]: 45m
+            - button "14:35–15:20 · Regular · P8 / Secondary · P8 / Extended · P9" [ref=e187] [cursor=pointer]:
+              - time: 14:35
+              - text: P8
+              - generic [ref=e188]: 45m
+            - button "15:20–16:05 · Extended · Late" [ref=e189] [cursor=pointer]:
+              - time: 15:20
+              - text: Late
+              - generic [ref=e190]: 45m
+              - time: 16:05
+        - generic [ref=e191]:
+          - generic [ref=e192]:
+            - generic "Middle · Regular" [ref=e193]:
+              - generic [ref=e194]: 6A
+              - generic [ref=e195]: Computer Science
+              - generic [ref=e196]: Priyanka Das
+              - generic [ref=e197]: Lab 2
+            - generic "Middle · Regular" [ref=e201]:
+              - generic [ref=e202]: 6B
+              - generic [ref=e203]: Hindi
+              - generic [ref=e204]: Ayesha Khan
+              - generic [ref=e205]: "318"
+            - generic "Middle · Regular" [ref=e209]:
+              - generic [ref=e210]: 6C
+              - generic [ref=e211]: Geography
+              - generic [ref=e212]: Rahul Sharma
+              - generic [ref=e213]: "319"
+          - generic [ref=e217]:
+            - generic "Middle · Regular" [ref=e218]:
+              - generic [ref=e219]: 7A
+              - generic [ref=e220]: Art
+              - generic [ref=e221]: Rahul Saxena
+              - generic [ref=e222]: "320"
+            - generic "Middle · Regular" [ref=e226]:
+              - generic [ref=e227]: 7B
+              - generic [ref=e228]: Biology
+              - generic [ref=e229]: Kiran Nair
+              - generic [ref=e230]: "321"
+            - generic "Middle · Regular" [ref=e234]:
+              - generic [ref=e235]: 7C
+              - generic [ref=e236]: Physics
+              - generic [ref=e237]: Suman Pandey
+              - generic [ref=e238]: "322"
+          - generic [ref=e242]:
+            - generic "Middle · Extended" [ref=e243]:
+              - generic [ref=e244]: 8A
+              - generic [ref=e245]: English
+              - generic [ref=e246]: Ishita Roy
+              - generic [ref=e247]: "323"
+            - generic "Middle · Extended" [ref=e251]:
+              - generic [ref=e252]: 8B
+              - generic [ref=e253]: Science
+              - generic [ref=e254]: Sakshi Gupta
+              - generic [ref=e255]: "324"
+            - generic "Middle · Extended" [ref=e259]:
+              - generic [ref=e260]: 8C
+              - generic [ref=e261]: Mathematics
+              - generic [ref=e262]: Aman Sharma
+              - generic [ref=e263]: "325"
+          - generic [ref=e267]:
+            - generic "Secondary · Secondary" [ref=e268]:
+              - generic [ref=e269]: 9A
+              - generic [ref=e270]: Mathematics
+              - generic [ref=e271]: Priya Verma
+              - generic [ref=e272]: "426"
+            - generic "Secondary · Secondary" [ref=e276]:
+              - generic [ref=e277]: 9B
+              - generic [ref=e278]: Social Science
+              - generic [ref=e279]: Devika Reddy
+              - generic [ref=e280]: "427"
+            - generic "Secondary · Secondary" [ref=e284]:
+              - generic [ref=e285]: 9C
+              - generic [ref=e286]: Physical Education
+              - generic [ref=e287]: Amrita Rao
+              - generic [ref=e288]: Field
+          - generic [ref=e292]:
+            - generic "Secondary · Secondary" [ref=e293]:
+              - generic [ref=e294]: 10A
+              - generic [ref=e295]: Computer Science
+              - generic [ref=e296]: Teacher needed
+              - generic [ref=e297]: Lab 2
+              - button "Assign" [ref=e301] [cursor=pointer]
+            - generic "Secondary · Secondary" [ref=e302]:
+              - generic [ref=e303]: 10B
+              - generic [ref=e304]: Hindi
+              - generic [ref=e305]: Sameer Ali
+              - generic [ref=e306]: "430"
+            - generic "Secondary · Secondary" [ref=e310]:
+              - generic [ref=e311]: 10C
+              - generic [ref=e312]: Geography
+              - generic [ref=e313]: Arjun Mehta
+              - generic [ref=e314]: "431"
+      - generic [ref=e318]:
+        - generic [ref=e319]:
+          - generic [ref=e320]:
+            - button "Senior 5 sections" [expanded] [ref=e321] [cursor=pointer]:
+              - generic [ref=e324]:
+                - text: Senior
+                - generic [ref=e325]: 5 sections
+            - button "Hide Senior" [ref=e326] [cursor=pointer]
+          - group "Senior" [ref=e329]:
+            - button "11:00–11:45 · Senior · P1" [ref=e330] [cursor=pointer]:
+              - time: 11:00
+              - text: P1
+              - generic [ref=e331]: 45m
+            - button "11:45–12:30 · Senior · P2" [ref=e332] [cursor=pointer]:
+              - time: 11:45
+              - text: P2
+              - generic [ref=e333]: 45m
+            - button "12:30–13:15 · Senior · P3" [ref=e334] [cursor=pointer]:
+              - time: 12:30
+              - text: P3
+              - generic [ref=e335]: 45m
+            - button "13:15–13:45 · Senior · Break" [ref=e336] [cursor=pointer]:
+              - time: 13:15
+              - text: Break
+              - generic [ref=e337]: 30m
+            - button "13:45–14:30 · Senior · P4" [ref=e338] [cursor=pointer]:
+              - time: 13:45
+              - text: P4
+              - generic [ref=e339]: 45m
+            - button "14:30–15:15 · Senior · P5" [ref=e340] [cursor=pointer]:
+              - time: 14:30
+              - text: P5
+              - generic [ref=e341]: 45m
+            - button "15:15–16:00 · Senior · P6" [ref=e342] [cursor=pointer]:
+              - time: 15:15
+              - text: P6
+              - generic [ref=e343]: 45m
+            - button "16:00–16:30 · Senior · P7" [ref=e344] [cursor=pointer]:
+              - time: 16:00
+              - text: P7
+              - generic [ref=e345]: 30m
+              - time: 16:30
+        - generic [ref=e346]:
+          - generic [ref=e347]:
+            - generic "Senior Secondary · Senior" [ref=e348]:
+              - generic [ref=e349]: 11 Science
+              - generic [ref=e350]: Starts at 11:00
+            - generic "Senior Secondary · Senior" [ref=e351]:
+              - generic [ref=e352]: 11 Commerce
+              - generic [ref=e353]: Starts at 11:00
+          - generic [ref=e354]:
+            - generic "Senior Secondary · Senior" [ref=e355]:
+              - generic [ref=e356]: 12 Science
+              - generic [ref=e357]: Starts at 11:00
+            - generic "Senior Secondary · Senior" [ref=e358]:
+              - generic [ref=e359]: 12 Commerce
+              - generic [ref=e360]: Starts at 11:00
+            - generic "Senior Secondary · Senior" [ref=e361]:
+              - generic [ref=e362]: 12 Humanities
+              - generic [ref=e363]: Starts at 11:00
+  - contentinfo [ref=e364]:
+    - strong [ref=e365]: 27 free now
+    - generic [ref=e366]: 22 wing-specific · 5 shared · Unique school total
+    - button "Needs attention · 2" [ref=e367] [cursor=pointer]
+    - button "Availability" [ref=e368] [cursor=pointer]

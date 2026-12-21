@@ -47,7 +47,7 @@ export function PrincipalRoute() {
   return <Outlet />
 }
 
-export function PermissionRoute({ permission, redirectTo = "/students" }) {
+export function PermissionRoute({ permission, redirectTo = "/" }) {
   const { user, isLoading } = useAuth()
 
   if (isLoading) {

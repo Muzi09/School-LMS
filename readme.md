@@ -1,5 +1,7 @@
 # School-LMS
 
+For web changes, start with the [web UI and UX standard](docs/web/UI_UX_PRINCIPLES.md) and complete the [review checklist](docs/web/UI_UX_CHECKLIST.md).
+
 ## Quick Start
 
 ### Start Frontend Server

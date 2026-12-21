@@ -1,56 +1,118 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
-import { Clock, RotateCcw } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Clock, EyeOff, Maximize, Minimize, RotateCcw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Dialog, DialogTitle } from "@/components/ui/dialog"
-import { compactClassSectionName } from "@/lib/sectionNames"
-import { DAY_ORDER } from "../bellTiming/validators"
-import { format12h } from "../bellTiming/timeUtils"
-import { interval } from "../lessonTime"
-import { dayPeriods, liveBoard, schoolClock } from "../liveBoard"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ALL_WEEKDAYS } from "../bellTiming/validators"
+import { clock } from "../lessonTime"
+import { liveBoard, schoolClock } from "../liveBoard"
 import { ZoomControls } from "./ZoomDensityControls"
+import { Available, Ruler, Sections } from "./LiveSections"
+import "./liveTimetable.css"
 
-const control = "rounded-lg border border-border bg-background px-2 py-1.5 text-sm"
-const dayLabel = day => day[0] + day.slice(1).toLowerCase()
+const shortDay = d => d.slice(0, 1) + d.slice(1, 3).toLowerCase()
+const emptyLayout = { order: [], hidden: [], vertical: false }
 
-function TeacherList({ title, teachers, limit = Infinity }) {
-  return <div className="min-w-0">
-    <p className="text-xs font-semibold text-muted-foreground">{title} · {teachers.length}</p>
-    <div className="mt-1 flex flex-wrap gap-1">{teachers.slice(0, limit).map(t =>
-      <span key={t.id} className="rounded-full border bg-background px-2 py-0.5 text-xs">{t.name}</span>)}</div>
-  </div>
+function readLayout(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || "null")
+    if (Array.isArray(value?.order) && Array.isArray(value?.hidden)) return value
+  } catch { /* Storage may be disabled. */ }
+  return emptyLayout
 }
 
-export function LiveBoardView({ data }) {
+function Arrange({ groups, layout, save, toggle, close }) {
+  const move = (from, to) => {
+    if (from < 0 || to < 0 || from >= groups.length || to >= groups.length) return
+    const order = groups.map(g => g.key)
+    order.splice(to, 0, ...order.splice(from, 1))
+    save({ order })
+  }
+  return <Dialog isOpen onOpenChange={open => { if (!open) close() }}>
+    <DialogTitle>Arrange cards</DialogTitle>
+    <p>Drag a row or use the arrows. Hiding cards does not change availability.</p>
+    <div className="max-h-[55vh] overflow-auto">{groups.map((g, i) =>
+      <div key={g.key} className="flex items-center gap-1 border-b py-2" draggable
+        onDragStart={e => e.dataTransfer.setData("text/plain", g.key)}
+        onDragOver={e => e.preventDefault()}
+        onDrop={e => { e.preventDefault(); move(groups.findIndex(x => x.key === e.dataTransfer.getData("text/plain")), i) }}>
+        <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{g.names}</span>
+        <Button variant="ghost" size="icon" aria-label={"Move up " + g.name} isDisabled={!i} onPress={() => move(i,i-1)}><ArrowUp/></Button>
+        <Button variant="ghost" size="icon" aria-label={"Move down " + g.name} isDisabled={i===groups.length-1} onPress={() => move(i,i+1)}><ArrowDown/></Button>
+        <Button variant="outline" onPress={() => toggle(g.key)}>{layout.hidden.includes(g.key) ? "Show" : "Hide"}</Button>
+      </div>)}</div>
+    <div className="flex justify-between"><Button variant="ghost" onPress={() => save({ order: [], hidden: [] })}>Reset layout</Button><Button onPress={close}>Done</Button></div>
+  </Dialog>
+}
+
+function BellCard({ group, board, select, hide, openTeacher, searching }) {
+  const [folded, fold] = useState(null)
+  const rows = group.rows
+  const finished = rows.every(r => !r.period && !r.next)
+  const opened = searching || !(folded ?? finished)
+  const rest = rows.every(r => r.period && !r.period.teaching && r.status === rows[0].status)
+  return <article className="liveBox">
+    <header className="cardRuler">
+      <div className="flex min-w-0 items-center">
+        <Button variant="ghost" className="liveCardName" aria-expanded={opened} title={group.names} onPress={() => fold(opened)}>
+          {opened ? <ChevronDown/> : <ChevronRight/>}
+          <span>{group.label}<small>{finished ? rows[0].status : rows.length + (rows.length===1 ? " section" : " sections")}</small></span>
+        </Button>
+        <Button variant="ghost" size="icon-sm" className="min-h-6 min-w-6" aria-label={"Hide " + group.name} onPress={hide}><EyeOff/></Button>
+      </div>
+      <Ruler group={group} board={board} select={select}/>
+    </header>
+    {opened && <>
+      {rest ? <p className="bg-muted p-2 text-[13px]">{rows[0].status} · {rows.length} sections · Ends at {clock(rows[0].period.z)}</p> : <Sections rows={rows}/>}
+      <Available rows={rows} board={board} openTeacher={openTeacher}/>
+    </>}
+  </article>
+}
+
+function WingBoard({ groups, board, select, openTeacher, data, focus, setFocus }) {
+  const current = groups.find(g => g.key === focus) || groups.find(g => g.rows.some(r => r.period?.teaching)) || groups[0]
+  const columns = data.wings.flatMap(w => groups.map(g => ({
+    w, g, rows: g.rows.filter(r => r.wingId === w.id),
+  })).filter(c => c.rows.length))
+  return <>
+    <Tabs className="liveBox min-w-0 gap-0" selectedKey={current.key} onSelectionChange={setFocus}>
+      <TabsList aria-label="Bell timings" className="max-w-full justify-start overflow-x-auto rounded-none">
+        {groups.map(g => <TabsTrigger key={g.key} id={g.key} className="min-h-6 flex-none rounded-md px-3 text-[13px]">{g.name}</TabsTrigger>)}
+      </TabsList>
+      {groups.map(g => <TabsContent key={g.key} id={g.key}><Ruler group={g} board={board} select={select}/></TabsContent>)}
+    </Tabs>
+    <div className="wingColumns">
+      {columns.map(({ w,g,rows }) => <article key={w.id + "/" + g.key} aria-label={w.name + " · " + g.names}
+        className={"liveBox wingColumn " + (g===current ? "selectedWing" : "mutedWing")}>
+        <Button className="wingHeading" variant="ghost" aria-pressed={g===current} onPress={() => setFocus(g.key)}>
+          <span>{w.name} ({rows.length})</span><small>{g.label}</small>
+        </Button>
+        <Sections vertical rows={rows}/>
+        <Available vertical rows={rows} board={board} openTeacher={openTeacher}/>
+      </article>)}
+    </div>
+  </>
+}
+
+export function LiveBoardView({ data, stale = false, scope = "local" }) {
   const [now, setNow] = useState(() => new Date())
-  const [inspection, setInspection] = useState(null)
+  const [inspection, inspect] = useState(null)
   const [zoom, setZoom] = useState(100)
-  const area = useRef(null)
-  const grid = useRef(null)
-  const [fit, setFit] = useState(1)
-  useLayoutEffect(() => {
-    const container = area.current
-    const board = grid.current
-    if (!container || !board) return
-    const resize = () => {
-      const previousZoom = board.style.zoom
-      board.style.zoom = "1"
-      const height = board.offsetHeight
-      board.style.zoom = previousZoom
-      if (height) setFit(Math.min(1, Math.max(1, container.clientHeight - 8) / height))
-    }
-    resize()
-    const observer = new ResizeObserver(resize)
-    observer.observe(container)
-    const content = new MutationObserver(resize)
-    content.observe(board, { childList: true, characterData: true, subtree: true })
-    return () => {
-      observer.disconnect()
-      content.disconnect()
-    }
-  }, [])
   const [search, setSearch] = useState("")
-  const [openWing, setOpenWing] = useState(null)
+  const [focus, setFocus] = useState(null)
+  const [arranging, arrange] = useState(false)
+  const [teacher, openTeacher] = useState(null)
+  const root = useRef(null)
+  const [full, setFull] = useState(false)
+  const storageKey = "live-layout/" + scope + "/" + data.id
+  const [layout, setLayout] = useState(() => readLayout(storageKey))
+  const save = patch => {
+    const next = { ...layout, ...patch }
+    setLayout(next)
+    try { localStorage.setItem(storageKey, JSON.stringify(next)) } catch { /* Keep the layout in memory. */ }
+  }
+  const toggle = key => save({ hidden: layout.hidden.includes(key) ? layout.hidden.filter(k => k!==key) : [...layout.hidden,key] })
   useEffect(() => {
     let timer
     const tick = () => {
@@ -58,85 +120,66 @@ export function LiveBoardView({ data }) {
       setNow(date)
       timer = setTimeout(tick, 60000 - date.getTime() % 60000)
     }
+    const sync = () => setFull(document.fullscreenElement === root.current)
+    document.addEventListener("fullscreenchange", sync)
     tick()
-    return () => clearTimeout(timer)
+    return () => { clearTimeout(timer); document.removeEventListener("fullscreenchange", sync) }
   }, [])
-  const clock = schoolClock(now)
-  const setup = data.setups.find(s => s.id === inspection?.setupId)
-  const day = setup ? inspection.day : clock.day
-  const periods = dayPeriods(setup, day)
-  const period = periods.find(p => p.id === inspection?.periodId) || periods[0]
-  const wings = liveBoard(data, day, clock.time, setup ? { setupId: setup.id, period } : null)
-  const opened = wings.find(w => w.id === openWing)
-  const pickSetup = (id, newDay = day) => {
-    const options = dayPeriods(data.setups.find(s => s.id === id), newDay)
-    const selected = options.find(p => p.start_time <= clock.time && clock.time < p.end_time) || options[0]
-    setInspection(id ? { setupId: id, day: newDay, periodId: selected?.id } : null)
-  }
+  const current = schoolClock(now)
+  const day = inspection?.day || current.day
+  const period = inspection?.period
+  const board = liveBoard(data, day, inspection?.time || current.time, period)
+  const select = p => inspect({ day, time: clock(p.a), period: p })
+  const rank = group => layout.order.includes(group.key) ? layout.order.indexOf(group.key) : Infinity
+  const groups = [...board.groups].sort((a,b) => rank(a)-rank(b))
   const term = search.trim().toLowerCase()
-  const match = (...values) => values.some(v => v?.toLowerCase().includes(term))
-  const mode = setup ? "Period inspection" : data.active && data.published ? "Live" : "Preview"
-  return <section className="flex min-h-0 flex-1 flex-col gap-2" aria-label="School timetable dashboard">
-    {!data.published && <p className="rounded-lg bg-muted px-3 py-2 text-sm">{data.version ? "Publish this timetable again to enable its live dashboard." : "Draft preview. Publish this timetable to enable its live dashboard."}</p>}
-    {data.published && !data.active && <p className="text-sm text-muted-foreground">Preview of an inactive published timetable.</p>}
-    <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-2">
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary"><Clock size={15}/>{mode}</span>
-      <span className="text-sm font-semibold tabular-nums">{dayLabel(day)} · {setup ? (period ? interval(period) : "No bell periods") : format12h(clock.time)} IST</span>
-      <select aria-label="Bell timeline" className={control} value={setup?.id || ""} onChange={e => pickSetup(e.target.value)}>
-        <option value="">All bell timings</option>{data.setups.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-      </select>
-      {setup && <>
-        <select aria-label="Inspection day" className={control} value={day} onChange={e => pickSetup(setup.id, e.target.value)}>
-          {DAY_ORDER.map(d => <option key={d} value={d}>{dayLabel(d)}</option>)}
-        </select>
-        <Button variant="outline" size="sm" onPress={() => setInspection(null)}><RotateCcw size={14}/>Snap Live</Button>
-      </>}
-      <Input type="search" aria-label="Filter sections, lessons or teachers" placeholder="Find section, subject, room or teacher…" value={search} onChange={e => setSearch(e.target.value)} className="w-72 max-w-full sm:ml-auto"/>
-      <ZoomControls zoomLevel={zoom} onZoomChange={setZoom}/>
+  const matches = value => String(value || "").toLowerCase().includes(term)
+  const visible = groups.filter(g => layout.vertical || !layout.hidden.includes(g.key))
+  const filtered = visible.map(g => ({ ...g, rows: g.rows.filter(r =>
+    !term || [r.name,r.wingName,r.status,...r.scheduled.flatMap(l => [l.subject,l.teacher,l.room])].some(matches)) }))
+    .filter(g => g.rows.length)
+  const free = term ? [...new Map(visible.flatMap(g => board.availability(g.rows).flatMap(b => b.people))
+    .filter(t => matches(t.name)).map(t => [t.id,t])).values()] : []
+  const mode = stale ? "Last loaded" : inspection || !data.published || !data.active ? "Preview" : "Live"
+  const hidden = groups.length-visible.length
+  const viewProps = { board, select, openTeacher }
+  return <section ref={root} className="liveBoard flex min-w-0 flex-col gap-2 bg-background" aria-label="School timetable dashboard">
+    {!data.published && <p>Draft preview. Publish this timetable to enable its live dashboard.</p>}
+    {data.published && !data.active && <p>Preview of an inactive published timetable.</p>}
+    {stale && <p role="status">Free in saved schedule only. Refresh to confirm availability.</p>}
+    <div className="liveToolbar flex flex-wrap items-center gap-2">
+      <div role="group" aria-label="Layout" className="flex rounded-lg border bg-card p-0.5">
+        {[false,true].map(v => <Button key={String(v)} variant={!!layout.vertical===v?"secondary":"ghost"} aria-pressed={!!layout.vertical===v}
+          onPress={() => save({vertical:v})}>{v?"Wing View":"Card View"}</Button>)}
+      </div>
+      <Input type="search" aria-label="Filter sections, lessons or teachers" placeholder="Class, teacher, subject or room" value={search} onChange={e=>setSearch(e.target.value)} className="min-w-0 flex-[1_1_14rem]"/>
+      <ZoomControls minZoom={100} zoomLevel={zoom} onZoomChange={setZoom}/>
+      {document.fullscreenEnabled && <Button variant="outline" size="icon" aria-label={full?"Exit full screen":"Full screen"}
+        onPress={() => full ? document.exitFullscreen() : root.current.requestFullscreen()}>{full?<Minimize/>:<Maximize/>}</Button>}
     </div>
-    {setup && periods.length > 0 && <div className="flex flex-wrap gap-1" aria-label="Periods">{periods.map(p =>
-      <Button key={p.id} variant={period?.id === p.id ? "default" : "outline"} aria-pressed={period?.id === p.id}
-        onPress={() => setInspection({ ...inspection, periodId: p.id })}>{p.label || "P" + p.period_number} · {interval(p)}</Button>)}</div>}
-    {!wings.length && <p>No wings configured.</p>}
-    <div ref={area} className="min-h-0 flex-1 overflow-auto">
-    <div ref={grid} style={{
-      zoom: fit * zoom / 100,
-      gridTemplateColumns: "repeat(" + Math.max(1, wings.length) + ", minmax(0, 1fr))",
-      minWidth: wings.length * 152,
-    }} className="grid items-stretch gap-1.5">
-      {wings.map(w => {
-        const local = w.local.filter(t => match(t.name, w.name))
-        const shared = w.shared.filter(t => match(t.name, w.name))
-        const sections = w.sections.filter(s => match(w.name, compactClassSectionName(s.class_name, s.name), s.status,
-          ...s.scheduled.flatMap(l => [l.teacher, l.subject, l.room])))
-        return <article key={w.id} className="min-w-0 overflow-hidden rounded-xl border bg-muted/40">
-          <header className="flex items-center justify-between gap-1 bg-muted px-2 py-1.5">
-            <h2 className="text-sm font-bold">{w.name}</h2><span className="shrink-0 text-xs">{w.sections.length} sections</span>
-          </header>
-          <div className="space-y-1 bg-card p-1">{sections.map(s =>
-            <div key={s.id} className={"grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-1 rounded-lg border bg-background px-1.5 py-1 text-xs " + (s.different ? "text-muted-foreground bg-muted/40" : "")}>
-              <strong className="max-w-20 truncate rounded-md bg-primary px-1.5 py-0.5 text-primary-foreground" title={compactClassSectionName(s.class_name, s.name)}>{compactClassSectionName(s.class_name, s.name)}</strong>
-              <div className="min-w-0">{s.status ? <span className={s.status === "Unassigned" ? "font-semibold text-amber-700 dark:text-amber-400" : ""}>{s.status}</span>
-                : s.scheduled.map((l, i) => <div key={i}><strong>{l.subject || "Lesson"}</strong> · {l.teacher || "Teacher unassigned"}{l.room && <span> · Room {l.room}</span>}</div>)}
-                {s.period && <p className="text-[10px] text-muted-foreground">{s.period.label} · {interval(s.period)}</p>}
-              </div>
-            </div>)}
-            {!sections.length && <p className="py-2 text-xs text-muted-foreground">{term ? "No matching sections" : "No sections"}</p>}
-          </div>
-          <footer className="space-y-2 border-t bg-muted/30 p-2">
-            <div className="flex items-center justify-between gap-2">
-              <strong className="text-xs">{setup ? "Free for period" : "Free now"} · {local.length + shared.length}</strong>
-              {w.inSession && <Button variant="ghost" size="xs" onPress={() => setOpenWing(w.id)}>View all</Button>}
-            </div>
-            {w.inSession ? <><TeacherList title="Wing teachers" teachers={local} limit={4}/><TeacherList title="Shared teachers" teachers={shared} limit={4}/></>
-              : <p className="text-xs text-muted-foreground">No active bell period</p>}
-          </footer>
-        </article>
-      })}
+    <div className="liveToolbar flex flex-wrap items-center gap-2 rounded-lg border bg-card p-1">
+      <span className={"liveState " + (mode==="Live"?"running":"")}><Clock size={14}/>{mode}</span>
+      <b className="tabular-nums">{shortDay(day)} · {clock(board.at)}{period && "–"+clock(period.z)} IST</b>
+      {inspection && <Button variant="outline" onPress={() => inspect(null)}><RotateCcw/>Return to live</Button>}
+      <div className="ml-auto flex flex-wrap" role="group" aria-label="Weekday">
+        {ALL_WEEKDAYS.map(d => <Button key={d} variant={day===d?"secondary":"ghost"} aria-pressed={day===d}
+          onPress={() => inspect({day:d,time:clock(board.at)})}>{shortDay(d)}</Button>)}
+      </div>
+      {!layout.vertical && !!groups.length && <Button variant="outline" onPress={()=>arrange(true)}>Arrange cards{hidden>0 && " · "+hidden+" hidden"}</Button>}
     </div>
+    {term && <p>{filtered.reduce((n,g)=>n+g.rows.length,0)} of {groups.reduce((n,g)=>n+g.rows.length,0)} sections</p>}
+    {free.length>0 && <p>Available · {free.map(t=>t.name).join(", ")}</p>}
+    <div className="liveContent" style={{zoom:zoom/100}}>
+      {!filtered.length ? <p role="status">{!groups.length ? "No classes scheduled for " + shortDay(day) + ". Choose another weekday." :
+        !visible.length ? "All cards hidden. Use Arrange cards to restore them." : "No matching sections"}</p> :
+        layout.vertical ? <WingBoard {...viewProps} groups={filtered} data={data} focus={focus} setFocus={setFocus}/> :
+        filtered.map(g => <BellCard key={g.key} {...viewProps} group={g} searching={!!term} hide={()=>toggle(g.key)}/>)}
     </div>
-    {opened && <Dialog isOpen onOpenChange={v => { if (!v) setOpenWing(null) }}><DialogTitle>Free teachers · {opened.name}</DialogTitle>
-      <div className="max-h-[65vh] space-y-4 overflow-auto"><TeacherList title="Wing teachers" teachers={opened.local}/><TeacherList title="Shared teachers" teachers={opened.shared}/></div>
+    {arranging && <Arrange groups={groups} layout={layout} save={save} toggle={toggle} close={()=>arrange(false)}/>}
+    {teacher && <Dialog isOpen onOpenChange={v=>{if(!v)openTeacher(null)}}>
+      <DialogTitle>{teacher.name}</DialogTitle>
+      <p>Wings · {teacher.wings.length?data.wings.filter(w=>teacher.wings.includes(w.id)).map(w=>w.name).join(", "):"All wings"}</p>
+      <p>{[...new Set(data.lessons.filter(l=>l.teacher_id===teacher.id).map(l=>l.subject).filter(Boolean))].join(", ")}</p>
     </Dialog>}
   </section>
 }

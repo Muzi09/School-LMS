@@ -21,6 +21,7 @@ export function TimetableHeader({
   timetables = [],
   selectedTimetable = null,
   selectedTimetableId,
+  publicationReview = undefined,
   onSelectTimetable,
   onCreateNewTimetable,
 
@@ -50,6 +51,10 @@ export function TimetableHeader({
   onZoomChange,
   className = undefined,
 }) {
+  const publishedVersion = publicationReview?.published_version
+  const draftVersion = publicationReview?.current_version ?? selectedTimetable?.version ?? 1
+  const hasNewDraft = publishedVersion != null && draftVersion > publishedVersion
+
   return (
     <header
       className={cn(
@@ -72,19 +77,19 @@ export function TimetableHeader({
           {/* Timetable Status Badge */}
           {selectedTimetable && (
             <div className="hidden md:flex items-center">
-              {selectedTimetable.status === "PUBLISHED" ? (
+              {selectedTimetable.status === "PUBLISHED" && !hasNewDraft ? (
                 <Badge
                   variant="outline"
                   className="bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border-emerald-500/30 text-[11px] font-bold px-2 py-0.5 rounded-lg whitespace-nowrap"
                 >
-                  v{selectedTimetable.version || 1} Published
+                  {publishedVersion == null ? "Published" : `v${publishedVersion} Published`}
                 </Badge>
               ) : (
                 <Badge
                   variant="outline"
                   className="bg-muted text-muted-foreground border-border text-[11px] font-semibold px-2 py-0.5 rounded-lg whitespace-nowrap"
                 >
-                  Draft v{selectedTimetable.version || 1}
+                  Draft v{draftVersion}{hasNewDraft && ` · Published v${publishedVersion}`}
                 </Badge>
               )}
             </div>

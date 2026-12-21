@@ -195,6 +195,7 @@ class AffectedTeacherDiff(BaseModel):
 class TimetablePublishDiffResponse(BaseModel):
     timetable_id: UUID
     current_version: int
+    published_version: Optional[int] = None
     next_version: int
     status: str
     can_publish: bool

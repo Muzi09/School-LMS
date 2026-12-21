@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bell groups · Live timetable</title>
+<style>
+*{box-sizing:border-box}body{--bg:#f3f6fb;--card:white;--soft:#f6f8fc;--ink:#17233a;--mut:#50627b;--line:#dfe5ef;--accent:#4338ca;--tint:#eeedff;--green:#067454;--mint:#dff7ec;--warn:#a04b02;--cream:#fff4dd;--blue:#18589b;--sky:#e8f3ff;background:var(--bg);color:var(--ink);font:14px/1.4 Inter,"Segoe UI",sans-serif;margin:0;--row:8px}
+body.dark{color-scheme:dark;--bg:#101522;--card:#191f2f;--soft:#20283a;--ink:#f3f6ff;--mut:#bcc9df;--line:#34405a;--accent:#b7b4ff;--tint:#343258;--mint:#153c37;--green:#77e4ba;--cream:#432f1f;--warn:#ffbf6b;--sky:#18344e;--blue:#90c6ff}
+body.roomy{--row:14px}body.display{font-size:17px;--row:13px}
+h1,h2,h3,p{margin:0}h1{font-size:20px;letter-spacing:-.65px}h2{font-size:16px}h3{font-size:14px}small,.small{font-size:12px;color:var(--mut)}button,input,select{font:inherit;color:inherit;border-radius:9px;border:1px solid var(--line);background:var(--card);min-height:36px;max-width:100%;padding:6px 10px;min-width:0}button,select,summary{cursor:pointer}button,.flex{display:flex;gap:7px;align-items:center;justify-content:center}button{font-weight:600}button:hover,summary:hover{background:var(--tint);color:var(--accent)}button:disabled{opacity:.55;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}svg{height:17px;width:17px;flex:none;vertical-align:middle}button.icon{padding:8px;min-width:36px}.primary,button[aria-pressed=true]{background:#4943d6;border-color:#4943d6;color:white}.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.push{margin-left:auto}.spread{justify-content:space-between}.top{padding:13px 1.35vw;background:var(--card);border-bottom:1px solid var(--line)}.brand{background:#4742ca;color:white;border-radius:11px;width:40px;height:40px}.brand svg{width:23px;height:23px}.search{flex:1 1 200px;max-width:410px;margin-left:auto;background:var(--soft);padding-left:10px;border-radius:9px;color:var(--mut)}.search input{width:100%;background:transparent;border:none;color:var(--ink)}main{padding:14px 1.35vw;max-width:2400px;margin:auto}.panel,article,dialog{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 5px #21326005}.panel{padding:12px}.tag{font-size:13px;font-weight:650;border-radius:7px;background:var(--mint);color:var(--green);padding:6px 9px}.dot{width:8px;height:8px;border-radius:50%;background:currentColor}.inspect .tag{background:var(--tint);color:var(--accent)}.inspect .panel{border-color:var(--accent)}#days{gap:2px;background:var(--soft);padding:3px;border-radius:9px}#days button{min-height:30px;padding:4px 9px;font-size:13px;border:none;background:transparent;color:var(--mut)}#days button.current{background:var(--card);box-shadow:0 1px 4px #19356722;color:var(--accent)}#days button.today{text-decoration:underline;text-underline-offset:4px}#strip{display:flex;overflow-x:auto;gap:6px;padding:3px;scrollbar-width:thin;flex:1;min-width:0}#strip button{flex:1 0 106px;display:block;line-height:1.3;position:relative;background:var(--soft)}#strip button.picked{background:#4943d6;border-color:#4943d6;color:white}#strip button.picked small{color:white}#strip button small{display:block;font-weight:400;margin-top:2px;font-variant-numeric:tabular-nums}#strip button.now:before{content:"";position:absolute;right:7px;top:7px;background:#13bf8f;width:8px;height:8px;border-radius:50%;border:1px solid white}.timeline{margin-top:9px;display:flex;align-items:center;gap:4px}.timeline .icon{border:none;min-width:26px;padding:4px}.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17.6em),1fr));gap:10px;align-items:start}.roomy .board,.display .board{grid-template-columns:repeat(auto-fit,minmax(min(100%,23em),1fr))}article{min-width:0;overflow-wrap:anywhere;overflow:hidden}article header{background:var(--soft);padding:10px 11px;border-top:3px solid var(--wing)}article header .bar{gap:5px}article header b{font-size:1.06em}.count{font-size:12px;color:var(--mut);font-weight:500}.link{border:none;background:transparent;color:var(--accent);min-height:27px;padding:3px;font-size:13px}.available{background:var(--mint);color:var(--green);padding:3px 7px;font-size:12px;border:none;min-height:26px}.group{background:var(--soft);font-size:13px;color:var(--mut);padding:7px 11px;border-bottom:1px solid var(--line);font-weight:600}.track{height:3px;background:var(--line);margin-top:6px;border-radius:4px}.track i{display:block;height:100%;background:var(--wing);border-radius:4px}.lesson{display:grid;grid-template-columns:auto 1fr;column-gap:9px;align-items:start;padding:var(--row) 10px;border-bottom:1px solid var(--line)}.class{background:color-mix(in srgb,var(--wing) 11%,var(--card));color:color-mix(in srgb,var(--wing) 72%,var(--ink));border-radius:6px;min-width:38px;max-width:85px;font-size:13px;text-align:center;font-weight:700;padding:3px 6px}.dark .class{color:var(--ink);background:color-mix(in srgb,var(--wing) 35%,var(--card))}.lesson .bar{gap:3px 6px}.teacher{color:var(--mut);margin-top:1px;font-size:.96em}.room{color:var(--mut);font-size:12px;display:inline-flex;gap:3px;align-items:center}.room svg{width:13px}.missing{background:var(--cream);color:var(--warn)}.missing button{background:var(--warn);color:var(--card);font-size:12px;min-height:28px;padding:3px 8px;border:0}.pause{background:var(--sky);color:var(--blue)}details.off{color:var(--mut);background:var(--soft)}summary{padding:12px;font-weight:600}.local{padding:10px 11px;background:var(--soft);font-size:13px}.local p{margin-top:5px;color:var(--mut)}.next{font-size:13px;margin-top:6px;border-left:2px solid var(--accent);padding-left:6px}.transition{margin-top:4px;font-size:12px;color:var(--accent)}dialog{color:var(--ink);padding:0;width:min(480px,100%);margin:auto 0 auto auto;height:100dvh;max-height:100dvh;max-width:100%;border-radius:16px 0 0 16px}dialog::backdrop{background:#0b173b60}dialog header{position:sticky;top:0;background:var(--card);padding:15px 18px;border-bottom:1px solid var(--line);z-index:2}#inside{padding:18px}#inside label{display:grid;gap:5px;margin:10px 0;font-weight:600}#inside label input,#inside select{width:100%;font-weight:400}.person{padding:13px 0;border-bottom:1px solid var(--line)}.person small{display:block;margin-top:4px}.person>div{flex:1}.hint{color:var(--mut);padding:10px;background:var(--soft);border-radius:9px;font-size:13px}.empty{grid-column:1/-1;text-align:center;padding:30px}.off .class{background:var(--line);color:var(--mut)}.compare{padding:9px 0;border-bottom:1px solid var(--line)}.compare span{display:inline-block;font-size:13px;margin:4px;padding:5px;background:var(--soft);border-radius:5px}#note{position:fixed;bottom:70px;background:var(--ink);color:var(--card);border-radius:10px;left:50%;transform:translateX(-50%);padding:10px 18px;z-index:4}#note:empty,[hidden]{display:none!important}.display .search,.display #days,.display .timeline,.display .top small{display:none}
+@media(max-width:850px){.top,main{padding-left:12px;padding-right:12px}.search{order:3;flex-basis:100%;max-width:none}#days{margin:0}.bar{gap:7px}.infoText{display:none}}
+@media(max-width:540px){#days{width:100%;justify-content:space-between}#days button{padding:4px 5px;flex:1}.brand,#full,.hideSmall{display:none}.panel{padding:9px}.top h1{font-size:18px}.top small{font-size:12px}.top .tools{gap:3px}.timeline{gap:0}.top .tools{margin-left:auto}.board{grid-template-columns:100%}#schedule{flex:1}.tag{font-size:12px}.top .tools button{padding:6px}}
+.names{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}.names span{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:3px 6px;max-width:100%}#strip{scrollbar-width:none}#strip::-webkit-scrollbar{display:none}#strip button.now:before{right:4px;top:4px}.lesson .teacher{font-size:1em}.lesson .class{max-width:76px}#strip button[aria-pressed=true]{color:white}#strip button{flex-basis:96px}#strip.clock button{flex-basis:68px}#strip.clock button.now{flex-basis:84px}#strip.clock button.now:before{top:3px}
+/* Bell selector and continuous timeline */
+main>.panel{padding:6px 10px 5px}
+#bellMenu{position:relative;max-width:100%}
+#schedule{font-size:14px;background:var(--soft);min-height:34px;max-width:100%;color:var(--ink)}
+#options{position:absolute;top:calc(100% + 5px);left:0;width:min(350px,calc(100vw - 48px));max-height:60vh;overflow:auto;z-index:6;padding:5px;box-shadow:0 8px 28px #17233a25}
+#options button{width:100%;display:block;text-align:left;background:transparent;border:none;color:var(--ink);overflow-wrap:anywhere}
+#options button:hover,#options button[aria-pressed=true]{background:var(--tint);color:var(--accent)}
+#options small{display:block;font-weight:400}
+#options .link{border-top:1px solid var(--line);color:var(--accent);padding:10px}
+#mode{font-variant-numeric:tabular-nums;font-size:13px;gap:6px}
+#mode button{font-size:13px;min-height:32px}
+#days button.today{text-decoration:none}
+#days button.today:not(.current){color:var(--green)}
+#days button.current{background:var(--tint)}
+.timeline{margin-top:3px}
+#strip{position:relative;gap:0;align-items:flex-start;padding:0 20px 1px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;scroll-snap-type:x proximity}
+#strip::-webkit-scrollbar{display:block;height:5px}
+#strip button{flex:1 0 83px;min-width:max-content;min-height:44px;padding:4px 0 17px;border:0;border-right:1px solid var(--line);border-radius:0;line-height:22px;font-size:13px;scroll-snap-align:center;background:linear-gradient(var(--soft) 29px,transparent 29px);color:var(--ink)}
+#strip button.rest{flex:.72 0 70px;background:linear-gradient(var(--sky) 29px,transparent 29px);color:var(--blue)}
+#strip button:hover,#strip button.now{background:linear-gradient(var(--mint) 29px,transparent 29px);color:var(--green)}
+#strip button.picked{background:linear-gradient(#4943d6 29px,transparent 29px);color:white}
+#strip button:focus-visible{outline-offset:-3px}
+#strip button.now:before{display:none}
+#strip .period{display:inline-block;padding:0 6px;white-space:nowrap}
+#strip .now .period:before{content:"";display:inline-block;vertical-align:middle;margin-right:4px;width:7px;height:7px;background:#13bf8f;border-radius:50%}
+#strip .length{font-weight:400;font-size:12px;margin-left:5px;opacity:.92}
+.edge{position:absolute;bottom:0;left:0;transform:translateX(-50%);font-weight:500;font-size:12px;line-height:15px;color:var(--mut);background:var(--card);padding:0 3px;white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none;z-index:1}
+.edge.end{left:100%}
+.elapsed{position:absolute;left:0;top:26px;height:3px;background:#10b981}
+#strip button.gap{margin-left:42px}
+#strip button:last-child{margin-right:3px}
+@media(max-width:1000px){#strip .length{display:none}#strip button,#strip button.rest{flex-basis:62px}}
+@media(max-width:540px){#mode{gap:4px}#mode .tag{padding:4px 6px}#strip{padding-inline:20px}#schedule{flex:auto}}
+
+#board{margin-top:8px;display:flex;flex-direction:column;align-items:stretch;gap:12px}
+#board .band{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;min-width:0}
+.bandhead{display:grid;grid-template-columns:110px minmax(0,1fr);background:var(--soft)}
+.bandtools{display:flex;align-items:flex-start;border-right:1px solid var(--line)}
+.bandtools button{padding:0;min-height:32px;color:var(--mut);background:transparent;border:none;border-radius:5px}
+.bandtools button:hover{color:var(--accent);background:var(--tint)}
+.bandtools .title{flex:1;gap:2px;padding-left:3px;text-align:left;justify-content:flex-start;font-size:12px;line-height:14px;color:var(--ink)}
+.bandtools .title span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bandtools .title small{display:block;font-size:11px;font-weight:400;color:var(--mut)}
+.bandtools .hidecard{width:22px;flex:none}
+.bandtools svg{width:13px;height:13px}
+.bandtools button:focus-visible{outline-offset:-2px}
+.sortrow{display:flex;align-items:center;gap:6px;padding:12px 0;cursor:grab;border-bottom:1px solid var(--line);font-size:14px}
+.sortrow:last-of-type{margin-bottom:12px}
+.sortrow>div{flex:1;overflow-wrap:anywhere;min-width:0}
+.sortrow small{display:block}
+.sortrow button{padding:4px 7px}
+.sortrow button svg{transform:rotate(90deg)}
+.sortrow .restore{background:var(--mint);color:var(--green)}
+.sortrow + .bar{margin-top:18px}
+.dropabove{outline:2px solid var(--accent);box-shadow:0 -4px var(--accent)}
+.dropbelow{outline:2px solid var(--accent);box-shadow:0 4px var(--accent)}
+#arrange{font-size:13px;min-height:32px}
+.ruler{display:flex;flex-wrap:wrap;min-width:0;position:relative;padding:0 18px;font-variant-numeric:tabular-nums}
+.ruler .tick{position:relative;flex:var(--duration) 1 0px;min-width:max-content;border:0;border-radius:0;background:transparent;font-size:12px;line-height:1;padding:14px 3px 0;height:32px;min-height:32px;color:var(--ink);gap:3px;white-space:nowrap}
+.tick:before,.tick.endrow:after{content:'';position:absolute;top:14px;bottom:0;left:0;width:1px;background:var(--line)}
+.tick.endrow:after{left:auto;right:0}
+.tick small{font-size:11px;font-weight:400;color:inherit;opacity:.9}
+.tick time{position:absolute;top:2px;left:0;transform:translateX(-50%);font-size:11px;font-weight:500;color:var(--mut);z-index:2;pointer-events:none}
+.tick time.finish{left:100%;display:none}
+.tick.endrow time.finish{display:block}
+.ruler .resting{color:var(--blue);background:linear-gradient(transparent 14px,var(--sky) 14px)}
+.ruler .tick:hover,.ruler .tick[aria-pressed=true]{color:var(--green);background:linear-gradient(transparent 14px,var(--mint) 14px)}
+.inspect .ruler .tick[aria-pressed=true]{color:var(--accent);background:linear-gradient(transparent 14px,var(--tint) 14px)}
+.tick i{position:absolute;bottom:0;height:2px;left:0;background:currentColor;pointer-events:none}
+.tick i:before{content:'';position:absolute;right:-2px;bottom:0;border:3px solid transparent;border-bottom-color:currentColor}
+.tick:focus-visible{outline-offset:-3px}
+.beds{display:grid;gap:5px 8px;padding:6px 8px;border-top:1px solid var(--line)}
+.grade{display:contents}
+.beds:not(.aligned) .tile{max-width:none}
+.aligned .tile{width:100%}
+.aligned .tile .code{text-align:center}
+.aligned .location{margin-left:auto;justify-content:flex-end}
+.aligned .tile.startGrade{position:relative}
+.startGrade:before{content:"";position:absolute;left:-5px;top:4px;bottom:4px;border-left:2px solid var(--line)}
+.aligned .tile .code{flex-shrink:0;max-width:40%}
+.aligned .tile .location{flex-shrink:0;max-width:25%}
+.fields .tile.teach .code,.fields .tile.upcoming .code{flex:0 0 var(--badge,auto)}
+.fields .tile.teach b{flex:0 1 var(--subject)}
+.fields .tile.teach .location{flex:0 0 var(--room)}
+@media(max-width:1100px){.beds .tile{gap:4px;padding-right:4px}.beds .tile .personName{padding-left:4px}}
+.tile{display:flex;align-items:center;flex:none;width:max-content;max-width:100%;gap:7px;min-height:32px;padding:3px 8px 3px 4px;background:var(--soft);border-radius:6px;line-height:1.25;overflow-wrap:anywhere;font-size:.95em}
+.tile>*{min-width:0}
+.tile .code{background:var(--tint);color:var(--accent);font-weight:700;text-align:center;border-radius:4px;padding:4px 6px}
+.tile b{font-weight:600}
+.tile .personName{color:var(--mut);border-left:1px solid var(--line);padding-left:7px}
+.tile .location{display:flex;align-items:center;color:var(--mut);font-size:.94em;gap:3px;font-variant-numeric:tabular-nums}
+.location svg{width:13px;height:13px}
+.roomy .tile,.display .tile{padding:6px 10px 6px 5px;gap:10px;font-size:1em}
+@media(max-width:540px){.beds{padding:5px}.tile{gap:4px;padding-right:4px}.tile .personName{padding-left:4px}}
+.tile.need{background:var(--cream);color:var(--warn)}
+.tile.need button{min-height:26px;font-size:12px;padding:1px 6px}
+.tile.off,.band.paused .title{color:var(--mut)}
+.tile.upcoming .startTime{color:var(--mut);font-variant-numeric:tabular-nums}
+.tile.break,.restline{color:var(--blue);background:var(--sky)}
+.restline{padding:8px 14px;font-size:13px;display:flex;align-items:center;gap:7px}
+#mode{flex-wrap:wrap}
+
+.roster{border-top:1px solid var(--line);padding:2px 8px;display:grid;font-size:max(12px,.85em);color:var(--mut);container-type:inline-size}
+.rosterLine{display:grid;grid-template-columns:9.2em minmax(0,1fr);align-items:start}
+.rosterLabel{display:flex;align-items:baseline;gap:4px;font-weight:500;line-height:1.3;padding:4px 5px 3px 3px;overflow-wrap:anywhere}
+.rosterLabel span{font-weight:400}
+.rosterNames{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,13em),1fr));align-items:start;gap:0 6px}
+.rosterName,.rosterMore{font-size:1em;min-height:24px;line-height:1.3;padding:2px 4px;gap:5px;justify-content:flex-start;text-align:left;background:transparent;border:0;border-radius:4px;font-weight:400;overflow-wrap:anywhere;color:var(--mut)}
+.rosterName span{min-width:0}
+.rosterName:hover,.rosterMore:hover{background:var(--tint);color:var(--accent)}
+.rosterMore{justify-self:start}
+.rosterInfo{margin:10px 0;padding:12px;background:var(--soft);border-radius:8px;line-height:1.7}
+@container(max-width:520px){.rosterLine{grid-template-columns:7.3em minmax(0,1fr)}.rosterNames{grid-template-columns:1fr}}
+/* Wing View */
+#views{display:flex;gap:2px;padding:2px;background:var(--soft);border:1px solid var(--line);border-radius:9px}
+#views button{font-size:13px;min-height:30px;padding:4px 10px}
+#views button{border:0;color:var(--mut);background:transparent;border-radius:6px}
+#views button[aria-pressed=true]{background:var(--tint);color:var(--accent)}
+#arrange[hidden]{display:none}
+#board.wingView{gap:8px}
+.schoolRulers,.wingColumn{background:var(--card);border:1px solid var(--line);border-radius:10px;min-width:0;overflow:hidden}
+.bellTabs{display:flex;align-items:stretch;overflow-x:auto;scrollbar-width:thin;background:var(--soft);border-bottom:1px solid var(--line)}
+.bellName{flex:none;border:0;border-radius:0;min-height:32px;padding:4px 16px;font-size:13px;color:var(--mut);background:transparent;overflow-wrap:anywhere}
+.bellName[aria-selected=true],.selected .wingTitle{background:var(--tint);color:var(--accent)}
+.bellName[aria-selected=true]{box-shadow:inset 0 -2px var(--accent)}
+.bellName:focus-visible,.wingTitle:focus-visible{outline-offset:-3px}
+.wingColumns{display:grid;gap:8px;grid-template-columns:repeat(var(--lanes),minmax(0,1fr));align-items:start}
+.wingColumn.selected{border-color:var(--accent)}
+.wingTitle{width:100%;border:0;background:var(--soft);border-bottom:1px solid var(--line);border-radius:0;padding:6px 8px;justify-content:space-between;text-align:left;font-size:1em;min-height:36px;line-height:1.2;overflow-wrap:anywhere}
+.wingTitle small{font-weight:500;text-align:right;font-size:.84em}
+.wingTitle span{font-size:.84em;color:var(--mut);font-weight:400}
+.wingLessons{display:grid;gap:2px;padding:4px;grid-template-columns:minmax(0,1fr)}
+.wingLessons .tile{width:100%;font-size:.92em;padding:3px 5px;gap:5px;border-radius:5px}
+.wingLessons .tile:nth-child(even):not(.need,.break){background:var(--card)}
+.wingLessons .tile .code{flex-shrink:0;padding:3px 5px;max-width:42%;min-width:2.5em}
+.wingLessons .location{margin-left:auto;flex-shrink:0;max-width:32%}
+.wingLessons .personName{padding-left:5px}
+.wingLessons .tile.upcoming,.wingLessons .tile.off{background:var(--soft);color:var(--mut)}
+.wingLessons .tile.break .personName{display:none}
+.wingLessons.compact .tile:is(.teach,.need){display:grid;grid-template-columns:minmax(2.5em,auto) minmax(0,1fr) auto;grid-template-rows:auto auto;gap:0 5px;line-height:1.25;min-height:40px}
+.wingLessons.compact .tile:is(.teach,.need) .code{grid-row:1/3;max-width:5em}
+.wingLessons.compact .personName{grid-column:2/-1;grid-row:2;border:0;padding:0}
+.wingLessons.compact .location{grid-column:3;grid-row:1;max-width:5em}
+.wingLessons .tile.need .personName{color:var(--warn)}
+.wingLessons .tile.need button{margin-left:auto}
+.wingLessons.compact .tile.need button{grid-row:2;grid-column:3;min-height:23px}
+.wingLessons.compact .tile.need:has(button) .personName{grid-column:2}
+.wingLessons .tile.need:has(button) .personName{font-size:.91em}
+.wingLessons .tile.need:has(button) .location{flex-shrink:1}
+.wingLessons .tile.upcoming .startTime{margin-left:auto}
+.wingColumn .roster{padding:4px 6px}
+.wingColumn .rosterLine{grid-template-columns:minmax(0,1fr)}
+.wingColumn .rosterLabel{padding:2px 3px 0;font-weight:600}
+.wingColumn .rosterNames{grid-template-columns:repeat(auto-fit,minmax(min(100%,9em),1fr));gap:0 3px}
+.wingColumn .rosterName{padding:2px 3px;min-height:23px}
+.wingColumn .rosterMore{padding:1px 3px}
+.mutedWing .wingTitle,.mutedWing .tile:not(.need,.break),.mutedWing .tile:not(.need) .code,.mutedWing .bellName,.mutedWing .ruler .tick:not(:hover){color:var(--mut);background:var(--soft)}
+.mutedWing .roster{background:var(--soft)}
+.wingColumn.selected .rosterLabel{color:var(--accent)}
+.wingColumn .tile.need{background:var(--cream);color:var(--warn)}
+@media(min-width:900px) and (max-height:850px){
+ .overview .top{padding-block:4px}
+ .overview main{padding-block:5px}
+ .overview main>.panel{padding-block:2px}
+ .overview #board{margin-top:5px;gap:5px}
+ .overview .wingTitle{min-height:30px;padding-block:4px}
+ .overview:not(.roomy) .wingLessons{gap:1px;padding:3px}
+ .overview:not(.roomy) .wingLessons.compact .tile:is(.teach,.need){min-height:33px;padding-block:1px;line-height:1.18}
+ .overview .wingColumn .roster{padding:2px 4px;gap:0}
+ .overview .wingColumn .rosterLabel{padding:0 3px}
+ .overview .wingColumn .rosterName,.overview .wingColumn .rosterMore{padding-block:0;min-height:22px}
+}
+.mutedWing .wingTitle,.mutedWing .tile:not(.need) b,.mutedWing .bellName{font-weight:500}
+.mutedWing .tick i{background:var(--mut)}
+.wingTitle:hover,.bellName:hover,.wingColumn:hover .wingTitle{color:var(--accent);background:var(--tint)}
+@media(max-width:600px){#views{order:4}#views button{padding:4px 7px}.bellName{font-size:12px;padding-inline:8px}}
+</style>
+<body>
+<header class="top bar">
+<div class="brand flex" data-icon="layout-dashboard"></div><div><h1>Live timetable</h1><small>Bell groups · Sample data</small></div>
+<div id="views" role="group" aria-label="Timetable view"><button data-a="viewMode" data-v="card">Card View</button><button data-a="viewMode" data-v="wing">Wing View</button></div>
+<label class="search flex"><span data-icon="search"></span><input id="query" type="search" aria-label="Search school" placeholder="Class, teacher, subject or room" autocomplete="off"></label>
+<div class="bar tools"><button class="icon" data-a="theme" id="theme" aria-label="Toggle theme" title="Toggle theme"></button><button class="icon" id="full" data-a="full" aria-label="Full screen" title="Full screen" data-icon="maximize"></button></div>
+</header>
+<main><section class="panel" aria-label="Schedule navigation">
+<div class="bar">
+<div class="bar" id="mode"></div><div id="days" class="bar push"></div>
+<button id="arrange" data-a="arrange">Arrange cards</button></div>
+</section>
+<div id="board" class="board"></div>
+</main>
+<dialog id="drawer" aria-labelledby="heading"><header class="bar spread"><h2 id="heading"></h2><button class="icon" data-a="close" aria-label="Close" data-icon="x"></button></header><div id="inside"></div></dialog><div id="note" role="status"></div>
+<script>
+const icons={"layout-dashboard":"<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","sliders-horizontal":"<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","book-open":"<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\"/>","coffee":"<path d=\"M10 2v2\"/><path d=\"M14 2v2\"/><path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\"/><path d=\"M6 2v2\"/>","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","moon":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>","maximize":"<path d=\"M8 3H5a2 2 0 0 0-2 2v3\"/><path d=\"M21 8V5a2 2 0 0 0-2-2h-3\"/><path d=\"M3 16v3a2 2 0 0 0 2 2h3\"/><path d=\"M16 21h3a2 2 0 0 0 2-2v-3\"/>","minimize":"<path d=\"M8 3v3a2 2 0 0 1-2 2H3\"/><path d=\"M21 8h-3a2 2 0 0 1-2-2V3\"/><path d=\"M3 16h3a2 2 0 0 1 2 2v3\"/><path d=\"M16 21v-3a2 2 0 0 1 2-2h3\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","door-open":"<path d=\"M11 20H2\"/><path d=\"M11 4.562v16.157a1 1 0 0 0 1.242.97L19 20V5.562a2 2 0 0 0-1.515-1.94l-4-1A2 2 0 0 0 11 4.561z\"/><path d=\"M11 4H8a2 2 0 0 0-2 2v14\"/><path d=\"M14 12h.01\"/><path d=\"M22 20h-3\"/>","arrow-left":"<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>","arrow-right":"<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>","calendar-days":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M8 13h.01\"/><path d=\"M12 13h.01\"/><path d=\"M16 13h.01\"/><path d=\"M8 17h.01\"/><path d=\"M12 17h.01\"/><path d=\"M16 17h.01\"/>","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/>","panel-top":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M3 9h18\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>"}
+const $=id=>document.getElementById(id),icon=n=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+icons[n]+'</svg>'
+document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon))
+
+let days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],bells=[
+['Early years',[510,545,580,615,645,665,690],4],
+['Primary',[480,520,560,600,635,675,715,755,795],3],
+['Regular',[540,585,630,675,695,740,785,830,875,920],3],
+['Senior',[660,705,750,795,825,870,915,960,990],3],
+['Secondary',[540,585,630,675,695,740,785,830,875,920],2],
+['Extended',[495,540,585,630,675,695,740,785,830,875,920,965],4]]
+// Optional density comparison. Counts exclude the break and never affect published data.
+const params=new URLSearchParams(location.search)
+const comparePeriods=params.get('periods')==='8-10'&&!params.has('published')
+if(comparePeriods){
+ const sample=(start,count,duration,after)=>{
+   const times=[start]
+   for(let i=0;i<=count;i++)times.push(times.at(-1)+(i===after?20:duration))
+   return [times,after]
+ }
+ const regular=sample(540,10,35,4)
+ bells=[
+   ['Early years',...sample(510,8,25,3)],
+   ['Primary',...sample(480,9,35,4)],
+   ['Regular',...regular],
+   ['Senior',...sample(660,10,30,5)],
+   ['Secondary',regular[0],3],
+   ['Extended',...regular]
+ ]
+ document.querySelector('.top small').textContent='8, 9 and 10 periods · Sample data'
+}
+const pad=n=>String(n).padStart(2,'0'),time=m=>pad(Math.floor(m/60))+':'+pad(m%60),mins=s=>/^(?:[01]?\d|2[0-3]):[0-5]\d(?::00)?$/.test(s)?Number(s.split(':')[0])*60+Number(s.split(':')[1]):/^24:00(?::00)?$/.test(s)?1440:NaN
+let groups=[
+['Pre-primary','#be4568',0,['Nursery A','Nursery B','Lower KG A','Lower KG B','Upper KG A','Upper KG B']],
+['Primary','#087890',1,['1A','1B','2A','2B','3A','3B','4A','4B','5A','5B']],
+['Middle','#5149d4',2,['6A','6B','6C','7A','7B','7C','8A','8B','8C']],
+['Secondary','#1d65bb',4,['9A','9B','9C','10A','10B','10C']],
+['Senior Secondary','#813eb2',3,['11 Science','11 Commerce','12 Science','12 Commerce','12 Humanities']]]
+const subjects=['Music','English','Science','Mathematics','Social Science','Physical Education','Computer Science','Hindi','Geography','Art','Biology','Physics']
+const names=['Meera Kapoor','Ananya Sen','Mohammad Abdul Rahman','Kavita Iyer','Rajesh Tiwari','Pooja Roy','Ankita Bansal','Manish Kumar','Vikram Singh','Deepika Raikwar','Vidya Menon','Rakesh Desai','Nisha Kulkarni','Siddharth Shah','Rohan Kapoor','Anjali Patel','Priyanka Das','Ayesha Khan','Rahul Sharma','Rahul Saxena','Kiran Nair','Suman Pandey','Ishita Roy','Sakshi Gupta','Aman Sharma','Priya Verma','Devika Reddy','Amrita Rao','Harshita Joshi','Sameer Ali','Arjun Mehta','Neha Kumar','Shruti Mishra','Akash Singh','Riya Agarwal','Tanya Kapoor','Imran Qureshi','Divya Rao','Aditi Nair','Sanjay Patel','Jaya Desai','Kabir Sinha','Simran Kaur','Preeti Sharma','Aakash Verma','Rohit Gupta','Sana Sheikh','Parul Yadav','Madhav Joshi','Deepak Jain','Tanvi Iyer']
+let sections=groups.flatMap((g,w)=>g[3].map((name,i)=>({w,name,b:w===2&&i>=6?5:g[2]}))).map((s,id)=>({...s,id,room:String(101+100*s.w+id)}))
+// Optional sample to demonstrate one wing using two distinct schedules.
+if(comparePeriods&&params.has('split')){
+ for(const s of sections)if(s.w===2&&s.name.startsWith('8'))s.b=1
+ document.querySelector('.top small').textContent='Split Middle Wing · Sample data'
+}
+let staff=names.map((name,id)=>({id,name,w:id<36?sections[id].w:id<46?(id-36)%5:-1,subject:subjects[id%subjects.length],from:id>=31&&id<36?660:450,to:id<6?710:id===46?645:1020}))
+const covers=new Map();let clockStart=Date.now()
+let day=1,at=626,end=null,live=true,real=false,wing=-1,rooms=true,roomy=false,scale=100,display=false,night=matchMedia('(prefers-color-scheme:dark)').matches,clockDay=1,clockTime=626,expanded=new Set(),notice
+function clock(){
+ const d=new Date(Date.now()+330*60000),elapsed=626+Math.floor((Date.now()-clockStart)/60000)
+ clockDay=real?(d.getUTCDay()+6)%7:(1+Math.floor(elapsed/1440))%7
+ clockTime=real?d.getUTCHours()*60+d.getUTCMinutes():elapsed%1440
+ if(live){day=clockDay;at=clockTime;end=null}
+}
+function slots(b){
+ if(day===6)return []
+ const [,times,br]=bells[b]
+ return times.slice(0,day===5?(b===4?5:b===5?5:4):-1).map((a,i)=>({a,z:times[i+1],label:!comparePeriods&&b===5&&i===0?'Early':!comparePeriods&&b===5&&i===10?'Late':i===br?'Break':'P'+(i<br?i+1:i),i,rest:i===br}))
+}
+function events(s){
+ const list=slots(s.b)
+ if(!list.length)return [{a:0,z:1440,type:'off',label:'No classes today'}]
+ return [{a:0,z:list[0].a,type:'off',label:'Starts at '+time(list[0].a)},...list.map(p=>{
+ const key=[day,s.id,p.i].join('/'),sub=covers.get(key)
+ const gap=(s.id===28&&p.i===1)||(s.id===3&&p.i===3)||(s.id===8&&p.i===4)
+ const id=p.rest?null:sub??(gap?null:s.id)
+ const subject=(s.w===0?['Music','Stories','Rhymes','Art','Play','English'][s.id]:subjects[(s.id+p.i+day)%subjects.length])
+ return {...p,key,id,sub,subject,room:subject==='Computer Science'?'Lab 2':subject==='Physical Education'?'Field':s.room,type:p.rest?'break':id==null?'need':'teach'}
+ }),{a:list.at(-1).z,z:1440,type:'off',label:'Finished at '+time(list.at(-1).z)}]
+}
+const overlap=(p,a,z)=>p.a<z&&a<p.z
+let rows=[],jobs=[]
+function compute(){
+ rows=sections.map(s=>{const list=events(s),parts=list.filter(p=>overlap(p,at,at+1));return {...s,list,parts,p:parts[0]}})
+ jobs=rows.flatMap(s=>s.list.filter(p=>p.id!=null).map(p=>({...p,section:s.name})))
+ // Shared staff also have non-class duties.
+ if(day!==6)jobs.push({id:46,a:645,z:680,section:'Duty'}, {id:47,a:630,z:670,section:'Duty'})
+}
+// Three sample teachers serve more than one wing. Empty assignments cover all wings.
+for(const t of staff)t.wings=({46:[2,3],47:[1,2],48:[0,3]})[t.id]??(t.w<0?[]:[t.w])
+function available(a,z,w=-1){
+ if(published)return staff.filter(t=>(w<0||!t.wings.length||t.wings.includes(w))&&t.ranges.some(([x,y])=>x<=a&&z<=y)&&!jobs.some(j=>j.id===t.id&&overlap(j,a,z)))
+ if(day===6)return []
+ return staff.filter(t=>(w<0||!t.wings.length||t.wings.includes(w))&&t.from<=a&&t.to>=z&&!jobs.some(j=>j.id===t.id&&overlap(j,a,z)))
+}
+function until(t,a){return Math.min(published?t.ranges.find(([x,y])=>x<=a&&a<y)[1]:t.to,...jobs.filter(j=>j.id===t.id&&j.a>=a).map(j=>j.a))}
+const has=(s,q)=>!q||s.toLowerCase().includes(q.toLowerCase()),q=()=>$('query').value.trim()
+const matches=s=>has([s.name,groups[s.w][0],...s.parts.flatMap(p=>[p.label,p.subject,p.room,p.teacher||names[p.id]])].join(' '),q())
+const btn=(a,label,val='',cls='')=>'<button class="'+cls+'" data-a="'+a+'" data-v="'+val+'">'+label+'</button>'
+const interval=p=>time(p.a)+'–'+time(p.z)
+const span=()=>days[day]+' · '+time(at)+(end?'–'+time(end):'')+' IST'
+// Compare the full overlap, including gaps. Extra slots may only extend an edge.
+function compatible(a,b){
+ const start=Math.max(a[0].a,b[0].a),stop=Math.min(a.at(-1).z,b.at(-1).z)
+ if(start>=stop)return false
+ const keys=list=>list.filter(p=>overlap(p,start,stop)).map(p=>p.a+'-'+p.z).join(',')
+ const shared=keys(a)
+ return shared!==''&&shared===keys(b)
+}
+function groupBells(entries){
+ const groups=[]
+ for(const item of entries){
+   if(!item.count||!item.periods.some(p=>!p.rest))continue
+   let group=groups.find(g=>g.members.every(m=>compatible(m.periods,item.periods)))
+   if(!group){group={members:[]};groups.push(group)}
+   group.members.push(item)
+ }
+ return groups.map(({members})=>{
+   const merged=new Map()
+   for(const member of members)for(const p of member.periods){
+     if(!merged.has(p.a))merged.set(p.a,{...p,notes:[]})
+     const slot=merged.get(p.a)
+     slot.notes.push(member.name+' · '+p.label)
+     if(slot.rest!==p.rest&&!slot.mixed){
+       slot.label=slot.label+' / '+p.label
+       slot.mixed=true
+       slot.rest=false
+     }
+   }
+   return {members,periods:[...merged.values()].sort((a,b)=>a.a-b.a),count:members.reduce((n,m)=>n+m.count,0)}
+ })
+}
+const safe=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const week=['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY']
+const listOf=x=>Array.isArray(x)?x:typeof x==='string'?JSON.parse(x):[]
+function publishedEntries(data,d){
+ const assigned=new Map()
+ for(const s of data.wings.flatMap(w=>w.sections)){
+   const id=s.setup_id??data.setups.find(b=>b.assigned_section_ids?.includes(s.id))?.id
+   if(id!=null)assigned.set(s.id,id)
+ }
+ return data.setups.map((b,id)=>{
+   const schedules=listOf(b.schedules??b.schedules_json)
+   const days=listOf(b.applicable_days)
+   const applicable=!days.length||days.includes(d)
+   const matches=schedules.filter(s=>listOf(s.days).includes(d))
+   const raw=!applicable?[]:matches.length===1?matches[0].periods:!schedules.length&&days.includes(d)?b.periods:[]
+   const periods=listOf(raw).map(p=>{
+     const a=mins(p.start_time||''),z=mins(p.end_time||'')
+     const rest=!!(p.is_break||p.is_custom||/recess|break|lunch|assembly|custom|activ|extra|curricul/i.test(p.type||p.period_type||'')||/^(break|lunch|assembly|recess|activity|extra|[RAE]\d*$)/i.test(p.label||''))
+     return {a,z,pid:p.id,rest,label:p.label||(rest?'Break':'P'+p.period_number)}
+   }).filter(p=>p.a>=0&&p.z<=1440&&p.a<p.z).sort((x,y)=>x.a-y.a)
+   return {id,name:b.name,count:[...assigned.values()].filter(k=>k===b.id).length,periods}
+ })
+}
+let published=null,choices=[]
+const folds=new Map()
+// Preferences are local to this browser and grouped by the underlying bell IDs.
+let order=[],hiddenCards=new Set(),storageKey='',dragKey=null
+const cardKey=g=>g.members.map(m=>published?published.setups[m.id].id:m.id).sort().join('|')
+function applyLayout(){
+ const key='live-bells-v3/'+(published?'published/'+published.setups.map(b=>b.id).sort().join(','):comparePeriods?'comparison':'sample')
+ if(storageKey!==key){
+   storageKey=key
+   try{
+     const saved=JSON.parse(localStorage.getItem(key)||'{}')
+     order=Array.isArray(saved.order)?saved.order:[]
+     hiddenCards=new Set(saved.hidden||[])
+   }catch{order=[];hiddenCards=new Set()}
+ }
+ for(const g of choices)if(!order.includes(cardKey(g)))order.push(cardKey(g))
+ choices.sort((a,b)=>order.indexOf(cardKey(a))-order.indexOf(cardKey(b)))
+ const count=choices.filter(g=>hiddenCards.has(cardKey(g))).length
+ $('arrange').innerHTML=icon('panel-top')+'Arrange cards'+(count?' · '+count+' hidden':'')
+ $('arrange').disabled=!choices.length
+}
+function moveCard(from,to){
+ const keys=choices.map(cardKey)
+ if(from===to||!keys[from]||!keys[to])return
+ const slots=keys.map(k=>order.indexOf(k))
+ keys.splice(to,0,...keys.splice(from,1))
+ slots.forEach((slot,i)=>order[slot]=keys[i])
+}
+function saveLayout(focus,action){
+ try{localStorage.setItem(storageKey,JSON.stringify({order,hidden:[...hiddenCards]}))}catch{note('Layout saved for this tab only')}
+ render()
+ if(drawer.open){
+   const y=drawer.scrollTop
+   arrange()
+   drawer.scrollTop=y
+   const i=choices.findIndex(g=>cardKey(g)===focus)
+   const button=$('inside').querySelector('[data-a="'+action+'"][data-v="'+i+'"]:not(:disabled)')||$('inside').querySelector('[data-a="visibility"][data-v="'+i+'"]')
+   button?.focus()
+ }
+}
+function arrange(){
+ const lines=choices.map((g,i)=>{
+  const name=safe(g.members.map(m=>m.name).join(' + ')),hidden=hiddenCards.has(cardKey(g))
+  const arrow=(up,disabled)=>'<button data-a="'+(up?'up':'down')+'" data-v="'+i+'" aria-label="Move '+name+(up?' up':' down')+'" '+(disabled?'disabled':'')+'>'+icon(up?'arrow-left':'arrow-right')+'</button>'
+  return '<div class="sortrow" data-position="'+i+'" draggable="true">'+grip+'<div><b>'+name+'</b><small>'+g.count+' sections</small></div>'+arrow(true,!i)+arrow(false,i===choices.length-1)+'<button data-a="visibility" data-v="'+i+'" aria-label="'+(hidden?'Show ':'Hide ')+name+'" class="'+(hidden?'restore':'')+'">'+(hidden?'Show':'Hide')+'</button></div>'
+ }).join('')
+ panel('Arrange cards','<p class="hint">Drag a row or use the arrows to change the order. Hidden cards do not change teacher availability.</p>'+lines+'<div class="bar spread">'+btn('defaults','Reset layout','','link')+btn('close','Done','','primary')+'</div>')
+}
+const grip='<svg aria-hidden="true" viewBox="0 0 16 20" fill="currentColor">'+[4,10,16].map(y=>'<circle cx="5" cy="'+y+'" r="1.5"/><circle cx="11" cy="'+y+'" r="1.5"/>').join('')+'</svg>'
+const eyeOff='<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="1.8"><path d="M3 3l18 18M9 5q8-2 13 7l-3 4M5 7l-3 5q5 9 14 6M10 10a3 3 0 004 4"/></svg>'
+document.addEventListener('dragstart',e=>{
+ const handle=e.target.closest('[draggable="true"]')
+ if(!handle)return
+ dragKey=Number(handle.closest('[data-position]').dataset.position)
+ e.dataTransfer.effectAllowed='move'
+ e.dataTransfer.setData('text/plain',String(dragKey))
+})
+function clearDrag(){document.querySelectorAll('.dropabove,.dropbelow').forEach(el=>el.classList.remove('dropabove','dropbelow'))}
+document.addEventListener('dragover',e=>{
+ if(dragKey===null)return
+ const dest=e.target.closest('[data-position]')
+ clearDrag()
+ if(!dest)return
+ e.preventDefault()
+ const i=Number(dest.dataset.position)
+ if(i!==dragKey)dest.classList.add(i<dragKey?'dropabove':'dropbelow')
+})
+document.addEventListener('dragend',()=>{dragKey=null;clearDrag()})
+document.addEventListener('drop',e=>{
+ const dest=e.target.closest('[data-position]')
+ if(dragKey===null||!dest)return
+ e.preventDefault()
+ const from=dragKey
+ dragKey=null
+ moveCard(from,Number(dest.dataset.position))
+ saveLayout(cardKey(choices[from]),'visibility')
+})
+function timeline(){
+ const entries=published?publishedEntries(published,week[day]):bells.map(([name],id)=>({id,name,count:sections.filter(s=>s.b===id).length,periods:slots(id)}))
+ choices=groupBells(entries)
+ applyLayout()
+ $('mode').innerHTML='<span class="tag flex">'+(live?'<i class="dot"></i>Live':icon('clock')+' Preview')+'</span><b>'+span()+'</b>'+(!live?btn('live','Back to live','','primary'):'')
+ $('days').innerHTML=days.slice(0,6).map((d,i)=>btn('day',d,i,(day===i?'current ':'')+(clockDay===i?'today':''))).join('')
+ $('days').querySelectorAll('button').forEach((e,i)=>e.setAttribute('aria-pressed',String(i===day)))
+}
+function ruler(g){
+ return '<div class="ruler" role="group" aria-label="'+safe(g.members.map(m=>m.name).join(' + '))+'">'+g.periods.map((p,i)=>{
+ const active=p.a<=at&&at<p.z
+ const info=safe(interval(p)+' · '+p.notes.join(' / '))
+ const gap=i&&g.periods[i-1].z!==p.a
+ const last=g.periods[i+1]?.a!==p.z
+ return '<button class="tick '+(last?'boundary endrow ':'')+(p.rest&&!p.mixed?'resting':'')+'" style="--duration:'+(p.z-p.a)+(gap?';margin-left:44px':'')+'" data-a="moment" data-v="'+p.a+'" data-stop="'+p.z+'" aria-pressed="'+active+'" title="'+info+'" aria-label="'+info+'"><time>'+time(p.a)+'</time>'+safe(p.label).replaceAll(' / ','/')+'<small>'+(p.z-p.a)+'m</small>'+'<time class="finish">'+time(p.z)+'</time>'+(active?'<i style="width:'+100*(at-p.a)/(p.z-p.a)+'%"></i>':'')+'</button>'
+ }).join('')+'</div>'
+}
+function classStrips(items){
+ const grades=new Map()
+ for(const s of items){
+  const key=s.w+'/'+(s.grade||s.name.replace(/^([0-9]+).*/,'$1').replace(/ [A-Z]$/,''))
+  if(!grades.has(key))grades.set(key,[])
+  grades.get(key).push(s)
+ }
+ return [...grades.values()].map(group=>'<div class="grade">'+group.map(tile).join('')+'</div>').join('')
+}
+function nextLesson(s){
+ return s.p.type==='off'&&s.list.find(p=>p.a>at&&(p.type==='teach'||p.type==='need'))
+}
+function tile(s){
+ // Size upcoming sections using their actual lesson, then replace its details before paint.
+ const next=nextLesson(s)
+ const p=next||s.p
+ const active=p.type==='teach'||p.type==='need'
+ const place=rooms&&active&&p.room?'<span class="location">'+icon('door-open')+safe(p.room)+'</span>':''
+ const subject=active?p.subject||'Unassigned':p.label
+ const detail=p.type==='teach'?(p.teacher||names[p.id])+(p.sub!=null?' · Substitute':''):p.type==='need'?'Teacher needed':p.type==='break'?'Resumes at '+time(p.z):''
+ const assign=p.type==='need'&&!published&&!display?btn('cover','Assign',s.id+'-'+p.i):''
+ return '<div class="tile '+p.type+'" '+(next?'data-start="'+time(next.a)+'" ':'')+'title="'+safe(groups[s.w][0]+' · '+bells[s.b][0])+'"><span class="code">'+safe(s.name)+'</span><b>'+safe(subject)+'</b>'+(detail?'<span class="personName">'+safe(detail)+'</span>':'')+place+assign+'</div>'
+}
+const rosterOpen=new Set()
+const wingNames=t=>t.wings.length?t.wings.map(w=>groups[w]?.[0]||'Unlisted wing').join(', '):'All wings'
+const category=t=>t.wings.length===1?t.wings[0]:'Shared'
+function availabilityRows(items,key,free){
+ const vertical=typeof key==='string'
+ const inShift=items.filter(s=>s.p.type!=='off')
+ if(!inShift.length)return ''
+ const running=inShift.filter(s=>s.p.type!=='break')
+ const relevant=running.length?running:inShift
+ const wings=new Set(relevant.map(s=>s.w))
+ const stop=end??Math.max(...relevant.map(s=>s.p.z))
+ const buckets=new Map([...wings,'Shared'].map(k=>[k,[]]))
+ for(const t of free){
+   if(t.freeTo<stop||t.wings.length&&!t.wings.some(w=>wings.has(w)))continue
+   buckets.get(category(t))?.push(t)
+ }
+ const total=[...buckets.values()].reduce((n,b)=>n+b.length,0)
+ const open=rosterOpen.has(key)
+ const toggle=label=>'<button class="rosterMore" data-a="roster" data-v="'+key+'" aria-expanded="'+open+'">'+label+'</button>'
+ const wrapper=body=>'<div class="roster" role="group" aria-label="Available teachers">'+body+'</div>'
+ if(!running.length&&!open)return wrapper(toggle('Available teachers ('+total+')'))
+ if(!total)return wrapper('<span class="small">No teachers available</span>')
+ const list=[]
+ for(const [k,people] of buckets){
+   if(!people.length)continue
+   const label=typeof k==='number'?groups[k][0]:k
+   people.sort((a,b)=>a.name.localeCompare(b.name))
+   const buttons=people.map(t=>{
+     const hint=safe(t.name+' · '+wingNames(t))
+     return '<button class="rosterName" data-a="teacherDetail" data-v="'+t.index+'" aria-label="'+hint+'" title="'+hint+'"><span>'+safe(t.name)+'</span></button>'
+   })
+   list.push({label,buttons})
+ }
+ const width=$('board').clientWidth-18
+ const em=Math.max(12,parseFloat(getComputedStyle($('board')).fontSize)*.85)
+ const perRow=width<=520?1:Math.max(1,Math.floor((width-9.2*em+6)/(13*em+6)))
+ let remaining=open?Infinity:3,shown=0,html=''
+ for(const {label,buttons} of list){
+   if(!remaining)break
+   const visible=buttons.slice(0,vertical&&!open?2:remaining*perRow)
+   if(!vertical)remaining-=Math.ceil(visible.length/perRow)
+   shown+=visible.length
+   html+='<div class="rosterLine"><b class="rosterLabel">'+safe(label)+' <span>('+buttons.length+')</span></b><div class="rosterNames">'+visible.join('')+'</div></div>'
+ }
+ if(shown<total)html+=toggle('+'+(total-shown)+' more')
+ else if(open)html+=toggle('Show less')
+ return wrapper(html)
+}
+function teacherDetail(value){
+ const t=staff[Number(value)]
+ if(!t)return
+ panel(t.name,'<p class="hint">'+safe(t.subject||'Teacher')+'</p><div class="rosterInfo"><b>Wings</b> · '+safe(wingNames(t))+'</div>')
+}
+function band(g,list,free){
+ const items=list.filter(s=>g.members.some(m=>m.id===s.b))
+ if(!items.length)return ''
+ const key=g.members[0].id,first=g.periods[0],last=g.periods.at(-1)
+ const paused=items.every(s=>s.p.type==='off')
+ const status=paused?at<first.a?'Starts '+time(first.a):at>=last.z?'Ended '+time(last.z):'Outside class hours':''
+ const opened=folds.get(key)??(!paused||items.some(nextLesson)||!!q())
+ const rest=items.every(s=>s.p.type==='break'&&s.p.z===items[0].p.z&&s.p.label===items[0].p.label)
+ const title=safe(g.members[0].name)+(g.members.length>1?' +'+(g.members.length-1):'')
+ const summary=items.length+(items.length===1?' section':' sections')
+ const content=rest?'<div class="restline">'+icon('coffee')+summary+' · '+safe(items[0].p.label)+' until '+time(items[0].p.z)+'</div>':'<div class="beds">'+classStrips(items)+'</div>'
+ const pos=choices.indexOf(g)
+ return '<section class="band '+(paused?'paused':'')+'"><div class="bandhead"><div class="bandtools"><button class="title" data-a="fold" data-v="'+key+'" aria-expanded="'+opened+'" title="'+safe(g.members.map(m=>m.name).join(' + '))+'">'+icon(opened?'chevron-down':'chevron-right')+'<span>'+title+'<small>'+(opened?summary:status||summary)+'</small></span></button><button class="hidecard" data-a="visibility" data-v="'+pos+'" title="Hide card" aria-label="Hide '+title+'">'+eyeOff+'</button></div>'+ruler(g)+'</div>'+(opened?content+availabilityRows(items,key,free):'')+'</section>'
+}
+function layout(list,free){
+ return choices.filter(g=>!hiddenCards.has(cardKey(g))).map(g=>band(g,list,free)).join('')
+}
+function prepareSchool(data){
+ groups=data.wings.map(w=>[w.name])
+ bells=data.setups.map(b=>[b.name])
+ sections=data.wings.flatMap((wing,w)=>wing.sections.map(s=>({
+  id:s.id,w,b:data.setups.findIndex(b=>s.setup_id!=null?b.id===s.setup_id:b.assigned_section_ids?.includes(s.id)),
+  grade:s.class_name,name:s.name.startsWith(s.class_name)?s.name:s.class_name+' '+s.name
+ })))
+ staff=[...new Map(data.teachers.map(t=>[t.id,t])).values()].map(t=>{
+  const wings=(t.assigned_wing_ids||[]).map(id=>data.wings.findIndex(w=>w.id===id))
+  const shifts=t.working_shifts||[]
+  const ranges=[]
+  for(const [a,z] of shifts.map(s=>[mins(s.start_time),mins(s.end_time)]).sort((x,y)=>x[0]-y[0])){
+   if(!(z>a))continue
+   const last=ranges.at(-1)
+   if(last&&last[1]>=a)last[1]=Math.max(z,last[1])
+   else ranges.push([a,z])
+  }
+  return {id:t.id,name:t.name,w:wings.length===1?wings[0]:-1,wings,ranges:shifts.length?ranges:[[0,1440]],subject:[...new Set(data.lessons.filter(l=>l.teacher_id===t.id&&l.subject).map(l=>l.subject))].join(', ')}
+ })
+}
+function publishedRows(){
+ rows=[];jobs=[]
+ const lessons=published.lessons.filter(l=>l.day===week[day])
+ for(const m of choices.flatMap(g=>g.members)){
+  for(const s of sections.filter(s=>s.b===m.id)){
+   const list=m.periods.map(period=>{
+    const entries=lessons.filter(l=>l.section_id===s.id&&l.period_id===period.pid)
+    for(const l of entries)if(l.teacher_id!=null)jobs.push({id:l.teacher_id,a:period.a,z:period.z,section:s.name})
+    const join=k=>[...new Set(entries.map(e=>e[k]).filter(Boolean))].join(' / ')
+    return {...period,subject:join('subject'),teacher:join('teacher')||'Teacher name unavailable',room:join('room'),type:period.rest?'break':!entries.length||entries.some(l=>l.teacher_id==null)?'need':'teach'}
+   })
+   const next=list.find(p=>p.a>at)
+   const p=list.find(p=>p.a<=at&&at<p.z)||{type:'off',label:next?'Starts at '+time(next.a):'Finished at '+time(list.at(-1).z)}
+   rows.push({...s,p,parts:[p],list})
+  }
+ }
+}
+// Measure text in the selected font and zoom before constraining the strips.
+function measureBand(bed){
+ const css=getComputedStyle(bed)
+ const width=bed.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight)
+ const gap=parseFloat(css.columnGap)
+ const grades=Array.from(bed.children,group=>Array.from(group.children,el=>{
+   const fields=['.code','b','.personName','.location'].map(selector=>Math.ceil(el.querySelector(selector)?.getBoundingClientRect().width||0))
+   const natural=Math.ceil(el.getBoundingClientRect().width)
+   return {el,fields,natural,teach:el.classList.contains('teach')}
+ }))
+ const items=grades.flat()
+ if(!items.length||!width)return
+ // Never split a class if it fits on its own. Try the widest viable row first.
+ const whole=Math.max(1,...grades.map(group=>group.reduce((sum,t)=>sum+t.natural+gap,-gap)<=width?group.length:0))
+ const max=Math.min(items.length,Math.floor((width+gap)/(Math.min(...items.map(t=>t.natural))+gap)))
+ for(let count=Math.max(whole,max);count>=whole;count--){
+   const columns=[]
+   let row=1,col=0
+   for(const grade of grades){
+     if(col&&col+grade.length>count){row++;col=0}
+     for(const t of grade){
+       if(col===count){row++;col=0}
+       const c=columns[col]??={width:0,sizes:[0,0,0,0],extra:0}
+       t.row=row;t.col=col++;t.start=t===grade[0]&&t.col>0
+       c.width=Math.max(c.width,t.natural)
+       if(t.teach){
+         c.sizes=c.sizes.map((n,i)=>Math.max(n,t.fields[i]))
+         c.extra=Math.max(c.extra,t.natural-t.fields.reduce((a,b)=>a+b,0)+3)
+       }
+     }
+   }
+   const room=width-gap*(columns.length-1)
+   const minima=columns.map(c=>Math.max(c.width,c.sizes.reduce((a,b)=>a+b,0)+c.extra))
+   const sum=minima.reduce((a,b)=>a+b,0)
+   if(sum>room&&count>whole)continue
+   const tracks=sum>room?minima.map(n=>n/sum*room):minima
+   return ()=>{
+     bed.style.gridTemplateColumns=tracks.map(n=>'minmax(0,'+n+'px)').join(' ')
+     bed.classList.add('aligned','fields')
+     for(const t of items){
+       t.el.style.gridArea=t.row+' / '+(t.col+1)
+       if(t.start)t.el.classList.add('startGrade')
+       if(t.teach){
+         const [badge,subject,,location]=columns[t.col].sizes
+         t.el.style.setProperty('--badge',badge+'px')
+         t.el.style.setProperty('--subject',subject+'px')
+         t.el.style.setProperty('--room',location+'px')
+       }
+     }
+   }
+ }
+}
+// A selected period sets one interval across the school. Otherwise each wing
+// uses its own next bell.
+function periodStaff(){
+ const stops=new Map()
+ for(const s of rows){
+   if(s.p.type==='off')continue
+   stops.set(s.w,Math.min(stops.get(s.w)??Infinity,s.p.z))
+ }
+ return available(at,end??at+1).map(t=>({...t,index:staff.indexOf(t),freeTo:until(t,at)}))
+   .filter(t=>end!=null||[...stops].some(([id,z])=>(!t.wings.length||t.wings.includes(id))&&t.freeTo>=z))
+}
+let wingView=params.get('view')==='wing',rulerKey=null
+const bellTitle=g=>safe(g.members[0].name)+(g.members.length>1?' +'+(g.members.length-1):'')
+const bellNames=g=>safe(g.members.map(m=>m.name).join(' + '))
+function wingLayout(list,free){
+ const schedules=choices.map(g=>({g,key:g.members[0].id,items:list.filter(s=>g.members.some(m=>m.id===s.b))})).filter(b=>b.items.length)
+ if(!schedules.length)return ''
+ const current=schedules.find(b=>b.key===rulerKey)||
+   schedules.find(b=>b.items.some(s=>s.p.type==='teach'||s.p.type==='need'))||schedules[0]
+ rulerKey=current.key
+ const emphasis=key=>rulerKey===key?' selected':' mutedWing'
+ const tabs=schedules.map(({g,key})=>'<button class="bellName" role="tab" id="bell-'+key+'" aria-controls="activeRuler" tabindex="'+(key===rulerKey?0:-1)+'" data-a="focusBell" data-v="'+key+'" aria-selected="'+(key===rulerKey)+'" title="'+bellNames(g)+'">'+safe(g.members[0].name)+'</button>').join('')
+ const rulers='<div class="bellTabs" role="tablist" aria-label="Bell timings">'+tabs+'</div><div id="activeRuler" role="tabpanel" aria-labelledby="bell-'+rulerKey+'" data-bell="'+rulerKey+'">'+ruler(current.g)+'</div>'
+ const columns=[]
+ groups.forEach(([name],w)=>{
+   for(const {g,key,items} of schedules){
+     const members=items.filter(s=>s.w===w)
+     if(!members.length)continue
+     const label=safe(name)+' · '+bellNames(g)
+     const rosterKey='wing-'+w+'-'+key
+     const head='<button class="wingTitle" data-a="focusBell" data-v="'+key+'" aria-label="'+label+'" aria-pressed="'+(rulerKey===key)+'" title="'+label+'"><div>'+safe(name)+' <span>('+members.length+')</span></div><small>'+bellTitle(g)+'</small></button>'
+     const lessons='<div class="wingLessons">'+members.map(tile).join('')+'</div>'
+     columns.push('<section class="wingColumn'+emphasis(key)+'" aria-label="'+label+'">'+head+lessons+availabilityRows(members,rosterKey,free)+'</section>')
+   }
+ })
+ const board=$('board'),em=parseFloat(getComputedStyle(board).fontSize)
+ const lanes=Math.max(1,Math.min(columns.length,Math.floor((board.clientWidth+8)/(em*13.5+8))))
+ return '<div class="schoolRulers" aria-label="Bell timings">'+rulers+'</div><div class="wingColumns" style="--lanes:'+lanes+'">'+columns.join('')+'</div>'
+}
+function fitWingRows(){
+ // Keep each column consistent, including names that wrap in the wider desktop view.
+ const narrow=[...$('board').querySelectorAll('.wingLessons')].filter(col=>{
+   const size=parseFloat(getComputedStyle(col).fontSize)
+   return col.clientWidth<size*21||[...col.querySelectorAll('.tile.teach,.tile.need')].some(el=>el.offsetHeight>Math.max(33,size*2.4))
+ })
+ narrow.forEach(col=>col.classList.add('compact'))
+}
+function results(){
+ $('board').classList.toggle('wingView',wingView)
+ $('arrange').hidden=wingView
+ $('views').querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String((button.dataset.v==='wing')===wingView)))
+ const free=periodStaff()
+ const list=rows.filter(s=>choices.some(g=>(wingView||!hiddenCards.has(cardKey(g)))&&g.members.some(m=>m.id===s.b))&&(wing<0||s.w===wing)&&matches(s))
+ const found=q()?free.filter(t=>has(t.name,q())):[]
+ $('board').innerHTML=(wing!==-1||q()?'<div class="bar spread" style="grid-column:1/-1"><b>Showing '+list.length+' of '+rows.length+' sections'+'</b>'+btn('clear','Clear filters','','link')+'</div>':'')+(found.length?'<div class="panel" style="grid-column:1/-1">Free · '+found.map(t=>safe(t.name)).join(' · ')+'</div>':'')+(wingView?wingLayout(list,free):layout(list,free))+(list.length?'':'<div class="panel empty">'+(!wingView&&choices.length&&choices.every(g=>hiddenCards.has(cardKey(g)))?'All cards hidden '+btn('arrange','Show cards'):choices.length?'No matching sections':'No classes scheduled for '+days[day])+'</div>')
+ const layouts=Array.from($('board').querySelectorAll('.beds'),measureBand)
+ layouts.forEach(apply=>apply?.())
+ for(const el of $('board').querySelectorAll('.tile[data-start]')){
+   const label=document.createElement('span')
+   label.className='startTime'
+   label.textContent='Starts at '+el.dataset.start
+   el.classList.remove('teach','need')
+   el.classList.add('upcoming')
+   el.replaceChildren(el.querySelector('.code'),label)
+ }
+ if(wingView){
+   fitWingRows()
+   const tab=$('board').querySelector('.bellName[aria-selected=true]')
+   if(tab)tab.parentElement.scrollLeft=tab.offsetLeft-tab.parentElement.offsetLeft-(tab.parentElement.clientWidth-tab.offsetWidth)/2
+ }
+ // Keep the final boundary visible on each wrapped ruler line.
+ const ticks=Array.from($('board').querySelectorAll('.tick'))
+ const ends=ticks.map(t=>t.classList.contains('boundary')||!t.nextElementSibling||t.nextElementSibling.offsetTop!==t.offsetTop)
+ ticks.forEach((t,i)=>t.classList.toggle('endrow',ends[i]))
+}
+function render(center=false){
+ clock();timeline();if(published)publishedRows();else {compute();if(!choices.length)rows=[]}
+ document.body.className=[live?'':'inspect',night?'dark':'',roomy?'roomy':'',display?'display':'',wingView?'overview':''].join(' ')
+ $('board').style.fontSize=scale/100+'em'
+ $('theme').innerHTML=icon(night?'sun':'moon')
+ $('full').innerHTML=icon(document.fullscreenElement?'minimize':'maximize')
+ results()
+
+}
+const drawer=$('drawer')
+function panel(title,html){$('heading').textContent=title;$('inside').innerHTML=html;if(!drawer.open)drawer.showModal();drawer.scrollTop=0}
+function note(msg){$('note').textContent=msg;clearTimeout(notice);notice=setTimeout(()=>$('note').textContent='',3500)}
+function assignSubstitute(w,cover){
+ const {a,z}=cover
+ panel('Assign substitute',
+ '<p class="hint">'+safe(cover.section)+' · '+safe(cover.subject)+' · '+days[day]+' '+time(a)+'–'+time(z)+'<br>Simulation only. No messages or changes to the school schedule.</p>'+
+ '<label>Search teachers<input id="teacherSearch" type="search" placeholder="Full name or subject"></label><div id="people"></div>')
+ const show=()=>{
+ const score=t=>Number(t.subject===cover.subject)*2+Number(t.w===w)
+ const matches=available(a,z,w).filter(t=>has(t.name+' '+t.subject,$('teacherSearch').value)).sort((x,y)=>score(y)-score(x)||x.name.localeCompare(y.name))
+ $('people').innerHTML='<h3>'+matches.length+' available · '+time(a)+'–'+time(z)+'</h3>'+matches.map(t=>'<div class="bar person"><div><b>'+safe(t.name)+'</b><small>'+safe(t.subject)+' · '+safe(wingNames(t))+'</small></div>'+btn('assign','Assign',t.id)+'</div>').join('')
+ }
+ $('inside').oninput=show
+ $('inside').onclick=e=>{
+ const target=e.target.closest('[data-a="assign"]');if(!target)return
+ const id=Number(target.dataset.v)
+ if(!available(cover.a,cover.z,w).some(t=>t.id===id)){note('Teacher unavailable for the full lesson');return}
+ covers.set(cover.key,id);drawer.close();render();note(names[id]+' assigned in this simulation')
+ }
+ show()
+}
+drawer.addEventListener('close',()=>{$('inside').oninput=null;$('inside').onclick=null;render()})
+function inspect(a,z=null){live=false;at=a;end=z;render(true)}
+$('query').oninput=results
+document.addEventListener('toggle',e=>{if(e.target.dataset.id){if(e.target.open)expanded.add(e.target.dataset.id);else expanded.delete(e.target.dataset.id)}},true)
+document.addEventListener('click',async e=>{
+
+ const target=e.target.closest('button[data-a]');if(!target)return
+ const {a,v}=target.dataset,n=Number(v)
+ switch(a){
+ case 'theme':night=!night;break
+ case 'arrange':return arrange()
+ case 'defaults':order=[];hiddenCards.clear();return saveLayout()
+ case 'up':case 'down':case 'visibility':{
+   const k=cardKey(choices[n])
+   if(a==='visibility'){
+     if(hiddenCards.has(k))hiddenCards.delete(k)
+     else hiddenCards.add(k)
+   }else moveCard(n,n+(a==='up'?-1:1))
+   saveLayout(k,a)
+   if(!drawer.open){note('Card hidden. Restore it in Arrange cards.');$('arrange').focus({preventScroll:true})}
+   return
+ }
+ case 'fold':folds.set(n,target.getAttribute('aria-expanded')!=='true');break
+ case 'viewMode':{
+   wingView=v==='wing'
+   const url=new URL(location.href)
+   url.searchParams.set('view',v)
+   if(location.protocol!=='file:')history.replaceState(null,'',url)
+   break
+ }
+ case 'focusBell':{
+   rulerKey=n
+   results()
+   $('bell-'+n)?.focus({preventScroll:true})
+   return
+ }
+ case 'moment':
+   if(!wingView)folds.clear()
+   return inspect(n,Number(target.dataset.stop))
+ case 'close':return drawer.close()
+ case 'full':try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{note('Full screen unavailable in this browser. Use display mode.')}break
+ case 'day':folds.clear();day=n;return inspect(at)
+ case 'live':folds.clear();live=true;break
+ case 'clear':folds.clear();wing=-1;$('query').value='';break
+ case 'teacherDetail':return teacherDetail(v)
+ case 'roster':{
+   const id=v.startsWith('wing-')?v:n
+   if(rosterOpen.has(id))rosterOpen.delete(id);else rosterOpen.add(id)
+   results()
+   $('board').querySelector('[data-a="roster"][data-v="'+v+'"]')?.focus({preventScroll:true})
+   return
+ }
+ case 'cover':{const [id,i]=v.split('-').map(Number),s=rows[id],p=s.parts.find(p=>p.i===i)
+ if(p?.type==='need')assignSubstitute(s.w,{...p,section:s.name});return}
+ default:return
+ }
+ render(true)
+})
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('.bellName')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
+   e.preventDefault()
+   const tabs=Array.from(e.target.parentElement.children)
+   const i=tabs.indexOf(e.target)+(e.key==='ArrowRight'?1:-1)
+   tabs[e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+tabs.length)%tabs.length].click()
+   return
+ }
+
+ if(e.key==='Escape'&&!drawer.open&&display){display=false;render()}
+ if((e.ctrlKey||e.metaKey)&&e.key==='k'&&!drawer.open){e.preventDefault();$('query').focus()}
+})
+document.addEventListener('fullscreenchange',()=>render())
+function start(){
+ render(true)
+ window.addEventListener('resize',()=>render(true))
+ setInterval(()=>{if(!drawer.open&&dragKey===null){const t=clockTime;clock();if(clockTime!==t)render(true)}},1000)
+}
+async function loadHeader(){
+ // Run on the authenticated LMS origin to inspect published bells only.
+ // Never combine a real school's header with fictional lessons or staff.
+ for(const id of ['board'])$(id).hidden=true
+ document.querySelector('.search').hidden=true
+ const source=document.querySelector('.top small')
+ source.textContent='Loading published bell timings…'
+ try{
+   const response=await fetch('/api/v1/timetable/published',{credentials:'same-origin',cache:'no-store'})
+   if(!response.ok)throw Error()
+   const data=await response.json()
+   if(!data.published){source.textContent='No published timetable';return}
+   prepareSchool(data);published=data
+   for(const id of ['board'])$(id).hidden=false
+   document.querySelector('.search').hidden=false
+   real=true
+   source.textContent='Published bell timings · Version '+data.version+' · Read only'
+   start()
+ }catch{source.textContent='Published timings unavailable. Open this preview on the signed-in LMS site.'}
+}
+if(new URLSearchParams(location.search).has('published'))loadHeader()
+else start()
+</script>
+<!-- Lucide icons
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+-->
+</body></html>

@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live timetable · School LMS prototype</title>
+<style>
+*{box-sizing:border-box}body{--bg:#f3f6fb;--card:white;--soft:#f6f8fc;--ink:#17233a;--mut:#50627b;--line:#dfe5ef;--accent:#4338ca;--tint:#eeedff;--green:#067454;--mint:#dff7ec;--warn:#a04b02;--cream:#fff4dd;--blue:#18589b;--sky:#e8f3ff;background:var(--bg);color:var(--ink);font:14px/1.4 Inter,"Segoe UI",sans-serif;margin:0;--row:8px}
+body.dark{color-scheme:dark;--bg:#101522;--card:#191f2f;--soft:#20283a;--ink:#f3f6ff;--mut:#bcc9df;--line:#34405a;--accent:#b7b4ff;--tint:#343258;--mint:#153c37;--green:#77e4ba;--cream:#432f1f;--warn:#ffbf6b;--sky:#18344e;--blue:#90c6ff}
+body.roomy{--row:14px}body.display{font-size:17px;--row:13px}
+h1,h2,h3,p{margin:0}h1{font-size:20px;letter-spacing:-.65px}h2{font-size:16px}h3{font-size:14px}small,.small{font-size:12px;color:var(--mut)}button,input,select{font:inherit;color:inherit;border-radius:9px;border:1px solid var(--line);background:var(--card);min-height:36px;max-width:100%;padding:6px 10px;min-width:0}button,select,summary{cursor:pointer}button,.flex{display:flex;gap:7px;align-items:center;justify-content:center}button{font-weight:600}button:hover,summary:hover{background:var(--tint);color:var(--accent)}button:disabled{opacity:.55;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}svg{height:17px;width:17px;flex:none;vertical-align:middle}button.icon{padding:8px;min-width:36px}.primary,button[aria-pressed=true]{background:#4943d6;border-color:#4943d6;color:white}.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.push{margin-left:auto}.spread{justify-content:space-between}.top{padding:13px 1.35vw;background:var(--card);border-bottom:1px solid var(--line)}.brand{background:#4742ca;color:white;border-radius:11px;width:40px;height:40px}.brand svg{width:23px;height:23px}.search{flex:1 1 200px;max-width:410px;margin-left:auto;background:var(--soft);padding-left:10px;border-radius:9px;color:var(--mut)}.search input{width:100%;background:transparent;border:none;color:var(--ink)}main{padding:14px 1.35vw 78px;max-width:2400px;margin:auto}.panel,article,dialog{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 5px #21326005}.panel{padding:12px}.tag{font-size:13px;font-weight:650;border-radius:7px;background:var(--mint);color:var(--green);padding:6px 9px}.dot{width:8px;height:8px;border-radius:50%;background:currentColor}.inspect .tag{background:var(--tint);color:var(--accent)}.inspect .panel{border-color:var(--accent)}#days{gap:2px;background:var(--soft);padding:3px;border-radius:9px}#days button{min-height:30px;padding:4px 9px;font-size:13px;border:none;background:transparent;color:var(--mut)}#days button.current{background:var(--card);box-shadow:0 1px 4px #19356722;color:var(--accent)}#days button.today{text-decoration:underline;text-underline-offset:4px}#strip{display:flex;overflow-x:auto;gap:6px;padding:3px;scrollbar-width:thin;flex:1;min-width:0}#strip button{flex:1 0 106px;display:block;line-height:1.3;position:relative;background:var(--soft)}#strip button.picked{background:#4943d6;border-color:#4943d6;color:white}#strip button.picked small{color:white}#strip button small{display:block;font-weight:400;margin-top:2px;font-variant-numeric:tabular-nums}#strip button.now:before{content:"";position:absolute;right:7px;top:7px;background:#13bf8f;width:8px;height:8px;border-radius:50%;border:1px solid white}.timeline{margin-top:9px;display:flex;align-items:center;gap:4px}.timeline .icon{border:none;min-width:26px;padding:4px}.stats{margin:10px 0;gap:5px}.stats button{border:1px solid transparent;background:none;color:var(--mut);font-size:13px;font-weight:500}.stats b{font-size:16px;color:var(--ink)}.stats button[aria-pressed=true],.stats button:hover{border-color:var(--line);background:var(--card);color:var(--accent)}.stats .alarm,.alarm b{color:var(--warn)}.stats .free{color:var(--green);margin-left:auto}.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17.6em),1fr));gap:10px;align-items:start}.roomy .board,.display .board{grid-template-columns:repeat(auto-fit,minmax(min(100%,23em),1fr))}article{min-width:0;overflow-wrap:anywhere;overflow:hidden}article header{background:var(--soft);padding:10px 11px;border-top:3px solid var(--wing)}article header .bar{gap:5px}article header b{font-size:1.06em}.count{font-size:12px;color:var(--mut);font-weight:500}.link{border:none;background:transparent;color:var(--accent);min-height:27px;padding:3px;font-size:13px}.available{background:var(--mint);color:var(--green);padding:3px 7px;font-size:12px;border:none;min-height:26px}.group{background:var(--soft);font-size:13px;color:var(--mut);padding:7px 11px;border-bottom:1px solid var(--line);font-weight:600}.track{height:3px;background:var(--line);margin-top:6px;border-radius:4px}.track i{display:block;height:100%;background:var(--wing);border-radius:4px}.lesson{display:grid;grid-template-columns:auto 1fr;column-gap:9px;align-items:start;padding:var(--row) 10px;border-bottom:1px solid var(--line)}.class{background:color-mix(in srgb,var(--wing) 11%,var(--card));color:color-mix(in srgb,var(--wing) 72%,var(--ink));border-radius:6px;min-width:38px;max-width:85px;font-size:13px;text-align:center;font-weight:700;padding:3px 6px}.dark .class{color:var(--ink);background:color-mix(in srgb,var(--wing) 35%,var(--card))}.lesson .bar{gap:3px 6px}.teacher{color:var(--mut);margin-top:1px;font-size:.96em}.room{color:var(--mut);font-size:12px;display:inline-flex;gap:3px;align-items:center}.room svg{width:13px}.missing{background:var(--cream);color:var(--warn)}.missing button{background:var(--warn);color:var(--card);font-size:12px;min-height:28px;padding:3px 8px;border:0}.pause{background:var(--sky);color:var(--blue)}details.off{color:var(--mut);background:var(--soft)}summary{padding:12px;font-weight:600}.local{padding:10px 11px;background:var(--soft);font-size:13px}.local p{margin-top:5px;color:var(--mut)}.next{font-size:13px;margin-top:6px;border-left:2px solid var(--accent);padding-left:6px}.transition{margin-top:4px;font-size:12px;color:var(--accent)}.bottom{position:fixed;bottom:0;left:0;right:0;background:var(--card);padding:8px 1.35vw;border-top:1px solid var(--line);box-shadow:0 -5px 25px #17306408}.bottom button{font-size:13px}.bottom strong{color:var(--green)}dialog{color:var(--ink);padding:0;width:min(480px,100%);margin:auto 0 auto auto;height:100dvh;max-height:100dvh;max-width:100%;border-radius:16px 0 0 16px}dialog::backdrop{background:#0b173b60}dialog header{position:sticky;top:0;background:var(--card);padding:15px 18px;border-bottom:1px solid var(--line);z-index:2}#inside{padding:18px}#inside label{display:grid;gap:5px;margin:10px 0;font-weight:600}#inside label input,#inside select{width:100%;font-weight:400}.person{padding:13px 0;border-bottom:1px solid var(--line)}.person small{display:block;margin-top:4px}.person>div{flex:1}.hint{color:var(--mut);padding:10px;background:var(--soft);border-radius:9px;font-size:13px}.empty{grid-column:1/-1;text-align:center;padding:30px}.off .class{background:var(--line);color:var(--mut)}.compare{padding:9px 0;border-bottom:1px solid var(--line)}.compare span{display:inline-block;font-size:13px;margin:4px;padding:5px;background:var(--soft);border-radius:5px}#note{position:fixed;bottom:70px;background:var(--ink);color:var(--card);border-radius:10px;left:50%;transform:translateX(-50%);padding:10px 18px;z-index:4}#note:empty,[hidden]{display:none!important}.display .search,.display #days,.display .timeline,.display .top small{display:none}html{scroll-padding-bottom:90px}
+@media(max-width:850px){.top,main{padding-left:12px;padding-right:12px}.search{order:3;flex-basis:100%;max-width:none}.stats .free{margin-left:0}.stats button{padding:4px 6px}.bottom{padding:8px 12px}.bottom .small,.bottom .extra{display:none}#days{margin:0}.bar{gap:7px}.bottom button{padding:5px 8px}.infoText{display:none}}
+@media(max-width:540px){#days{width:100%;justify-content:space-between}#days button{padding:4px 5px;flex:1}.brand,#full,.hideSmall{display:none}.panel{padding:9px}.top h1{font-size:18px}.top small{font-size:12px}.top .tools{gap:3px}.bottom{justify-content:space-between}.bottom button{margin:0}.bottom strong{font-size:13px}.timeline{gap:0}.stats{gap:2px}.top .tools{margin-left:auto}.stats button{font-size:12px}.board{grid-template-columns:100%}#schedule{flex:1}.tag{font-size:12px}.top .tools button{padding:6px}main{padding-bottom:105px}}
+.names{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}.names span{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:3px 6px;max-width:100%}#strip{scrollbar-width:none}#strip::-webkit-scrollbar{display:none}#strip button.now:before{right:4px;top:4px}.lesson .teacher{font-size:1em}.lesson .class{max-width:76px}#strip button[aria-pressed=true]{color:white}#strip button{flex-basis:96px}#strip.clock button{flex-basis:68px}#strip.clock button.now{flex-basis:84px}#strip.clock button.now:before{top:3px}
+/* Bell selector and continuous timeline */
+main>.panel{padding:6px 10px 5px}
+#bellMenu{position:relative;max-width:100%}
+#schedule{font-size:14px;background:var(--soft);min-height:34px;max-width:100%;color:var(--ink)}
+#options{position:absolute;top:calc(100% + 5px);left:0;width:min(350px,calc(100vw - 48px));max-height:60vh;overflow:auto;z-index:6;padding:5px;box-shadow:0 8px 28px #17233a25}
+#options button{width:100%;display:block;text-align:left;background:transparent;border:none;color:var(--ink);overflow-wrap:anywhere}
+#options button:hover,#options button[aria-pressed=true]{background:var(--tint);color:var(--accent)}
+#options small{display:block;font-weight:400}
+#options .link{border-top:1px solid var(--line);color:var(--accent);padding:10px}
+#mode{font-variant-numeric:tabular-nums;font-size:13px;gap:6px}
+#mode button{font-size:13px;min-height:32px}
+#days button.today{text-decoration:none}
+#days button.today:not(.current){color:var(--green)}
+#days button.current{background:var(--tint)}
+.timeline{margin-top:3px}
+#strip{position:relative;gap:0;align-items:flex-start;padding:0 20px 1px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;scroll-snap-type:x proximity}
+#strip::-webkit-scrollbar{display:block;height:5px}
+#strip button{flex:1 0 83px;min-width:max-content;min-height:44px;padding:4px 0 17px;border:0;border-right:1px solid var(--line);border-radius:0;line-height:22px;font-size:13px;scroll-snap-align:center;background:linear-gradient(var(--soft) 29px,transparent 29px);color:var(--ink)}
+#strip button.rest{flex:.72 0 70px;background:linear-gradient(var(--sky) 29px,transparent 29px);color:var(--blue)}
+#strip button:hover,#strip button.now{background:linear-gradient(var(--mint) 29px,transparent 29px);color:var(--green)}
+#strip button.picked{background:linear-gradient(#4943d6 29px,transparent 29px);color:white}
+#strip button:focus-visible{outline-offset:-3px}
+#strip button.now:before{display:none}
+#strip .period{display:inline-block;padding:0 6px;white-space:nowrap}
+#strip .now .period:before{content:"";display:inline-block;vertical-align:middle;margin-right:4px;width:7px;height:7px;background:#13bf8f;border-radius:50%}
+#strip .length{font-weight:400;font-size:12px;margin-left:5px;opacity:.92}
+.edge{position:absolute;bottom:0;left:0;transform:translateX(-50%);font-weight:500;font-size:12px;line-height:15px;color:var(--mut);background:var(--card);padding:0 3px;white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none;z-index:1}
+.edge.end{left:100%}
+.elapsed{position:absolute;left:0;top:26px;height:3px;background:#10b981}
+#strip button.gap{margin-left:42px}
+#strip button:last-child{margin-right:3px}
+@media(max-width:1000px){#strip .length{display:none}#strip button,#strip button.rest{flex-basis:62px}}
+@media(max-width:540px){#mode{gap:4px}#mode .tag{padding:4px 6px}#strip{padding-inline:20px}#schedule{flex:auto}}
+</style>
+<body>
+<header class="top bar">
+<div class="brand flex" data-icon="layout-dashboard"></div><div><h1>Live timetable</h1><small>School LMS · Sample data</small></div>
+<label class="search flex"><span data-icon="search"></span><input id="query" type="search" aria-label="Search school" placeholder="Class, teacher, subject or room" autocomplete="off"></label>
+<div class="bar tools"><button id="settings" aria-label="View" data-a="settings"><span data-icon="sliders-horizontal"></span><span class="hideSmall">View</span></button><button class="icon" data-a="theme" id="theme" aria-label="Toggle theme" title="Toggle theme"></button><button class="icon" id="full" data-a="full" aria-label="Full screen" title="Full screen" data-icon="maximize"></button></div>
+</header>
+<main><section class="panel" aria-label="Schedule navigation">
+<div class="bar">
+<div id="bellMenu"><button id="schedule" data-a="menu" aria-expanded="false" aria-controls="options" aria-label="Select bell timing"></button>
+<div id="options" class="panel" hidden></div></div>
+<div class="bar" id="mode"></div><div id="days" class="bar push"></div></div>
+<div class="timeline"><div id="strip" role="group" aria-label="Period timeline"></div></div></section>
+<div class="bar stats" id="stats"></div><div id="board" class="board"></div>
+</main><footer class="bar bottom" id="bottom"></footer>
+<dialog id="drawer" aria-labelledby="heading"><header class="bar spread"><h2 id="heading"></h2><button class="icon" data-a="close" aria-label="Close" data-icon="x"></button></header><div id="inside"></div></dialog><div id="note" role="status"></div>
+<script>
+const icons={"layout-dashboard":"<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","sliders-horizontal":"<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","book-open":"<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\"/>","coffee":"<path d=\"M10 2v2\"/><path d=\"M14 2v2\"/><path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\"/><path d=\"M6 2v2\"/>","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","moon":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>","maximize":"<path d=\"M8 3H5a2 2 0 0 0-2 2v3\"/><path d=\"M21 8V5a2 2 0 0 0-2-2h-3\"/><path d=\"M3 16v3a2 2 0 0 0 2 2h3\"/><path d=\"M16 21h3a2 2 0 0 0 2-2v-3\"/>","minimize":"<path d=\"M8 3v3a2 2 0 0 1-2 2H3\"/><path d=\"M21 8h-3a2 2 0 0 1-2-2V3\"/><path d=\"M3 16h3a2 2 0 0 1 2 2v3\"/><path d=\"M16 21v-3a2 2 0 0 1 2-2h3\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","door-open":"<path d=\"M11 20H2\"/><path d=\"M11 4.562v16.157a1 1 0 0 0 1.242.97L19 20V5.562a2 2 0 0 0-1.515-1.94l-4-1A2 2 0 0 0 11 4.561z\"/><path d=\"M11 4H8a2 2 0 0 0-2 2v14\"/><path d=\"M14 12h.01\"/><path d=\"M22 20h-3\"/>","arrow-left":"<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>","arrow-right":"<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>","calendar-days":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M8 13h.01\"/><path d=\"M12 13h.01\"/><path d=\"M16 13h.01\"/><path d=\"M8 17h.01\"/><path d=\"M12 17h.01\"/><path d=\"M16 17h.01\"/>","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/>","panel-top":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M3 9h18\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>"}
+const $=id=>document.getElementById(id),icon=n=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+icons[n]+'</svg>'
+document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon))
+
+const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],bells=[
+['Early years',[510,545,580,615,645,665,690],4],
+['Primary',[480,520,560,600,635,675,715,755,795],3],
+['Regular',[540,585,630,675,695,740,785,830,875,920],3],
+['Senior',[660,705,750,795,825,870,915,960,990],3],
+['Secondary',[540,585,630,675,695,740,785,830,875,920],2],
+['Extended',[495,540,585,630,675,695,740,785,830,875,920,965],4]]
+const pad=n=>String(n).padStart(2,'0'),time=m=>pad(Math.floor(m/60))+':'+pad(m%60),mins=s=>/^(?:[01]?\d|2[0-3]):[0-5]\d(?::00)?$/.test(s)?Number(s.split(':')[0])*60+Number(s.split(':')[1]):/^24:00(?::00)?$/.test(s)?1440:NaN
+const groups=[
+['Pre-primary','#be4568',0,['Nursery A','Nursery B','Lower KG A','Lower KG B','Upper KG A','Upper KG B']],
+['Primary','#087890',1,['1A','1B','2A','2B','3A','3B','4A','4B','5A','5B']],
+['Middle','#5149d4',2,['6A','6B','6C','7A','7B','7C','8A','8B','8C']],
+['Secondary','#1d65bb',4,['9A','9B','9C','10A','10B','10C']],
+['Senior Secondary','#813eb2',3,['11 Science','11 Commerce','12 Science','12 Commerce','12 Humanities']]]
+const subjects=['Music','English','Science','Mathematics','Social Science','Physical Education','Computer Science','Hindi','Geography','Art','Biology','Physics']
+const names=['Meera Kapoor','Ananya Sen','Mohammad Abdul Rahman','Kavita Iyer','Rajesh Tiwari','Pooja Roy','Ankita Bansal','Manish Kumar','Vikram Singh','Deepika Raikwar','Vidya Menon','Rakesh Desai','Nisha Kulkarni','Siddharth Shah','Rohan Kapoor','Anjali Patel','Priyanka Das','Ayesha Khan','Rahul Sharma','Rahul Saxena','Kiran Nair','Suman Pandey','Ishita Roy','Sakshi Gupta','Aman Sharma','Priya Verma','Devika Reddy','Amrita Rao','Harshita Joshi','Sameer Ali','Arjun Mehta','Neha Kumar','Shruti Mishra','Akash Singh','Riya Agarwal','Tanya Kapoor','Imran Qureshi','Divya Rao','Aditi Nair','Sanjay Patel','Jaya Desai','Kabir Sinha','Simran Kaur','Preeti Sharma','Aakash Verma','Rohit Gupta','Sana Sheikh','Parul Yadav','Madhav Joshi','Deepak Jain','Tanvi Iyer']
+const sections=groups.flatMap((g,w)=>g[3].map((name,i)=>({w,name,b:w===2&&i>=6?5:g[2]}))).map((s,id)=>({...s,id,room:String(101+100*s.w+id)}))
+const staff=names.map((name,id)=>({id,name,w:id<36?sections[id].w:id<46?(id-36)%5:-1,subject:subjects[id%subjects.length],from:id>=31&&id<36?660:450,to:id<6?710:id===46?645:1020}))
+const covers=new Map();let clockStart=Date.now()
+let day=1,at=626,ref=-1,end=null,live=true,real=false,filter='all',wing=-1,rooms=true,roomy=false,scale=100,display=false,night=matchMedia('(prefers-color-scheme:dark)').matches,onlyIssues=false,clockDay=1,clockTime=626,expanded=new Set(),notice
+function clock(){
+ const d=new Date(Date.now()+330*60000),elapsed=626+Math.floor((Date.now()-clockStart)/60000)
+ clockDay=real?(d.getUTCDay()+6)%7:(1+Math.floor(elapsed/1440))%7
+ clockTime=real?d.getUTCHours()*60+d.getUTCMinutes():elapsed%1440
+ if(live){day=clockDay;at=clockTime;end=null}
+}
+function slots(b){
+ if(day===6)return []
+ const [,times,br]=bells[b]
+ return times.slice(0,day===5?(b===4?5:b===5?5:4):-1).map((a,i)=>({a,z:times[i+1],label:i===br?'Break':'P'+(i<br?i+1:i),i,rest:i===br}))
+}
+function events(s){
+ const list=slots(s.b)
+ if(!list.length)return [{a:0,z:1440,type:'off',label:'No classes today'}]
+ return [{a:0,z:list[0].a,type:'off',label:'Starts at '+time(list[0].a)},...list.map(p=>{
+ const key=[day,s.id,p.i].join('/'),sub=covers.get(key)
+ const gap=(s.id===28&&p.i===1)||(s.id===3&&p.i===3)||(s.id===8&&p.i===4)
+ const id=p.rest?null:sub??(gap?null:s.id)
+ const subject=(s.w===0?['Music','Stories','Rhymes','Art','Play','English'][s.id]:subjects[(s.id+p.i+day)%subjects.length])
+ return {...p,key,id,sub,subject,room:subject==='Computer Science'?'Lab 2':subject==='Physical Education'?'Field':s.room,type:p.rest?'break':id==null?'need':'teach'}
+ }),{a:list.at(-1).z,z:1440,type:'off',label:'Finished at '+time(list.at(-1).z)}]
+}
+const overlap=(p,a,z)=>p.a<z&&a<p.z
+let rows=[],jobs=[]
+function compute(){
+ rows=sections.map(s=>{const list=events(s),parts=list.filter(p=>overlap(p,at,end??at+1));return {...s,list,parts,p:parts[0]}})
+ jobs=rows.flatMap(s=>s.list.filter(p=>p.id!=null).map(p=>({...p,section:s.name})))
+ // Shared staff also have non-class duties.
+ if(day!==6)jobs.push({id:46,a:645,z:680,section:'Duty'}, {id:47,a:630,z:670,section:'Duty'})
+}
+function available(a,z,w=-1){
+ if(day===6)return []
+ return staff.filter(t=>(w<0||w===t.w||t.w<0)&&t.from<=a&&t.to>=z&&!jobs.some(j=>j.id===t.id&&overlap(j,a,z)))
+}
+function until(t,a){return Math.min(t.to,...jobs.filter(j=>j.id===t.id&&j.a>=a).map(j=>j.a))}
+const has=(s,q)=>!q||s.toLowerCase().includes(q.toLowerCase()),q=()=>$('query').value.trim()
+const matches=s=>has([s.name,groups[s.w][0],...s.parts.flatMap(p=>[p.label,p.subject,p.room,names[p.id]])].join(' '),q())
+const issue=s=>s.parts.some(p=>p.type==='need')
+const btn=(a,label,val='',cls='')=>'<button class="'+cls+'" data-a="'+a+'" data-v="'+val+'">'+label+'</button>'
+const opt=(v,label,on)=>'<option value="'+v+'" '+(on?'selected':'')+'>'+label+'</option>'
+const interval=p=>time(p.a)+'–'+time(p.z)
+const span=()=>days[day]+' · '+time(at)+(end?'–'+time(end):'')+' IST'
+// Compare the full overlap, including gaps. Extra slots may only extend an edge.
+function compatible(a,b){
+ const start=Math.max(a[0].a,b[0].a),stop=Math.min(a.at(-1).z,b.at(-1).z)
+ if(start>=stop)return false
+ const keys=list=>list.filter(p=>overlap(p,start,stop)).map(p=>p.a+'-'+p.z).join(',')
+ const shared=keys(a)
+ return shared!==''&&shared===keys(b)
+}
+function groupBells(entries){
+ const groups=[]
+ for(const item of entries){
+   if(!item.count||!item.periods.some(p=>!p.rest))continue
+   let group=groups.find(g=>g.members.every(m=>compatible(m.periods,item.periods)))
+   if(!group){group={members:[]};groups.push(group)}
+   group.members.push(item)
+ }
+ return groups.map(({members})=>{
+   const merged=new Map()
+   for(const member of members)for(const p of member.periods){
+     if(!merged.has(p.a))merged.set(p.a,{...p,notes:[]})
+     const slot=merged.get(p.a)
+     slot.notes.push(member.name+' · '+p.label)
+     if(slot.rest!==p.rest&&!slot.mixed){
+       slot.label=slot.rest?p.label+' / '+slot.label:slot.label+' / '+p.label
+       slot.mixed=true
+       slot.rest=false
+     }
+   }
+   return {members,periods:[...merged.values()].sort((a,b)=>a.a-b.a),count:members.reduce((n,m)=>n+m.count,0)}
+ })
+}
+const safe=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const week=['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY']
+const listOf=x=>Array.isArray(x)?x:typeof x==='string'?JSON.parse(x):[]
+function publishedEntries(data,d){
+ const assigned=new Map()
+ for(const s of data.wings.flatMap(w=>w.sections)){
+   const id=s.setup_id??data.setups.find(b=>b.assigned_section_ids?.includes(s.id))?.id
+   if(id!=null)assigned.set(s.id,id)
+ }
+ return data.setups.map((b,id)=>{
+   const schedules=listOf(b.schedules??b.schedules_json)
+   const days=listOf(b.applicable_days)
+   const applicable=!days.length||days.includes(d)
+   const matches=schedules.filter(s=>listOf(s.days).includes(d))
+   const raw=!applicable?[]:matches.length===1?matches[0].periods:!schedules.length&&days.includes(d)?b.periods:[]
+   const periods=listOf(raw).map(p=>{
+     const a=mins(p.start_time||''),z=mins(p.end_time||'')
+     const rest=!!(p.is_break||p.is_custom||/recess|break|lunch|assembly|custom|activ|extra|curricul/i.test(p.type||p.period_type||'')||/^(break|lunch|assembly|recess|activity|extra|[RAE]\d*$)/i.test(p.label||''))
+     return {a,z,rest,label:p.label||(rest?'Break':'P'+p.period_number)}
+   }).filter(p=>p.a>=0&&p.z<=1440&&p.a<p.z).sort((x,y)=>x.a-y.a)
+   return {id,name:b.name,count:[...assigned.values()].filter(k=>k===b.id).length,periods}
+ })
+}
+let published=null,choices=[],selected=null,manualRef=false,previousDay=-1
+function selectReference(){
+ const entries=published?publishedEntries(published,week[day]):bells.map(([name],id)=>({id,name,count:sections.filter(s=>s.b===id).length,periods:slots(id)}))
+ choices=groupBells(entries)
+ const active=p=>p.a<=at&&at<p.z
+ const running=g=>g.members.reduce((n,m)=>n+(m.periods.some(active)?m.count:0),0)
+ const saved=choices.find(g=>g.members.some(m=>m.id===ref))
+ const upcoming=g=>g.periods.find(p=>p.a>at)?.a??Infinity
+ if(day!==previousDay)manualRef=false
+ previousDay=day
+ selected=saved&&(manualRef||running(saved))?saved:[...choices].sort((a,b)=>running(b)-running(a)||upcoming(a)-upcoming(b)||b.periods.at(-1).z-a.periods.at(-1).z)[0]
+ if(!selected){ref=-1;return}
+ if(saved!==selected)ref=selected.members[0].id
+}
+function win(){return selected?.periods||[]}
+function closeOptions(){
+ $('options').hidden=true
+ $('schedule').setAttribute('aria-expanded','false')
+}
+function timeline(center){
+ selectReference()
+ const picker=$('schedule'),members=selected?.members||[],all=win()
+ picker.disabled=!selected
+ picker.innerHTML=icon('clock')+safe(members[0]?.name??'No bell timings')+(members.length>1?' +'+(members.length-1):'')+icon('chevron-down')
+ picker.title=members.map(m=>m.name).join(' + ')
+ $('options').innerHTML=choices.map((g,i)=>'<button data-a="bell" data-v="'+i+'" aria-pressed="'+(g===selected)+'">'+safe(g.members.map(m=>m.name).join(' + '))+'<small>'+time(g.periods[0].a)+'–'+time(g.periods.at(-1).z)+' · '+g.count+' sections</small></button>').join('')+btn('compare','Compare bell timings','','link')
+ const current=all.find(p=>p.a<=at&&at<p.z)
+ $('mode').innerHTML='<span class="tag flex">'+(live?'<i class="dot"></i>Live':icon('clock')+' Preview')+'</span><b>'+span()+'</b>'+(live&&current?'<small>'+ (current.z-at)+' min left</small>':'')+(!live?btn('live','Back to live','','primary'):'')
+ $('days').innerHTML=days.map((d,i)=>btn('day',d,i,(day===i?'current ':'')+(clockDay===i?'today':''))).join('')
+ $('days').querySelectorAll('button').forEach((e,i)=>e.setAttribute('aria-pressed',String(i===day)))
+ const strip=$('strip'),old=strip.scrollLeft
+ strip.innerHTML=all.map((p,i)=>{
+   const now=day===clockDay&&p.a<=clockTime&&clockTime<p.z
+   const picked=!live&&current===p
+   const gap=i>0&&all[i-1].z!==p.a
+   const edge=i===all.length-1||p.z!==all[i+1].a
+   const info=interval(p)+' · '+p.notes.join(' / ')
+   return '<button data-a="slot" data-v="'+i+'" aria-label="'+safe(info)+'" title="'+safe(info)+'" aria-pressed="'+(picked||live&&now)+'" class="'+[p.rest?'rest':'',now?'now':'',picked?'picked':'',gap?'gap':''].join(' ')+'"><span class="period">'+safe(p.label)+'<span class="length">'+(p.z-p.a)+'m</span></span><span class="edge">'+time(p.a)+'</span>'+(edge?'<span class="edge end">'+time(p.z)+'</span>':'')+(now?'<span class="elapsed" style="width:'+100*(clockTime-p.a)/(p.z-p.a)+'%"></span>':'')+'</button>'
+ }).join('')||'<span class="small">No classes scheduled for '+days[day]+'.</span>'
+ const pick=strip.querySelector('[aria-pressed=true]')
+ strip.scrollLeft=center?(pick?pick.offsetLeft-strip.clientWidth/2+pick.clientWidth/2:at<(all[0]?.a??1440)?0:strip.scrollWidth):old
+}
+function lesson(s,p,i){
+ const start=Math.max(at,p.a),stop=Math.min(end??p.z,p.z)
+ let content=p.type==='teach'?'<div class="bar spread"><b>'+p.subject+'</b>'+(rooms?'<span class="room">'+icon('door-open')+' '+p.room+'</span>':'')+'</div><div class="teacher">'+names[p.id]+(p.sub!=null?' · Substitute':'')+'</div>':
+ p.type==='need'?'<div class="bar spread"><b>'+p.subject+'</b>'+(!display?btn('cover','Assign',s.id+'-'+p.i):'')+'</div>Teacher needed'+(rooms?' · '+p.room:''):p.label
+ return '<div class="'+(i?'next ':'')+(p.type==='need'?'missing':'')+'">'+(s.parts.length>1?'<div class="small">'+time(start)+'–'+time(stop)+' · '+(p.type==='off'?'Outside hours':p.label)+'</div>':'')+content+'</div>'
+}
+function sectionRow(s){
+ return '<div class="lesson '+(s.p.type==='need'?'missing':'')+'"><span class="class">'+s.name+'</span><div>'+s.parts.map((p,i)=>lesson(s,p,i)).join('')+'</div></div>'
+}
+function wingCard(w,list){
+ const [name,color]=groups[w],items=list.filter(s=>s.w===w)
+ if(!items.length)return ''
+ const free=available(at,end??at+1,w),own=free.filter(t=>t.w===w),active=items.some(s=>s.parts.some(p=>p.type!=='off'))
+ let html='<article style="--wing:'+color+'"><header><div class="bar spread"><b>'+name+'</b><span class="count">'+items.length+' sections</span>'+(active?btn('wingfree',free.length+' free',w,'available'):'')+'</div></header>'
+ const buckets=new Map()
+ for(const s of items){const p=s.p,k=p.type==='off'?p.label:p.label+' · '+interval(p);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(s)}
+ for(const [key,set] of buckets){
+ const p=set[0].p,quiet=set.every(s=>s.parts.length===1&&(s.p.type==='off'||s.p.type==='break'))
+ if(quiet){
+ const id=w+'-'+set[0].b+'-'+p.a
+ html+='<details class="'+(p.type==='break'?'pause':'off')+'" data-id="'+id+'" '+(expanded.has(id)||q()?'open':'')+'><summary>'+(p.type==='break'?icon('coffee')+' Break until '+time(p.z):key)+' · '+set.length+'</summary><div class="local">'+set.map(s=>s.name).join(' · ')+'</div></details>'
+ }else{
+ html+='<div class="group"><div class="bar spread">'+key+(live?'<span>'+(p.z-at)+' min left</span>':'')+'</div>'+(live?'<div class="track"><i style="width:'+100*(at-p.a)/(p.z-p.a)+'%"></i></div>':'')+'</div>'+set.map(sectionRow).join('')
+ }
+ }
+ if(active)html+='<div class="local"><div class="bar spread"><b>Wing teachers free · '+own.length+'</b>'+btn('wingfree','View all',w,'link')+'</div><div class="names">'+(own.map(t=>'<span>'+t.name+'</span>').join('')||'None free')+'</div>'+btn('shared','Shared teachers · '+(free.length-own.length)+icon('chevron-right'),w,'link')+'</div>'
+ return html+'</article>'
+}
+
+function results(){
+ const free=available(at,end??at+1),shared=free.filter(t=>t.w===-1)
+ const choices=[['all','Sections','layout-dashboard'],['teach','Teaching','book-open'],['break','Break','coffee'],['off','Inactive','clock'],['need','Unassigned','triangle-alert']]
+ $('stats').innerHTML=choices.map(([v,l,n])=>'<button data-a="filter" class="'+(v==='need'?'alarm':'')+'" data-v="'+v+'" aria-pressed="'+(filter===v)+'">'+icon(n)+'<b>'+rows.filter(s=>v==='all'||s.p.type===v).length+'</b>'+l+'</button>').join('')+btn('free',icon('users')+'<b>'+free.length+'</b> free teachers','','free')+'<select id="wing" aria-label="Filter by wing">'+opt(-1,'All wings',wing<0)+groups.map((g,i)=>opt(i,g[0],i===wing)).join('')+'</select>'
+ const list=rows.filter(s=>(wing<0||s.w===wing)&&(filter==='all'||s.p.type===filter)&&(!onlyIssues||issue(s))&&matches(s))
+ const found=q()?free.filter(t=>has(t.name,q())):[]
+ $('board').innerHTML=(wing!==-1||q()||filter!=='all'||onlyIssues?'<div class="bar spread" style="grid-column:1/-1"><b>Showing '+list.length+' of '+sections.length+' sections'+(onlyIssues?' needing attention':'')+'</b>'+btn('clear','Clear filters','','link')+'</div>':'')+(found.length?'<div class="panel" style="grid-column:1/-1">Free · '+found.map(t=>t.name+' until '+time(until(t,at))).join(' · ')+'</div>':'')+groups.map((g,w)=>wingCard(w,list)).join('')+(list.length?'':'<div class="panel empty">No matching sections</div>')
+ $('bottom').innerHTML='<strong>'+free.length+' free '+(end?'throughout':live?'now':'at '+time(at))+'</strong><span class="small">'+(free.length-shared.length)+' wing-specific · '+shared.length+' shared · Unique school total</span>'+btn('attention','Needs attention · '+rows.filter(issue).length,'','push extra '+(onlyIssues?'primary':''))+btn('free',icon('users')+' Availability','','primary')
+}
+function render(center=false){
+ clock();if(!published)compute()
+ document.body.className=[live?'':'inspect',night?'dark':'',roomy?'roomy':'',display?'display':''].join(' ')
+ $('board').style.fontSize=scale/100+'em'
+ $('theme').innerHTML=icon(night?'sun':'moon')
+ $('full').innerHTML=icon(document.fullscreenElement?'minimize':'maximize')
+ timeline(center);if(!published)results()
+}
+const drawer=$('drawer')
+function panel(title,html){$('heading').textContent=title;$('inside').innerHTML=html;if(!drawer.open)drawer.showModal();drawer.scrollTop=0}
+function note(msg){$('note').textContent=msg;clearTimeout(notice);notice=setTimeout(()=>$('note').textContent='',3500)}
+function teachers(w=-1,shared=false,cover=null){
+ const a=cover?cover.a:at,z=cover?cover.z:end??at+1
+ panel(cover?'Assign substitute':'Teacher availability',
+ '<p class="hint">'+(cover?cover.section+' · '+cover.subject+' · '+days[day]+' '+time(a)+'–'+time(z)+'<br>Simulation only. No messages or changes to the school schedule.':span()+' · Includes only teachers free for the full interval. Shared teachers count once.')+'</p>'+
+ (!cover?'<div class="bar"><label>From<input id="from" type="time" value="'+time(a)+'"></label><label>Until<input id="to" type="time" value="'+time(z)+'"></label></div><label>Wing<select id="which">'+opt(-1,'All wings',w===-1)+groups.map((g,i)=>opt(i,g[0],w===i)).join('')+'</select></label><label>Teacher group<select id="scope">'+opt(0,'All teachers',!shared)+opt(1,'Shared only',shared)+opt(2,'Wing-specific only',false)+'</select></label>':'')+
+ '<label>Search teachers<input id="teacherSearch" type="search" placeholder="Full name or subject"></label><div id="people"></div>')
+ const show=()=>{
+ const start=cover?a:mins($('from').value),stop=cover?z:mins($('to').value),scope=cover?0:Number($('scope').value),ww=cover?w:Number($('which').value)
+ if(!(stop>start)){$('people').textContent='Choose an end time after the start time.';return}
+ const score=t=>Number(t.subject===cover?.subject)*2+Number(t.w===ww)
+ const matches=available(start,stop,ww).filter(t=>(scope===0||(scope===1)===(t.w<0))&&has(t.name+' '+t.subject,$('teacherSearch').value)).sort((x,y)=>score(y)-score(x)||x.name.localeCompare(y.name))
+ $('people').innerHTML='<h3>'+matches.length+' available · '+time(start)+'–'+time(stop)+'</h3>'+matches.map(t=>'<div class="bar person"><div><b>'+t.name+'</b><small>'+t.subject+' · '+(t.w<0?'Shared':groups[t.w][0])+'</small><small>Free until '+time(until(t,start))+'</small></div>'+(cover?btn('assign','Assign',t.id):'')+'</div>').join('')
+ }
+ $('inside').oninput=show
+ $('inside').onclick=e=>{
+ const target=e.target.closest('[data-a="assign"]');if(!target||!cover)return
+ const id=Number(target.dataset.v)
+ if(!available(cover.a,cover.z,w).some(t=>t.id===id)){note('Teacher unavailable for the full lesson');return}
+ covers.set(cover.key,id);drawer.close();render();note(names[id]+' assigned in this simulation')
+ }
+ show()
+}
+drawer.addEventListener('close',()=>{$('inside').oninput=null;$('inside').onclick=null;render()})
+function settings(){
+ panel('Display and simulation','<label>Density<select id="density">'+opt(0,'Compact',!roomy)+opt(1,'Comfortable',roomy)+'</select></label>'+
+ '<label>Rooms<select id="roomToggle">'+opt(1,'Show rooms',rooms)+opt(0,'Hide rooms',!rooms)+'</select></label>'+
+ '<label>Board zoom<select id="scale">'+[100,110,120,130,150,200].map(n=>opt(n,n+'%',scale===n)).join('')+'</select></label>'+
+ '<label>Clock source<select id="source">'+opt(0,'Simulated Tuesday · starts at 10:26',!real)+opt(1,'Current India time · sample lessons',real)+'</select></label>'+
+ '<label>Inspect a time<input id="manual" type="time" value="'+time(at)+'"></label><div class="bar">'+btn('manual','Preview time')+btn('display',display?'Exit display mode':'Display mode')+btn('reset','Reset simulation')+'</div><p class="hint" style="margin-top:18px">All data is fictional. Changes stay in this tab. Press Escape to leave display mode. Counts refer to the start of a preview. Availability covers the whole selected interval.</p>')
+}
+function compare(){
+ panel('Bell schedules','<p class="hint">'+span()+' · Select a period to inspect its time across the school.</p>'+choices.flatMap(g=>g.members).map(m=>'<div class="compare"><h3>'+safe(m.name)+'</h3><div class="bar">'+m.periods.map((p,i)=>btn('compareSlot',safe(p.label)+' · '+interval(p),m.id+'-'+i,p.a<=at&&at<p.z?'primary':'')).join('')+'</div></div>').join(''))
+}
+function inspect(a,z=null){live=false;at=a;end=z;render(true)}
+$('query').oninput=results
+document.addEventListener('toggle',e=>{if(e.target.dataset.id){if(e.target.open)expanded.add(e.target.dataset.id);else expanded.delete(e.target.dataset.id)}},true)
+document.addEventListener('change',e=>{
+ const v=Number(e.target.value)
+ switch(e.target.id){
+ case 'wing':wing=v;break
+ case 'density':roomy=!!v;break
+ case 'scale':scale=v;break
+ case 'roomToggle':rooms=!!v;break
+ case 'source':real=!!v;live=true;break
+ default:return
+ }
+ render(true)
+})
+document.addEventListener('click',async e=>{
+ if(!e.target.closest('#bellMenu'))closeOptions()
+ const target=e.target.closest('button[data-a]');if(!target)return
+ const {a,v}=target.dataset,n=Number(v)
+ switch(a){
+ case 'theme':night=!night;break
+ case 'settings':return settings()
+ case 'menu':$('options').hidden=!$('options').hidden;target.setAttribute('aria-expanded',String(!$('options').hidden));return
+ case 'bell':ref=choices[n].members[0].id;manualRef=true;closeOptions();$('schedule').focus();if(!live)end=null;break
+ case 'compare':closeOptions();return compare()
+ case 'close':return drawer.close()
+ case 'full':try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{note('Full screen unavailable in this browser. Use display mode.')}break
+ case 'display':display=!display;drawer.close();break
+ case 'reset':covers.clear();real=false;live=true;ref=-1;manualRef=false;clockStart=Date.now();drawer.close();break
+ case 'manual':if($('manual').value){drawer.close();inspect(mins($('manual').value))}return
+ case 'day':day=n;return inspect(at)
+ case 'slot':{const p=win()[n];return inspect(p.a,p.z)}
+ case 'compareSlot':{const [b,i]=v.split('-').map(Number);ref=b;manualRef=true;const p=choices.flatMap(g=>g.members).find(m=>m.id===b).periods[i];drawer.close();return inspect(p.a,p.z)}
+ case 'live':live=true;break
+ case 'filter':filter=filter===v?'all':v;onlyIssues=false;break
+ case 'attention':onlyIssues=!onlyIssues;filter='all';break
+ case 'clear':wing=-1;filter='all';onlyIssues=false;$('query').value='';break
+ case 'free':return teachers()
+ case 'shared':case 'wingfree':return teachers(n,a==='shared')
+ case 'cover':{const [id,i]=v.split('-').map(Number),s=rows[id],p=s.parts.find(p=>p.i===i)
+ if(p?.type==='need')teachers(s.w,false,{...p,section:s.name});return}
+ default:return
+ }
+ render(true)
+})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('options').hidden){closeOptions();$('schedule').focus();return}
+ if(e.key==='Escape'&&!drawer.open&&display){display=false;render()}
+ if((e.ctrlKey||e.metaKey)&&e.key==='k'&&!drawer.open){e.preventDefault();$('query').focus()}
+})
+document.addEventListener('fullscreenchange',()=>render())
+function start(){
+ render(true)
+ window.addEventListener('resize',()=>timeline(true))
+ setInterval(()=>{if(!drawer.open&&$('options').hidden){const t=clockTime;clock();if(clockTime!==t)render(true)}},1000)
+}
+async function loadHeader(){
+ // Run on the authenticated LMS origin to inspect published bells only.
+ // Never combine a real school's header with fictional lessons or staff.
+ for(const id of ['board','stats','bottom','settings'])$(id).hidden=true
+ document.querySelector('.search').hidden=true
+ const source=document.querySelector('.top small')
+ source.textContent='Loading published bell timings…'
+ try{
+   const response=await fetch('/api/v1/timetable/published',{credentials:'same-origin',cache:'no-store'})
+   if(!response.ok)throw Error()
+   const data=await response.json()
+   if(!data.published){source.textContent='No published timetable';return}
+   published=data
+   real=true
+   source.textContent='Published bell timings · Version '+data.version+' · Header preview'
+   start()
+ }catch{source.textContent='Published timings unavailable. Open this preview on the signed-in LMS site.'}
+}
+if(new URLSearchParams(location.search).has('published'))loadHeader()
+else start()
+</script>
+<!-- Lucide icons
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+-->
+</body></html>
