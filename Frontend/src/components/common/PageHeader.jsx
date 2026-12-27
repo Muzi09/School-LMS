@@ -1,109 +1,43 @@
-import React from "react"
 import { RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-/**
- * Common Page Header Component with title, icon, descriptive subtitle, and action buttons.
- */
 export function PageHeader({
-  icon: Icon = undefined,
   title,
-  description = undefined,
-  badge = undefined,
-  iconClassName = undefined,
-  titleClassName = undefined,
-  descriptionClassName = undefined,
+  context = null,
   onRefresh = undefined,
   isRefreshing = false,
   onCreate = undefined,
-  createLabel = undefined,
+  createLabel = "Create",
   createIcon: CreateIcon = undefined,
-  beforeCreateActions = undefined,
-  actions = undefined,
-  children = undefined,
-  className = undefined,
-  ...props
+  actions = null,
+  children = null,
 }) {
   return (
-    <div
-      className={cn(
-        "flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card p-3 sm:p-4 rounded-2xl border border-border/80 shadow-xs",
-        className
-      )}
-      {...props}
-    >
-      {/* Title and Subheading */}
-      <div className="flex items-center gap-3.5 min-w-0">
-        {Icon && (
-          <div
-            className={cn(
-              "size-10 sm:size-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-xs shrink-0",
-              iconClassName
-            )}
-          >
-            {React.isValidElement(Icon) ? Icon : <Icon className="size-5 sm:size-5.5" />}
-          </div>
-        )}
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h2
-              className={cn(
-                "text-lg sm:text-xl font-bold text-foreground tracking-tight",
-                titleClassName
-              )}
-            >
-              {title}
-            </h2>
-            {badge}
-          </div>
-          {description && (
-            <p
-              className={cn(
-                "text-sm text-muted-foreground mt-0.5 leading-normal",
-                descriptionClassName
-              )}
-            >
-              {description}
-            </p>
+    <header className="workspaceHeader">
+      <div className="flex min-w-0 max-w-full flex-wrap items-center gap-x-[12px] gap-y-1">
+        <h1 className="flex min-h-[36px] items-center text-[20px] leading-[28px] font-semibold tracking-tight text-foreground">{title}</h1>
+        {context}
+      </div>
+      {(onRefresh || actions || onCreate) && (
+        <div className="ml-auto flex max-w-full flex-wrap items-center gap-2">
+          {onRefresh && (
+            <Button variant="outline" onPress={onRefresh} isDisabled={isRefreshing}>
+              <RefreshCw className={cn("size-4", isRefreshing && "animate-spin")} />
+              Refresh
+            </Button>
           )}
+          {onCreate && (
+            <Button onPress={onCreate}>
+              {CreateIcon && <CreateIcon className="size-4" />}
+              {createLabel}
+            </Button>
+          )}
+          {actions}
         </div>
-      </div>
-
-      {/* Action Buttons */}
-      <div className="flex items-center gap-2.5 shrink-0 self-start sm:self-auto flex-wrap">
-        {onRefresh && (
-          <Button
-            type="button"
-            variant="outline"
-            size="default"
-            onClick={onRefresh}
-            disabled={isRefreshing}
-            className="h-9 px-4 text-sm font-medium gap-2 shadow-2xs"
-          >
-            <RefreshCw className={cn("size-4", isRefreshing && "animate-spin")} />
-            <span>Refresh</span>
-          </Button>
-        )}
-
-        {beforeCreateActions}
-
-        {onCreate && (
-          <Button
-            type="button"
-            size="default"
-            onClick={onCreate}
-            className="h-9 px-4 text-sm font-medium gap-2 shadow-xs"
-          >
-            {CreateIcon && <CreateIcon className="size-4" />}
-            <span>{createLabel || "Create"}</span>
-          </Button>
-        )}
-
-        {actions}
-        {children}
-      </div>
-    </div>
+      )}
+      {children}
+    </header>
   )
 }
 

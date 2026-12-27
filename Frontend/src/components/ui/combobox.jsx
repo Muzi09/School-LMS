@@ -27,6 +27,9 @@ export function Combobox({
   clearable = false,
   disabled = false,
   showDescriptionInTrigger = true,
+  optionHints = false,
+  minimumWidth = 0,
+  ariaLabel = undefined,
   anchorRef = undefined,
   anchorSelector = undefined,
   className = undefined,
@@ -73,6 +76,7 @@ export function Combobox({
         return {
           value: val,
           label: String(lbl),
+          hint: opt.hint,
           description: opt.description || opt.code || opt.department || null,
           disabled: Boolean(opt.disabled),
         }
@@ -132,7 +136,7 @@ export function Combobox({
     const maxHeight = Math.min(260, Math.max(120, availableHeight))
 
     let left = anchorRect.left
-    let width = anchorRect.width
+    let width = Math.min(window.innerWidth - 16, Math.max(anchorRect.width, minimumWidth))
 
     // Guard against horizontal viewport overflow
     if (left + width > window.innerWidth - 8) {
@@ -151,7 +155,7 @@ export function Combobox({
       openUpwards: openUp,
       maxHeight,
     })
-  }, [anchorRef, anchorSelector])
+  }, [anchorRef, anchorSelector, minimumWidth])
 
   const didAutoOpen = React.useRef(false)
   React.useEffect(() => {
@@ -385,6 +389,7 @@ export function Combobox({
         name={name}
         onClick={handleOpenToggle}
         disabled={disabled}
+        aria-label={ariaLabel}
         aria-expanded={open}
         aria-haspopup="listbox"
         className={cn(
@@ -531,7 +536,7 @@ export function Combobox({
                         opt.disabled && "opacity-50 cursor-not-allowed pointer-events-none"
                       )}
                     >
-                      <div className="flex flex-col min-w-0 pr-2">
+                      <div className={cn("flex flex-col min-w-0 pr-2",optionHints && "flex-1")}>
                         <span className="truncate">{opt.label}</span>
                         {opt.description && (
                           <span className="text-[11px] text-muted-foreground truncate">
@@ -539,8 +544,11 @@ export function Combobox({
                           </span>
                         )}
                       </div>
-                      {isSelected && (
-                        <Check className="size-4 text-primary shrink-0" />
+                      {optionHints && opt.hint && <span className="ml-auto max-w-[45%] text-right text-xs font-normal tabular-nums text-muted-foreground [overflow-wrap:anywhere]">
+                        {opt.hint}{/^\d+$/.test(opt.hint) && <span className="sr-only"> assignments</span>}
+                      </span>}
+                      {(isSelected || optionHints) && (
+                        <Check aria-hidden="true" className={cn("size-4 text-primary shrink-0",optionHints && "ml-1.5",!isSelected && "invisible")} />
                       )}
                     </button>
                   )

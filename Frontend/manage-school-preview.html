@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manage School · Sample workspace</title>
+<div class="flex items-center gap-3 bg-muted px-4 py-1 text-[13px]">
+  <span class="mr-auto">Sample school · Teacher, room and subject changes stay in this tab</span>
+  <button id="theme">Switch theme</button>
+  <button id="reset">Reset sample</button>
+</div>
+<div id="root" class="workspacePage"></div>
+<script type="module">
+import React from "react"
+import { createRoot } from "react-dom/client"
+import { BrowserRouter } from "react-router-dom"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { Toaster } from "sonner"
+import { ManageSchool } from "/src/pages/school-management/ManageSchool.jsx"
+import { AuthContext } from "/src/context/authState"
+import { allocations, schoolChecks } from "/src/pages/school-management/schoolWorkspace.js"
+import api from "/src/api/client"
+import "/src/index.css"
+
+const wings = ["Primary","Middle","Secondary","Senior secondary"].map((name,i) =>
+  ({ id:String(i), name, class_ids:[] }))
+const teachers = ["Priyanka Das","Manish Khanna","Rajesh Kumar Sharma","Aditi Singh","Ankita Bansal",
+  "Ananya Krishnamurthy Subramanian","Neha Kapoor","Anita Sharma","Sanjay Kumar"].map((name,i) =>
+  ({id:"t"+i,name,assigned_wing_ids:wings.map(w=>w.id)}))
+const subjects = ["Mathematics","English","Science","Hindi","Computer Science","Languages","Physical Education",
+  "Physics","Chemistry","Biology","Accountancy","Business Studies","Economics","History","Political Science"].map((name,i)=>
+  ({name,id:"s"+i,is_academic:i!==6}))
+const seniorLists = [[1,7,8,9,4],[1,7,8,0,4],[1,10,11,12,0],[1,12,13,14,3],[1,10,11,12,4]]
+const classes = Array.from({length:12},(_,i)=>{
+  const id=String(i+1)
+  const wing=wings[i<5?0:i<8?1:i<10?2:3]
+  wing.class_ids.push(id)
+  const sections = Array.from({length:i===5||i>=10?5:2+i%3},(_,j)=>({
+    id:id+"-"+j,name:"ABCDE"[j],class_teacher:i===5&&j===2?null:teachers[(i+j)%9],
+    room_number:String(101+i*10+j),single_room:false,room_overrides:j===0?{s4:"Lab 1"}:{},
+    subjects:subjects.filter((s,index)=>i>=10 ? seniorLists[j].includes(index) :
+      index<7 && !(i===5&&j===3&&s.id==="s4")).map((s,k)=>
+      s.id==="s5"&&i===5?{...s,is_split:true,child_subjects:["French","Sanskrit"].map((name,a)=>
+        ({name,id:"lang"+a,teacher:teachers[a+3]}))}:
+      {...s,teacher:(i===5&&j===1&&k===2)||(i===8&&k===0)||(i>=10&&j===3&&s.id==="s13")?null:teachers[(k+j)%9]})
+  }))
+  return {id,name:"Class "+id,wing_id:wing.id,same_for_all_sections:i!==5 && i<10,sections}
+})
+const key="manage-sample-v2"
+const data=JSON.parse(sessionStorage.getItem(key)||"null")||{classes,wings,subjects}
+document.querySelector("#theme").onclick=()=>document.documentElement.classList.toggle("dark")
+document.querySelector("#reset").onclick=()=>{ sessionStorage.removeItem(key);location.href=location.pathname+"?classId=6" }
+if (!location.search) history.replaceState(null,"","?classId=6")
+
+// Keep all requests in this development entry point isolated from the school API.
+for (const method of Object.keys(api)) api[method]=async()=>{throw new Error("This action requires the connected school workspace.")}
+api.get=async path=>{
+  if(path==="/timetable/published") return {published:true,active:true,slots:classes.flatMap(c=>
+    c.sections.map((s,index)=>({day:"Monday",start:"09:00",end:"09:45",section_id:s.id,
+      section_name:c.name+" "+s.name,lessons:[{subject:s.subjects?.[0]?.name,teacher_id:teachers[(Number(c.id)+index)%teachers.length].id}]})))}
+  if(path==="/school/teachers") return teachers
+  if(path!=="/school/config") throw new Error("Unknown sample request")
+  const pending=[...schoolChecks(data.classes,teachers,data.wings).values()].flat()
+  const total=data.classes.flatMap(c=>c.sections.map(s=>1+allocations(c,s).length)).reduce((a,b)=>a+b,0)
+  return structuredClone({...data,completion:{total,complete:total-pending.length,percent:Math.floor(100*(total-pending.length)/total),issues:[]}})
+}
+api.put=async (path,payload)=>{
+  const draft=path.match(/^\/school\/classes\/([^/]+)\/subject-draft$/)
+  if(draft){
+    const next=structuredClone(data)
+    const grade=next.classes.find(c=>c.id===draft[1])
+    if(JSON.stringify(grade)!==JSON.stringify(payload.base)) throw new Error("The class changed. Reopen Manage Subjects.")
+    const saved=id=>id.replace(/^new:|^part:/,"sample-")
+    for(const [key,sub] of Object.entries(payload.subjects)){
+      const id=saved(key)
+      const fields={id,name:sub.name.trim(),is_academic:sub.academic}
+      const old=next.subjects.find(s=>s.id===id)
+      if(old) Object.assign(old,fields)
+      else next.subjects.push(fields)
+      for(const g of next.classes) for(const sec of g.sections){
+        const item=sec.subjects.find(s=>s.id===id)
+        if(item) Object.assign(item,fields)
+      }
+    }
+    grade.same_for_all_sections=payload.shared
+    for(const sec of grade.sections){
+      const row=payload.sections[sec.id]
+      sec.single_room=row.single
+      sec.room_number=row.room
+      sec.parallel_subject_ids=row.parallel.map(saved)
+      for(const id of row.resolved) delete sec.room_reviews[id]
+      const rooms={}
+      function room(key){
+        const id=saved(key)
+        const value=key in row.rooms?row.rooms[key]:sec.room_overrides[id]
+        if(value) rooms[id]=value
+      }
+      sec.subjects=row.ids.map(key=>{
+        const id=saved(key)
+        const old=sec.subjects.find(s=>s.id===id)
+        const parts=payload.subjects[key].parts.map(p=>{
+          room(p.id)
+          return {...old?.child_subjects?.find(c=>c.id===p.id),name:p.name,id:saved(p.id)}
+        })
+        room(key)
+        return {...(old||next.subjects.find(s=>s.id===id)),is_split:!!parts.length,child_subjects:parts}
+      })
+      sec.room_overrides=rooms
+    }
+    if(payload.order){
+      const order=payload.order.map(saved)
+      next.subjects.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))
+    }
+    const order=next.subjects.map(s=>s.id)
+    for(const g of next.classes) for(const sec of g.sections)
+      sec.subjects.sort((a,b)=>Number(b.is_academic)-Number(a.is_academic)||order.indexOf(a.id)-order.indexOf(b.id))
+    sessionStorage.setItem(key,JSON.stringify(next))
+    Object.assign(data,next)
+    return {success:true}
+  }
+  const mode=path.match(/^\/school\/classes\/([^/]+)\/toggle-shared$/)
+  if(mode){
+    const grade=data.classes.find(c=>c.id===mode[1])
+    if(payload.same_for_all_sections){
+      const source=grade.sections.find(s=>s.id===payload.source_section_id) || grade.sections[0]
+      const list=payload.merge_all ? grade.sections.flatMap(s=>s.subjects) : source.subjects
+      const ids=[...new Set(list.map(s=>s.id))]
+      for(const section of grade.sections){
+        section.subjects=ids.map(id=>section.subjects.find(s=>s.id===id)||{...data.subjects.find(s=>s.id===id)})
+        for(const id of Object.keys(section.room_overrides)) if(!ids.includes(id)) delete section.room_overrides[id]
+      }
+    }
+    grade.same_for_all_sections=payload.same_for_all_sections
+    sessionStorage.setItem(key,JSON.stringify(data))
+    return {success:true}
+  }
+  const match=path.match(/^\/school\/classes\/([^/]+)\/sections\/([^/]+)\/subjects$/)
+  if(match){
+    const grade=data.classes.find(c=>c.id===match[1])
+    for(const s of grade.sections.filter(s=>grade.same_for_all_sections||s.id===match[2])){
+      s.subjects=payload.subject_ids.map(id=>s.subjects.find(x=>x.id===id)||{...data.subjects.find(x=>x.id===id)})
+      for (const id of Object.keys(s.room_overrides)) if (!payload.subject_ids.includes(id)) delete s.room_overrides[id]
+    }
+    sessionStorage.setItem(key,JSON.stringify(data))
+    return {success:true}
+  }
+  const [,school,resource,id,kind,subject,operation]=path.split("/")
+  const grade=data.classes.find(c=>c.sections.some(s=>s.id===id))
+  const sec=grade?.sections.find(s=>s.id===id)
+  const teacher=teachers.find(t=>t.id===payload.teacher_id)||null
+  if(school!=="school"||resource!=="sections"||!sec) throw new Error("Use the connected app for this action.")
+  if(kind==="class-teacher") sec.class_teacher=teachers.find(t=>t.id===payload.class_teacher_id)||null
+  else if(kind==="room") sec.room_number=payload.room_number
+  else if(operation==="teacher"){
+    const item=sec.subjects.flatMap(s=>s.child_subjects?.length?s.child_subjects:[s]).find(s=>s.id===subject)
+    item.teacher=teacher
+  } else if(operation==="room") sec.room_overrides[subject]=payload.room_number
+  else throw new Error("Use the connected app for this action.")
+  sessionStorage.setItem(key,JSON.stringify(data))
+  return {success:true}
+}
+const h=React.createElement
+createRoot(document.querySelector("#root")).render(h(QueryClientProvider,{client:new QueryClient()},
+  h(AuthContext.Provider,{value:{user:{id:"sample",school_id:"sample",permissions:["VIEW_TIMETABLE"]}}},h(BrowserRouter,null,h(ManageSchool),h(Toaster)))))
+</script>
+</html>

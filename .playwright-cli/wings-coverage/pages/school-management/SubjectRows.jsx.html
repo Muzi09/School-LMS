@@ -1,0 +1,816 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for pages/school-management/SubjectRows.jsx</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../prettify.css" />
+    <link rel="stylesheet" href="../../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="../../theme.js"></script>
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        
+        <label class="theme-select quiet">
+            Theme
+            <select id="themeSelect" autocomplete="off">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+                <option value="legacy">Legacy</option>
+            </select>
+        </label>
+
+        <h1><a href="../../index.html">All files</a> / <a href="index.html">pages/school-management</a> SubjectRows.jsx</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">70% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>210/300</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">69.14% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>298/431</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">38.59% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>22/57</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">72.66% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>109/150</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line medium'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a>
+<a name='L114'></a><a href='#L114'>114</a>
+<a name='L115'></a><a href='#L115'>115</a>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a>
+<a name='L121'></a><a href='#L121'>121</a>
+<a name='L122'></a><a href='#L122'>122</a>
+<a name='L123'></a><a href='#L123'>123</a>
+<a name='L124'></a><a href='#L124'>124</a>
+<a name='L125'></a><a href='#L125'>125</a>
+<a name='L126'></a><a href='#L126'>126</a>
+<a name='L127'></a><a href='#L127'>127</a>
+<a name='L128'></a><a href='#L128'>128</a>
+<a name='L129'></a><a href='#L129'>129</a>
+<a name='L130'></a><a href='#L130'>130</a>
+<a name='L131'></a><a href='#L131'>131</a>
+<a name='L132'></a><a href='#L132'>132</a>
+<a name='L133'></a><a href='#L133'>133</a>
+<a name='L134'></a><a href='#L134'>134</a>
+<a name='L135'></a><a href='#L135'>135</a>
+<a name='L136'></a><a href='#L136'>136</a>
+<a name='L137'></a><a href='#L137'>137</a>
+<a name='L138'></a><a href='#L138'>138</a>
+<a name='L139'></a><a href='#L139'>139</a>
+<a name='L140'></a><a href='#L140'>140</a>
+<a name='L141'></a><a href='#L141'>141</a>
+<a name='L142'></a><a href='#L142'>142</a>
+<a name='L143'></a><a href='#L143'>143</a>
+<a name='L144'></a><a href='#L144'>144</a>
+<a name='L145'></a><a href='#L145'>145</a>
+<a name='L146'></a><a href='#L146'>146</a>
+<a name='L147'></a><a href='#L147'>147</a>
+<a name='L148'></a><a href='#L148'>148</a>
+<a name='L149'></a><a href='#L149'>149</a>
+<a name='L150'></a><a href='#L150'>150</a>
+<a name='L151'></a><a href='#L151'>151</a>
+<a name='L152'></a><a href='#L152'>152</a>
+<a name='L153'></a><a href='#L153'>153</a>
+<a name='L154'></a><a href='#L154'>154</a>
+<a name='L155'></a><a href='#L155'>155</a>
+<a name='L156'></a><a href='#L156'>156</a>
+<a name='L157'></a><a href='#L157'>157</a>
+<a name='L158'></a><a href='#L158'>158</a>
+<a name='L159'></a><a href='#L159'>159</a>
+<a name='L160'></a><a href='#L160'>160</a>
+<a name='L161'></a><a href='#L161'>161</a>
+<a name='L162'></a><a href='#L162'>162</a>
+<a name='L163'></a><a href='#L163'>163</a>
+<a name='L164'></a><a href='#L164'>164</a>
+<a name='L165'></a><a href='#L165'>165</a>
+<a name='L166'></a><a href='#L166'>166</a>
+<a name='L167'></a><a href='#L167'>167</a>
+<a name='L168'></a><a href='#L168'>168</a>
+<a name='L169'></a><a href='#L169'>169</a>
+<a name='L170'></a><a href='#L170'>170</a>
+<a name='L171'></a><a href='#L171'>171</a>
+<a name='L172'></a><a href='#L172'>172</a>
+<a name='L173'></a><a href='#L173'>173</a>
+<a name='L174'></a><a href='#L174'>174</a>
+<a name='L175'></a><a href='#L175'>175</a>
+<a name='L176'></a><a href='#L176'>176</a>
+<a name='L177'></a><a href='#L177'>177</a>
+<a name='L178'></a><a href='#L178'>178</a>
+<a name='L179'></a><a href='#L179'>179</a>
+<a name='L180'></a><a href='#L180'>180</a>
+<a name='L181'></a><a href='#L181'>181</a>
+<a name='L182'></a><a href='#L182'>182</a>
+<a name='L183'></a><a href='#L183'>183</a>
+<a name='L184'></a><a href='#L184'>184</a>
+<a name='L185'></a><a href='#L185'>185</a>
+<a name='L186'></a><a href='#L186'>186</a>
+<a name='L187'></a><a href='#L187'>187</a>
+<a name='L188'></a><a href='#L188'>188</a>
+<a name='L189'></a><a href='#L189'>189</a>
+<a name='L190'></a><a href='#L190'>190</a>
+<a name='L191'></a><a href='#L191'>191</a>
+<a name='L192'></a><a href='#L192'>192</a>
+<a name='L193'></a><a href='#L193'>193</a>
+<a name='L194'></a><a href='#L194'>194</a>
+<a name='L195'></a><a href='#L195'>195</a>
+<a name='L196'></a><a href='#L196'>196</a>
+<a name='L197'></a><a href='#L197'>197</a>
+<a name='L198'></a><a href='#L198'>198</a>
+<a name='L199'></a><a href='#L199'>199</a>
+<a name='L200'></a><a href='#L200'>200</a>
+<a name='L201'></a><a href='#L201'>201</a>
+<a name='L202'></a><a href='#L202'>202</a>
+<a name='L203'></a><a href='#L203'>203</a>
+<a name='L204'></a><a href='#L204'>204</a>
+<a name='L205'></a><a href='#L205'>205</a>
+<a name='L206'></a><a href='#L206'>206</a>
+<a name='L207'></a><a href='#L207'>207</a>
+<a name='L208'></a><a href='#L208'>208</a>
+<a name='L209'></a><a href='#L209'>209</a>
+<a name='L210'></a><a href='#L210'>210</a>
+<a name='L211'></a><a href='#L211'>211</a>
+<a name='L212'></a><a href='#L212'>212</a>
+<a name='L213'></a><a href='#L213'>213</a>
+<a name='L214'></a><a href='#L214'>214</a>
+<a name='L215'></a><a href='#L215'>215</a>
+<a name='L216'></a><a href='#L216'>216</a>
+<a name='L217'></a><a href='#L217'>217</a>
+<a name='L218'></a><a href='#L218'>218</a>
+<a name='L219'></a><a href='#L219'>219</a>
+<a name='L220'></a><a href='#L220'>220</a>
+<a name='L221'></a><a href='#L221'>221</a>
+<a name='L222'></a><a href='#L222'>222</a>
+<a name='L223'></a><a href='#L223'>223</a>
+<a name='L224'></a><a href='#L224'>224</a>
+<a name='L225'></a><a href='#L225'>225</a>
+<a name='L226'></a><a href='#L226'>226</a>
+<a name='L227'></a><a href='#L227'>227</a>
+<a name='L228'></a><a href='#L228'>228</a>
+<a name='L229'></a><a href='#L229'>229</a>
+<a name='L230'></a><a href='#L230'>230</a>
+<a name='L231'></a><a href='#L231'>231</a>
+<a name='L232'></a><a href='#L232'>232</a>
+<a name='L233'></a><a href='#L233'>233</a>
+<a name='L234'></a><a href='#L234'>234</a>
+<a name='L235'></a><a href='#L235'>235</a>
+<a name='L236'></a><a href='#L236'>236</a>
+<a name='L237'></a><a href='#L237'>237</a>
+<a name='L238'></a><a href='#L238'>238</a>
+<a name='L239'></a><a href='#L239'>239</a>
+<a name='L240'></a><a href='#L240'>240</a>
+<a name='L241'></a><a href='#L241'>241</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">116x</span>
+<span class="cline-any cline-yes">116x</span>
+<span class="cline-any cline-yes">116x</span>
+<span class="cline-any cline-yes">116x</span>
+<span class="cline-any cline-yes">116x</span>
+<span class="cline-any cline-yes">116x</span>
+<span class="cline-any cline-yes">116x</span>
+<span class="cline-any cline-yes">116x</span>
+<span class="cline-any cline-yes">116x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">116x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">14x</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">44x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">48x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">94x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">23x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">11x</span>
+<span class="cline-any cline-yes">21x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">50x</span>
+<span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-yes">51x</span>
+<span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-yes">64x</span>
+<span class="cline-any cline-yes">50x</span>
+<span class="cline-any cline-yes">50x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-yes">50x</span>
+<span class="cline-any cline-yes">50x</span>
+<span class="cline-any cline-yes">50x</span>
+<span class="cline-any cline-yes">50x</span>
+<span class="cline-any cline-yes">50x</span>
+<span class="cline-any cline-yes">50x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { Fragment, useRef, useState } from "react"
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Ellipsis, GripVertical, Plus, X } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Popover, PopoverDialog, PopoverTrigger } from "@/components/ui/popover"
+import { label, move, owners, toggle, placeSubject } from "./subjectDraft"
+import { columnNeeds } from "./subjectLayout"
+import { SubjectPicker } from "./SubjectPicker"
+&nbsp;
+const checkbox="size-4 cursor-pointer accent-primary"
+const field="h-8 w-full min-w-0 rounded-md border border-transparent bg-transparent px-2 hover:border-border focus:border-primary focus:bg-background focus:outline-none"
+const cell="px-1 py-0.5 border-b border-border/60"
+export const selectStyle="h-8 min-w-0 max-w-full rounded-lg border bg-background px-2 text-[13px]"
+&nbsp;
+export function InlineField({name,value,placeholder="",update,limit=100,<span class="branch-1 cbranch-no" title="branch not covered" >autoFocus=false,i</span>nputRef=undefined,wrap=false}){
+  const initial=useRef("")
+  const Control=wrap?"textarea":"input"
+  return &lt;Control ref={inputRef} aria-label={name} title={value||placeholder} value={value} maxLength={limit} autoFocus={autoFocus}
+    rows={wrap?1:undefined} placeholder={placeholder}
+    className={field+" placeholder:text-muted-foreground "+(wrap?"!h-auto min-h-8 flex-1 resize-none py-1 leading-5 [field-sizing:content] [overflow-wrap:anywhere]":"")}
+    onFocus={<span class="fstat-no" title="function not covered" >e=&gt;{<span class="cstat-no" title="statement not covered" >i</span>nitial.current=value;<span class="cstat-no" title="statement not covered" >e</span>.target.select()}</span>}
+    onChange={e=&gt;update(e.target.value.replace(/[\r\n]+/g," "))}
+    onKeyDown={<span class="fstat-no" title="function not covered" >e=&gt;{</span>
+<span class="cstat-no" title="statement not covered" >      if(e.key==="Escape" || e.key==="Enter"){</span>
+<span class="cstat-no" title="statement not covered" >        e.stopPropagation()</span>
+<span class="cstat-no" title="statement not covered" >        e.preventDefault()</span>
+<span class="cstat-no" title="statement not covered" >        if(e.key==="Escape") <span class="cstat-no" title="statement not covered" >update(initial.current)</span></span>
+<span class="cstat-no" title="statement not covered" >        e.currentTarget.blur()</span>
+      }
+    }<span class="cstat-no" title="statement not covered" ><span class="branch-12 cbranch-no" title="branch not covered" ><span class="branch-11 cbranch-no" title="branch not covered" ><span class="branch-10 cbranch-no" title="branch not covered" ><span class="branch-9 cbranch-no" title="branch not covered" ><span class="branch-8 cbranch-no" title="branch not covered" ><span class="branch-7 cbranch-no" title="branch not covered" ><span class="missing-if-branch" title="else path not taken" >E</span>}/&gt;<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span></span></span></span></span></span></span>
+}
+&nbsp;
+function AssignSections({sub,grade,draft,edit,pin}){
+  const count=owners(draft,sub.id).length
+  const all=count===grade.sections.length<span class="branch-1 cbranch-no" title="branch not covered" ></span>
+<span class="fstat-no" title="function not covered" >  function assign(sections,checked){</span>
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >    edit(n</span>ext=&gt;{</span>
+<span class="cstat-no" title="statement not covered" >      for(const sec of sections){</span>
+        const row=<span class="cstat-no" title="statement not covered" >next.sections[sec.id]</span>
+<span class="cstat-no" title="statement not covered" >        row.ids=toggle(row.ids,sub.id,checked)</span>
+      }
+    })
+  }<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span>
+  return &lt;PopoverTrigger onOpenChange={<span class="fstat-no" title="function not covered" >value=&gt;<span class="cstat-no" title="statement not covered" >p</span>in(value?sub.id:"")}</span>&gt;
+    &lt;Button variant="ghost" size="sm" className="h-7 shrink-0 gap-1 px-1.5 text-xs tabular-nums text-primary"
+      aria-label={"Sections for "+sub.name} title={count+" of "+grade.sections.length+" sections"}&gt;
+      {all?"All":count+"/"+grade.sections.length}&lt;ChevronDown className="size-3"/&gt;
+    &lt;/Button&gt;
+    &lt;Popover placement="bottom" className="w-56 rounded-xl"&gt;
+      &lt;PopoverDialog aria-label={"Add "+sub.name+" to sections"} className="p-3 text-[13px]"&gt;
+        &lt;strong className="break-words pb-2"&gt;Add {sub.name} to&lt;/strong&gt;
+        &lt;label className="flex items-center gap-2 border-b py-2"&gt;&lt;input className={checkbox} type="checkbox"
+          checked={all} ref={<span class="fstat-no" title="function not covered" >el=&gt;{<span class="cstat-no" title="statement not covered" >i</span>f(el) <span class="cstat-no" title="statement not covered" >el.indeterminate=!</span>!count &amp;&amp; !all}<span class="branch-1 cbranch-no" title="branch not covered" ></span>}</span>
+          onChange={<span class="fstat-no" title="function not covered" >e=&gt;<span class="cstat-no" title="statement not covered" >a</span>ssign(grade.sections,e.target.checked)<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span>}</span>/&gt;A</span>ll sections&lt;/label&gt;<span class="cstat-no" title="statement not covered" ><span class="branch-2 cbranch-no" title="branch not covered" ><span class="branch-1 cbranch-no" title="branch not covered" ><span class="branch-3 cbranch-no" title="branch not covered" ><span class="branch-2 cbranch-no" title="branch not covered" ><span class="branch-1 cbranch-no" title="branch not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span></span></span></span></span>
+        &lt;div className="max-h-60 overflow-y-auto"&gt;{grade.sections.map(sec=&gt;
+          &lt;label key={sec.id} className="flex cursor-pointer items-center gap-2 rounded-md px-1 py-2 hover:bg-muted"&gt;
+            &lt;input type="checkbox" className={checkbox} checked={draft.sections[sec.id].ids.includes(sub.id)}
+              onChange={<span class="fstat-no" title="function not covered" >e=&gt;<span class="cstat-no" title="statement not covered" >a</span>ssign([sec],e.target.checked)}</span>/&gt;Section {label(sec)}
+          &lt;/label&gt;<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span>)<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span>}</span>&lt;/div&gt;<span class="cstat-no" title="statement not covered" ><span class="branch-3 cbranch-no" title="branch not covered" ><span class="branch-2 cbranch-no" title="branch not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span></span></span>
+      &lt;/PopoverDialog&gt;
+    &lt;/Popover&gt;<span class="cstat-no" title="statement not covered" ><span class="branch-2 cbranch-no" title="branch not covered" ><span class="branch-1 cbranch-no" title="branch not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span></span>
+  &lt;/PopoverTrigger&gt;<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span>
+}
+&nbsp;
+<span class="cstat-no" title="statement not covered" >function SubjectRow({ctx,sub,group,index}){</span>
+  const {draft,grade,section,edit,arrange,showSections,pin,expanded,expand}=ctx
+  const [menu,setMenu]=useState(false)
+  const input=useRef(null)
+  const row=draft.sections[section.id], id=sub.id
+  const assigned=row.ids.includes(id)
+  const targets=draft.shared?grade.sections:[section]
+  const parts=sub.parts.length&gt;0
+  const isOpen=expanded.includes(id)
+  const update=<span class="fstat-no" title="function not covered" >fn=&gt;<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >e</span>dit(n</span>ext=&gt;<span class="cstat-no" title="statement not covered" >fn(next.subjects[id]))</span></span>
+<span class="fstat-no" title="function not covered" >  function addPart(){</span>
+<span class="cstat-no" title="statement not covered" >    update(s=&gt;{</span>
+      const part=<span class="cstat-no" title="statement not covered" >()=&gt;({</span>id:"part:"+crypto.randomUUID(),name:""})
+<span class="cstat-no" title="statement not covered" >      if(!s.parts.length) <span class="cstat-no" title="statement not covered" >s.parts.push(part())</span></span>
+<span class="cstat-no" title="statement not covered" >      s.parts.push(part())</span>
+    })
+<span class="cstat-no" title="statement not covered" >    expand(toggle(expanded,id,true))</span>
+  }<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span>
+  function settings(item){
+    return &lt;&gt;
+      &lt;td className={cell+" text-center"}&gt;
+        {assigned &amp;&amp; &lt;input className={checkbox} type="checkbox" aria-label={item.name+" can run alongside other subjects"}
+          checked={row.parallel.includes(item.id)} onChange={e=&gt;edit(next=&gt;{
+            for(const sec of targets){
+              const dest=next.sections[sec.id]
+              dest.parallel=toggle(dest.parallel,item.id,e.target.checked)
+            }
+          })}/&gt;}
+      &lt;/td&gt;
+      {!row.single &amp;&amp; &lt;td className={cell}&gt;
+        {assigned &amp;&amp; &lt;InlineField name={"Room for "+item.name} limit={16} placeholder={row.room||"Set room"}
+          value={row.rooms[item.id]||""} update={v=&gt;edit(next=&gt;{next.sections[section.id].rooms[item.id]=v},item.id+"room")}/&gt;}
+      &lt;/td&gt;}
+    &lt;/&gt;
+  }
+  function action(text,fn,destructive=false){
+    return &lt;Button size="sm" variant="ghost" className={"justify-start "+(destructive?"text-destructive":"")}
+      onPress={<span class="fstat-no" title="function not covered" >()=&gt;{<span class="cstat-no" title="statement not covered" >s</span>etMenu(false);<span class="cstat-no" title="statement not covered" >f</span>n()}</span>}&gt;{text}&lt;/Button&gt;
+  }
+  return &lt;Fragment&gt;
+    &lt;tr data-subject={id} className={"group "+(<span class="branch-0 cbranch-no" title="branch not covered" >!a</span>ssigned?"text-muted-foreground ":"")+(index%2?"bg-muted/35":"bg-card")+" hover:bg-primary/5"<span class="branch-3 cbranch-no" title="branch not covered" ><span class="branch-2 cbranch-no" title="branch not covered" >}&gt;</span></span>
+      &lt;td className={cell}&gt;
+        &lt;div className="flex items-center"&gt;
+          {arrange &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >&lt;span draggable className="cursor-grab px-1" title={"Drag "+sub.name}</span>
+            onDragStart={<span class="fstat-no" title="function not covered" >e=&gt;{</span>
+<span class="cstat-no" title="statement not covered" >              e.dataTransfer.effectAllowed="move"</span>
+<span class="cstat-no" title="statement not covered" >              e.dataTransfer.setData("application/x-school-subject",id)</span>
+<span class="cstat-no" title="statement not covered" >              ctx.drag(id)</span>
+            }} onDragEnd={<span class="fstat-no" title="function not covered" >()=&gt;<span class="cstat-no" title="statement not covered" >c</span>tx.drag("")}&gt;&lt;</span>GripVertical className="size-4"/&gt;&lt;/span&gt;<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span>}</span>
+          {parts &amp;&amp; &lt;Button variant="ghost" size="icon-sm" aria-label={"Show parts of "+sub.name} aria-expanded={isOpen}
+            onPress={()=&gt;expand(toggle(expanded,id,!isOpen))}&gt;{isOpen?&lt;ChevronDown/&gt;:&lt;ChevronRight/&gt;}&lt;/Button&gt;}
+          &lt;InlineField wrap inputRef={input} name={"Subject name · "+sub.name} value={sub.name}
+            update={<span class="fstat-no" title="function not covered" >v=&gt;<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >e</span>dit(n</span>ext=&gt;{<span class="cstat-no" title="statement not covered" >next.subjects[id].name=v},i</span>d+"name")}</span>/&gt;
+          {parts &amp;&amp; !isOpen &amp;&amp; &lt;span className="hidden shrink-0 text-xs text-muted-foreground sm:inline"&gt;{sub.parts.length} parts&lt;/span&gt;}
+          {showSections &amp;&amp; &lt;AssignSections {...{sub,grade,draft,edit,pin}}/&gt;<span class="branch-4 cbranch-no" title="branch not covered" ><span class="branch-3 cbranch-no" title="branch not covered" ><span class="branch-2 cbranch-no" title="branch not covered" >}</span></span></span>
+        &lt;/div&gt;
+      &lt;/td&gt;<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span>
+      {settings(sub)<span class="branch-13 cbranch-no" title="branch not covered" ><span class="branch-12 cbranch-no" title="branch not covered" ><span class="branch-11 cbranch-no" title="branch not covered" ><span class="branch-10 cbranch-no" title="branch not covered" ><span class="branch-9 cbranch-no" title="branch not covered" ><span class="branch-8 cbranch-no" title="branch not covered" ><span class="branch-7 cbranch-no" title="branch not covered" ><span class="branch-6 cbranch-no" title="branch not covered" ><span class="branch-5 cbranch-no" title="branch not covered" ><span class="branch-4 cbranch-no" title="branch not covered" ><span class="branch-3 cbranch-no" title="branch not covered" ><span class="branch-2 cbranch-no" title="branch not covered" ><span class="branch-1 cbranch-no" title="branch not covered" >}</span></span></span></span></span></span></span></span></span></span></span></span></span>
+      &lt;td className={cell+" text-right"}&gt;
+        {arrange?<span class="branch-0 cbranch-no" title="branch not covered" >&lt;div className="flex justify-end"&gt;</span>
+          {[-1,1]<span class="fstat-no" title="function not covered" >.map(d</span>elta=&gt;<span class="cstat-no" title="statement not covered" >&lt;Button key={d</span>elta} variant="ghost" size="icon-sm" isDisabled={!group[index+delta]}
+            aria-label={"Move "+sub.name+(delta&lt;0?" up":" down")} onPress={<span class="fstat-no" title="function not covered" >()=&gt;<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >e</span>dit(n</span>ext=&gt;<span class="cstat-no" title="statement not covered" >move(next,id,group[index+delta]))</span>}&gt;</span>
+            {delta&lt;0?&lt;ArrowUp/&gt;:&lt;ArrowDown/&gt;}&lt;/Button&gt;)}
+        &lt;/div&gt;:&lt;PopoverTrigger isOpen={menu} onOpenChange={setMenu}&gt;
+          &lt;Button variant="ghost" size="icon-sm" aria-label={"Actions for "+sub.name}
+            className="text-muted-foreground focus-visible:opacity-100 aria-expanded:opacity-100 [@media(hover:hover)]:opacity-50 group-hover:opacity-100"&gt;&lt;Ellipsis/&gt;&lt;/Button&gt;
+          &lt;Popover className="rounded-xl"&gt;&lt;PopoverDialog aria-label="Subject actions" className="min-w-48 gap-1 p-1"&gt;
+            &lt;Button size="sm" variant="ghost" className="justify-start" onPress={<span class="fstat-no" title="function not covered" >()=&gt;{</span>
+<span class="cstat-no" title="statement not covered" >              setMenu(false)</span>
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >              requestAnimationFrame(()=&gt;<span class="cstat-no" title="statement not covered" >i</span>nput.current?.focus())</span></span>
+            }}&gt;Rename&lt;/Button&gt;
+            {sub.academic &amp;&amp; assigned &amp;&amp; action(parts?"Add part":"Split subject",addPart)}
+            {parts &amp;&amp; action(<span class="fstat-no" title="function not covered" >"Recombine subject",()=&gt;<span class="cstat-no" title="statement not covered" >u</span>pdate(s=&gt;{<span class="cstat-no" title="statement not covered" >s.parts=[]})</span>)</span>}
+            {!parts &amp;&amp; action(<span class="fstat-no" title="function not covered" >sub.</span>academic?"Move to Non-Academic":"Move to Academic",()=&gt;<span class="cstat-no" title="statement not covered" >update(s=&gt;{<span class="cstat-no" title="statement not covered" >s.academic=!s.academic})</span>)</span>}
+            {assigned &amp;&amp; action(<span class="fstat-no" title="function not covered" >draft.</span>shared?"Remove from class":"Remove from section",()=&gt;<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >edit(n</span>ext=&gt;{</span>
+<span class="cstat-no" title="statement not covered" >              for(const sec of targets){</span>
+                const dest=<span class="cstat-no" title="statement not covered" >next.sections[sec.id]</span>
+<span class="cstat-no" title="statement not covered" >                dest.ids=toggle(dest.ids,id,false)</span>
+              }
+<span class="cstat-no" title="statement not covered" >              if(id.startsWith("new:") &amp;&amp; !owners(next,id).length){</span>
+<span class="cstat-no" title="statement not covered" >                delete next.subjects[id]</span>
+<span class="cstat-no" title="statement not covered" >                next.order=next.order<span class="fstat-no" title="function not covered" >.filter(k</span>=&gt;<span class="cstat-no" title="statement not covered" >k!==id)</span></span>
+              }
+            }),true)}
+          &lt;/PopoverDialog&gt;&lt;/Popover&gt;
+        &lt;/PopoverTrigger&gt;}
+      &lt;/td&gt;<span class="cstat-no" title="statement not covered" ><span class="branch-4 cbranch-no" title="branch not covered" ><span class="branch-3 cbranch-no" title="branch not covered" ><span class="branch-2 cbranch-no" title="branch not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span></span></span>
+    &lt;/tr&gt;<span class="cstat-no" title="statement not covered" ><span class="branch-6 cbranch-no" title="branch not covered" ><span class="branch-5 cbranch-no" title="branch not covered" ><span class="branch-4 cbranch-no" title="branch not covered" ><span class="branch-3 cbranch-no" title="branch not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span></span></span></span>
+    {isOpen &amp;&amp; sub.parts.map((part,i)=&gt;&lt;tr key={part.id} className="bg-muted/20"&gt;
+      &lt;td className={cell}&gt;&lt;div className="ml-5 border-l pl-2"&gt;
+        &lt;InlineField wrap name={"Part "+(i+1)+" of "+sub.name} placeholder={"Part "+(i+1)} value={part.name}
+          update={<span class="fstat-no" title="function not covered" >v=&gt;<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >e</span>dit(n</span>ext=&gt;{<span class="cstat-no" title="statement not covered" >next.subjects[id].parts[i].name=v},p</span>art.id+"name")}</span>/&gt;
+      &lt;/div&gt;&lt;/td&gt;
+      {settings(part)}
+      &lt;td className={cell+" text-right"}&gt;&lt;Button variant="ghost" size="icon-sm" aria-label={"Remove part "+(i+1)+" of "+sub.name}
+        onPress={<span class="fstat-no" title="function not covered" >()=&gt;<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >u</span>pdate(s</span>=&gt;{<span class="cstat-no" title="statement not covered" >s.parts.splice(i,1)}</span>)}&gt;&lt;</span>X/&gt;&lt;/Button&gt;&lt;/td&gt;
+    &lt;/tr&gt;)<span class="cstat-no" title="statement not covered" ><span class="branch-3 cbranch-no" title="branch not covered" ><span class="branch-2 cbranch-no" title="branch not covered" ><span class="branch-1 cbranch-no" title="branch not covered" ><span class="missing-if-branch" title="else path not taken" >E</span>}</span></span></span></span>
+    {isOpen &amp;&amp; parts &amp;&amp; &lt;tr&gt;&lt;td colSpan={ctx.columns} className="border-b pl-10"&gt;&lt;Button variant="link" size="sm" onPress={addPart}&gt;&lt;Plus/&gt;Add part&lt;/Button&gt;&lt;/td&gt;&lt;/tr&gt;<span class="cstat-no" title="statement not covered" ><span class="branch-2 cbranch-no" title="branch not covered" ><span class="branch-1 cbranch-no" title="branch not covered" ><span class="missing-if-branch" title="else path not taken" >E</span>}</span></span></span>
+  &lt;/Fragment&gt;<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span>
+}
+&nbsp;
+export function SubjectRows({base,draft,grade,section,edit,arrange,all,term,clearFilter}){
+  const [pinned,pin]=useState("")
+  const [collapsed,collapse]=useState([])
+  const [expanded,expand]=useState([])
+  const [dragged,drag]=useState("")
+  const row=draft.sections[section.id]
+  const showSections=!draft.shared &amp;&amp; grade.sections.length&gt;1
+  const columns=3+Number(!row.single)<span class="branch-7 cbranch-no" title="branch not covered" ><span class="branch-6 cbranch-no" title="branch not covered" ><span class="branch-5 cbranch-no" title="branch not covered" ></span></span></span>
+  const ctx={draft,grade,section,edit,arrange,showSections,pin,expanded,expand,columns,drag}<span class="cstat-no" title="statement not covered" ><span class="branch-15 cbranch-no" title="branch not covered" ><span class="branch-14 cbranch-no" title="branch not covered" ><span class="branch-13 cbranch-no" title="branch not covered" ><span class="branch-12 cbranch-no" title="branch not covered" ><span class="branch-11 cbranch-no" title="branch not covered" ><span class="branch-10 cbranch-no" title="branch not covered" ><span class="branch-9 cbranch-no" title="branch not covered" ><span class="branch-8 cbranch-no" title="branch not covered" ><span class="branch-7 cbranch-no" title="branch not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span></span></span></span></span></span></span></span></span>
+  const listed=draft.order.filter(id=&gt;row.ids.includes(id) || pinned===id || ((all || arrange) &amp;&amp; <span class="branch-4 cbranch-no" title="branch not covered" >owners(draft,id).length))</span>
+  const groups=[true,false].map(academic=&gt;{
+    const ids=listed.filter(id=&gt;draft.subjects[id].academic===academic)
+    const saved=ids.map(id=&gt;base.subjects[id] || draft.subjects[id])
+    const width=columnNeeds(saved,showSections,row.single,arrange)
+    return {academic,ids,width}
+  })
+  const both=arrange || groups.every(g=&gt;g.ids.length)
+  const difference=groups[0].width-groups[1].width
+  const share=Math.abs(difference)&lt;40?50:50+Math.sign(difference)*(<span class="branch-0 cbranch-no" title="branch not covered" >Math.</span>abs(difference)&gt;110?10:5)
+  const source=arrange &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >draft.subjects[dragged]</span>
+  return &lt;div className="min-h-0 flex-auto overflow-auto"&gt;
+    &lt;div className={"flex flex-wrap gap-px bg-border "+(both?"min-h-full content-stretch":"")}&gt;
+      {groups.map(({academic,ids,width})=&gt;{
+        const name=academic?"Academic":"Non-Academic"
+        const group=ids.filter(id=&gt;!term || <span class="branch-1 cbranch-no" title="branch not covered" >[draft.subjects[id],...draft.subjects[id].parts]<span class="fstat-no" title="function not covered" >.some(s</span>=&gt;<span class="cstat-no" title="statement not covered" >s.name.toLowerCase().includes(term))</span>)</span>
+        const open=<span class="branch-2 cbranch-no" title="branch not covered" ><span class="branch-1 cbranch-no" title="branch not covered" >!c</span>ollapsed.includes(academic) || !!term || arrange</span>
+        const eligible=source &amp;&amp; (<span class="branch-2 cbranch-no" title="branch not covered" ><span class="branch-1 cbranch-no" title="branch not covered" >source.academic===academic || !s</span>ource.parts.length)</span>
+        const compact=!ids.length &amp;&amp; !arrange
+        return &lt;section key={String(academic)} aria-label={name}
+          style={{flex:both?(academic?share:100-share)+" 0 0px":"1 0 100%",minWidth:both?"min(100%, "+width+"px)":"100%"}}
+          className={"bg-card "+(<span class="branch-0 cbranch-no" title="branch not covered" >eligible &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >s</span>ource.academic!==academic?"ring-2 ring-inset ring-primary/50":"")}</span>
+          onDragOver={<span class="fstat-no" title="function not covered" >e=&gt;{<span class="cstat-no" title="statement not covered" >i</span>f(eligible){<span class="cstat-no" title="statement not covered" >e.preventDefault();<span class="cstat-no" title="statement not covered" >e</span>.dataTransfer.dropEffect="</span>move"}}</span>}
+          onDrop={<span class="fstat-no" title="function not covered" >e=&gt;{</span>
+<span class="cstat-no" title="statement not covered" >            if(!eligible || e.dataTransfer.getData("application/x-school-subject")!==dragged<span class="cstat-no" title="statement not covered" >) return</span></span>
+<span class="cstat-no" title="statement not covered" >            e.preventDefault()</span>
+            const target=<span class="cstat-no" title="statement not covered" >e.</span>target instanceof Element ? e.target.closest("tr[data-subject]")?.getAttribute("data-subject") : null
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >            edit(n</span>ext=&gt;<span class="cstat-no" title="statement not covered" >placeSubject(next,dragged,academic,target))</span></span>
+<span class="cstat-no" title="statement not covered" >            drag("")</span>
+          }}&gt;
+          &lt;table aria-label={name} className="w-full table-fixed border-separate border-spacing-0 text-left text-[13px]"&gt;
+            &lt;thead className="sticky top-0 z-10 bg-muted text-xs text-muted-foreground"&gt;
+              &lt;tr&gt;
+                &lt;th scope="col" colSpan={compact || !open ? columns : 1} className="border-b"&gt;
+                  &lt;div className="flex min-h-9 items-center justify-between gap-1 px-1 sm:px-2"&gt;
+                    &lt;button type="button" aria-expanded={open &amp;&amp; !compact} disabled={!!term || arrange || compact}
+                      className="flex min-w-0 items-center gap-1 py-1.5 text-left text-[12px] font-semibold text-foreground enabled:hover:text-primary"
+                      onClick={<span class="fstat-no" title="function not covered" >()=&gt;<span class="cstat-no" title="statement not covered" >c</span>ollapse(toggle(collapsed,academic,open))}&gt;</span>
+                      {!compact &amp;&amp; (open?&lt;ChevronDown className="size-4 shrink-0"/&gt;:<span class="branch-1 cbranch-no" title="branch not covered" >&lt;ChevronRight className="size-4 shrink-0"/&gt;)}</span>
+                      {name}&lt;span className="font-normal tabular-nums text-muted-foreground"&gt;{group.length}&lt;/span&gt;
+                    &lt;/button&gt;
+                    {!arrange &amp;&amp; &lt;SubjectPicker {...{academic,draft,section,edit}} onAdded={()=&gt;{
+                      clearFilter()
+                      collapse(toggle(collapsed,academic,false))
+                    }}/&gt;}
+                  &lt;/div&gt;
+                &lt;/th&gt;
+                {!compact &amp;&amp; open &amp;&amp; &lt;&gt;
+                  &lt;th scope="col" className="w-14 border-b text-center font-medium sm:w-[64px]"&gt;Parallel&lt;/th&gt;
+                  {!row.single &amp;&amp; &lt;th scope="col" className="w-[76px] border-b px-3 font-medium sm:w-[84px]"&gt;Room&lt;/th&gt;}
+                  &lt;th scope="col" className={(<span class="branch-0 cbranch-no" title="branch not covered" >arrange?"w-[68px]":"w-[36px]")+"</span> border-b"}&gt;&lt;span className="sr-only"&gt;Actions&lt;/span&gt;&lt;/th&gt;
+                &lt;/&gt;}
+              &lt;/tr&gt;
+            &lt;/thead&gt;
+            &lt;tbody&gt;
+              {open &amp;&amp; group.map((id,index)=&gt;&lt;SubjectRow key={id} ctx={ctx} sub={draft.subjects[id]} group={group} index={index}/&gt;)}
+              {open &amp;&amp; !group.length &amp;&amp; !compact &amp;&amp; <span class="branch-3 cbranch-no" title="branch not covered" >&lt;tr&gt;&lt;td colSpan={columns} className="p-5 text-center text-muted-foreground"&gt;</span>
+                {arrange?"Drop a subject here":"No matching subjects."}
+              &lt;/td&gt;&lt;/tr&gt;}
+            &lt;/tbody&gt;
+          &lt;/table&gt;
+        &lt;/section&gt;
+      })<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span>}</span>
+      {<span class="branch-1 cbranch-no" title="branch not covered" >!listed.length &amp;&amp; !arrange &amp;&amp; <span class="branch-2 cbranch-no" title="branch not covered" >&lt;</span>p className="w-full bg-card p-5 text-center text-muted-foreground"&gt;Add a subject to get started.&lt;/p&gt;<span class="branch-2 cbranch-no" title="branch not covered" >}</span></span>
+    &lt;/div&gt;<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span>
+  &lt;/div&gt;<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span>
+}
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
+                at 2026-12-27T11:04:23.452Z
+            </div>
+        <script src="../../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../../sorter.js"></script>
+        <script src="../../block-navigation.js"></script>
+    </body>
+</html>
+    

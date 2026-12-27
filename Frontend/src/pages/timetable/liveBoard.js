@@ -1,5 +1,5 @@
 import { compactClassSectionName } from "@/lib/sectionNames"
-import { clock, minutes, workingIntervals } from "./lessonTime"
+import { displayTime, minutes, workingIntervals } from "./lessonTime"
 import { periodsOn, scheduleGroups, isTeachingSlot } from "./sectionSchedule"
 
 const schoolTime = new Intl.DateTimeFormat("en-GB", {
@@ -38,13 +38,14 @@ function groupSchedules(setups) {
   return groups.map(({ members, rows }) => {
     const slots = new Map()
     for (const m of members) for (const p of m.periods) {
-      if (!slots.has(p.a)) slots.set(p.a, { a: p.a, z: p.z, labels: new Set(), notes: [] })
+      if (!slots.has(p.a)) slots.set(p.a, { a: p.a, z: p.z, labels: new Map(), notes: [] })
       const slot = slots.get(p.a)
-      slot.labels.add(p.title)
+      const label = p.title.trim().replace(/\s+/g, " ")
+      if (!slot.labels.has(label.toLowerCase())) slot.labels.set(label.toLowerCase(), label)
       slot.notes.push(m.name + " · " + p.title)
     }
     const periods = [...slots.values()].sort((p, q) => p.a - q.a).map(p => ({
-      ...p, title: [...p.labels].join(" / "), description: p.notes.join(", "),
+      ...p, title: [...p.labels.values()].join(" / "), description: p.notes.join(", "),
     }))
     const key = members.map(m => m.id).sort().join("|")
     const name = members[0].name
@@ -79,16 +80,29 @@ export function liveBoard(data, day, time, selected = null) {
       const p = setup.periods.find(item => item.id === lesson.period_id)
       if (!p || lesson.teacher_id == null) continue
       if (!bookings.has(lesson.teacher_id)) bookings.set(lesson.teacher_id, [])
-      bookings.get(lesson.teacher_id).push(p)
+      bookings.get(lesson.teacher_id).push({
+        ...p, sectionId:section.id, sectionName:compactClassSectionName(section.class_name,section.name),
+        subject:lesson.subject, room:lesson.room || lesson.room_number || section.room_number,
+      })
     }
     const period = setup.periods.find(p => p.a <= at && at < p.z)
     const next = setup.periods.find(p => p.a > at && p.teaching)
     const slot = period || next
-    const scheduled = slot?.teaching ? lessons.filter(l => l.period_id === slot.id) : []
-    const status = !period ? (next ? "Starts at " + clock(next.a) : "Finished at " + clock(setup.periods.at(-1).z))
+    const scheduled = slot ? lessons.filter(l => l.period_id === slot.id).map(l => ({
+      ...l, room: l.room || l.room_number || section.room_number || "",
+    })) : []
+    const status = !period ? (next ? "Starts at " + displayTime(next.a) : "Finished at " + displayTime(setup.periods.at(-1).z))
       : !period.teaching ? period.title : !scheduled.length ? "Unassigned" : ""
     setup.rows.push({ ...section, order: order++, wingId: wing.id, wingName: wing.name, period,
       name: compactClassSectionName(section.class_name, section.name), next, scheduled, status })
+  }
+  // Compare current sections before search or hidden cards can remove a booking.
+  for (const setup of setups) for (const row of setup.rows) {
+    row.conflicts = !row.period ? [] : row.scheduled.flatMap(lesson => {
+      const other = bookings.get(lesson.teacher_id)?.filter(p =>
+        p.sectionId !== row.id && p.a <= at && p.z > at)
+      return other?.length ? [(lesson.teacher || "Teacher")+" · "+other.map(p=>p.sectionName).join(", ")] : []
+    })
   }
   const teachers = [...new Map(data.teachers.map(t => [t.id, t])).values()].map(t => ({
     ...t, wings: [...new Set(t.assigned_wing_ids || [])], shifts: workingIntervals(t.working_shifts || []),
@@ -111,5 +125,5 @@ export function liveBoard(data, day, time, selected = null) {
     }
     return [...buckets.values(), shared].filter(b => b.people.length)
   }
-  return { groups: groupSchedules(setups), at, availability }
+  return { groups: groupSchedules(setups), at, availability, teachers }
 }

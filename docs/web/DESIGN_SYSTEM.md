@@ -4,8 +4,10 @@ Use existing components in Frontend/src/components/ui and semantic tokens in Fro
 
 ## Layout and typography
 
+Use the shared `PageHeader` and the layout's `workspacePage` for standard school and administration pages. The shell supplies 16 px left and right gutters and 12 px above the header. Align the title and content on the same edge. Use a 20 px semibold (600) H1 with 28 px line height, a 36 px minimum row, 32 px actions and 12 px below the header. This totals 60 px before content on a single line. Let long titles and controls wrap, increasing height as needed. Avoid additional wrapper spacing, decorative icons and explanatory subtitles. Keep the global breadcrumb row separate.
+
 - Use the app shell's gutters once. Start with 4, 8, 12, 16, 20, 24 and 32 CSS px for spacing. Use the smallest gaps inside related controls and larger gaps between groups.
-- Use Inter and the system fallback. Target 20–26 px page titles, 16–18 px section headings, 14–16 px body text, 13–14 px table content, 14 px actions and 12–13 px supporting text. Use 400 for body, 500 for emphasis, 600 for headings and actions, 700 sparingly.
+- Use Inter and the system fallback. Target 20 px page titles, 16–18 px section headings, 14–16 px body text, 13–14 px table content, 14 px actions and 12–13 px supporting text. Use 400 for body, 500 for emphasis, 600 for headings and actions, 700 sparingly.
 - Keep task text at least 12 CSS px at default browser zoom, including dense timetable labels. Measure rendered text after scaling. The current 14 px root makes a 0.75rem label only 10.5 px. Do not assume a utility name guarantees a size. Support browser zoom and text enlargement.
 - Use flat compact headers, one short title, optional essential context and aligned actions. Prefer dividers to repeated nested cards. Use a card for a meaningful unit such as a wing. Keep borders quiet and shadows subtle.
 - Starting radii in px are 6–8 for small controls, 8–12 for fields and buttons, 12–16 for cards and 16–24 for overlays. Reserve pills for status and compact filters. Prefer existing component variants.

@@ -43,8 +43,7 @@ export function AppHeader() {
         </Breadcrumb>
       </div>
 
-      {/* Right Area: Theme Toggle */}
-      <div className="flex items-center gap-2 md:gap-3">
+      <div className="ml-auto flex items-center gap-1">
         <Button
           variant="ghost"
           size="sm"

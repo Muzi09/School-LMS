@@ -1,0 +1,1 @@
+import{i as e}from"./index-C4LOb38z.js";async function t(){return e.get(`/principal/email-setup`)}async function n(t){return e.post(`/principal/email-setup`,t)}async function r(t){return e.post(`/principal/email-setup/test`,t)}export{n,r,t};

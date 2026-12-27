@@ -126,6 +126,8 @@ Inputs, dialogs, menus, dropdowns, and other interactive controls should use the
 
 ## Reuse
 
+Use the shared `PageHeader` for each standard workspace title. The layout owns the `workspacePage` gutters. Keep the dimensions in `docs/web/DESIGN_SYSTEM.md` and avoid local title sizing, extra outer padding or additional gaps after the header.
+
 Before creating a new component:
 
 1. Check `src/components/ui/`.

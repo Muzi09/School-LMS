@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { SectionSubjectsDialog } from "@/pages/school-management/Dialogs"
+import { ManageSubjects } from "@/pages/school-management/ManageSubjects"
 import { StructureOrderDialog } from "@/pages/school-management/StructureOrderDialog"
 import { LecturePlannerDialog } from "../LecturePlannerDialog"
 import { teacherWeek } from "../../sectionSchedule"
@@ -362,49 +362,50 @@ it("closes a saved group while the timetable refresh is still pending", async ()
   }
 })
 
-it("edits a split subject room in Manage School and can restore inheritance", async () => {
-  const child = {id:"ai", name:"AI", is_academic:true}
-  const section = {id:"sec",name:"A",room_number:"204",subjects:[
-    {id:"options",name:"Options",is_split:true,child_subjects:[child]},
-  ],room_reviews:{ai:{name:"AI",labels:["B-12","Lab-1"]}}}
-  const schoolClass = {id:"12",name:"Grade 12",sections:[section]}
-  const put = vi.spyOn(apiClient,"put").mockResolvedValue({success:true})
-  try {
-    show(<SectionSubjectsDialog isOpen targetClass={schoolClass} targetSection={section} />)
-    fireEvent.click(screen.getByRole("button", {name:"Edit room for Grade 12 A AI"}))
-    let dialogHeading = await screen.findByRole("heading", {name: "Subject room"})
-    let dialog = within(dialogHeading.closest("[role='dialog']"))
-    fireEvent.click(dialog.getByRole("button",{name:"Lab-1"}))
-    fireEvent.click(dialog.getByRole("button",{name:"Save room"}))
-    await waitFor(() => expect(put).toHaveBeenCalledWith("/school/sections/sec/subjects/ai/room", {room_number:"Lab-1"}))
-    await waitFor(() => expect(screen.queryByRole("heading", {name: "Subject room"})).toBeNull())
-    fireEvent.click(screen.getByRole("button", {name:"Edit room for Grade 12 A AI"}))
-    dialogHeading = await screen.findByRole("heading", {name: "Subject room"})
-    dialog = within(dialogHeading.closest("[role='dialog']"))
-    fireEvent.click(dialog.getByRole("button",{name:"Use section room"}))
-    await waitFor(() => expect(put).toHaveBeenLastCalledWith("/school/sections/sec/subjects/ai/room", {room_number:null}))
-    await waitFor(() => expect(screen.queryByRole("heading", {name: "Subject room"})).toBeNull())
-    fireEvent.click(screen.getByRole("button", {name:"Edit room for Grade 12 A"}))
-    dialogHeading = await screen.findByRole("heading", {name: "Section room"})
-    dialog = within(dialogHeading.closest("[role='dialog']"))
-    fireEvent.change(dialog.getByRole("textbox"),{target:{value:" 205 "}})
-    fireEvent.click(dialog.getByRole("button",{name:"Save room"}))
-    await waitFor(() => expect(put).toHaveBeenLastCalledWith("/school/sections/sec/room", {room_number:"205"}))
-  } finally { put.mockRestore() }
+function subjectEditor(shared=false) {
+  const science={id:"science",name:"Science",child_subjects:[{id:"p",name:"Physics"},{id:"c",name:"Chemistry"}]}
+  const section={id:"a",name:"A",subjects:[science],room_number:"201",room_overrides:{p:"Lab"}}
+  const grade={id:"11",name:"Class 11",same_for_all_sections:shared,sections:[section,{...section,id:"b",name:"B"}]}
+  show(<ManageSubjects initialClass={grade} initialSection={section} classes={[grade]} catalog={[science]} close={vi.fn()}/>)
+}
+
+it.each([true,false])("keeps the class sharing setting in the draft until save (%s)",shared=>{
+  subjectEditor(shared)
+  const checkbox=screen.getByRole("checkbox",{name:"Same subjects across sections"})
+  expect(checkbox.checked).toBe(shared)
+  fireEvent.click(checkbox)
+  expect(checkbox.checked).toBe(!shared)
+  fireEvent.click(screen.getByRole("button",{name:"Undo"}))
+  expect(checkbox.checked).toBe(shared)
 })
 
-it("keeps inherited rooms and parallel settings visible when a split activity changes category", async () => {
-  const section = {id:"a", name:"A", room_number:"Sports Hall", subjects:[
-    {id:"sports", name:"Sports", category:"academic", is_split:true, child_subjects:[{id:"yoga",name:"Yoga"}]},
-  ]}
-  show(<SectionSubjectsDialog isOpen targetClass={{id:"12",name:"Grade 12"}} targetSection={section}/>)
-  const editor = () => screen.getByRole("button",{name:"Edit room for Grade 12 A Yoga"})
-  expect(editor().textContent).toBe("Sports Hall")
-  fireEvent.click(screen.getByTitle("Move to Non-Academic"))
-  expect(editor().textContent).toBe("Sports Hall")
-  expect(screen.getByRole("checkbox",{name:"Yoga can run alongside other subjects"})).toBeTruthy()
-  fireEvent.click(editor())
-  expect(await screen.findByRole("heading",{name:"Subject room"})).toBeTruthy()
+it("saves split room inheritance, Parallel and the section room together",async()=>{
+  const put=vi.spyOn(apiClient,"put").mockResolvedValue({success:true})
+  try{
+    subjectEditor()
+    fireEvent.click(screen.getByRole("button",{name:"Show parts of Science"}))
+    const physics=screen.getByLabelText("Room for Physics")
+    expect(physics.value).toBe("Lab")
+    fireEvent.change(physics,{target:{value:""}})
+    fireEvent.change(screen.getByLabelText("Default room"),{target:{value:"205"}})
+    expect(physics.placeholder).toBe("205")
+    fireEvent.click(screen.getByLabelText("Physics can run alongside other subjects"))
+    expect(put).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole("button",{name:"Save changes"}))
+    await waitFor(()=>expect(put).toHaveBeenCalledWith("/school/classes/11/subject-draft",expect.objectContaining({
+      sections:expect.objectContaining({a:expect.objectContaining({room:"205",rooms:{p:null},parallel:["p"]})})
+    })))
+  } finally {put.mockRestore()}
+})
+
+it("hides individual rooms in single-room mode without losing draft overrides",()=>{
+  subjectEditor()
+  fireEvent.click(screen.getByRole("button",{name:"Show parts of Science"}))
+  const single=screen.getByLabelText("Same room for all subjects")
+  fireEvent.click(single)
+  expect(screen.queryByLabelText("Room for Physics")).toBeNull()
+  fireEvent.click(single)
+  expect(screen.getByLabelText("Room for Physics").value).toBe("Lab")
 })
 
 it("packs whole rows at measured heights and honours one slip per page", () => {

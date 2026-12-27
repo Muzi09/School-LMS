@@ -76,11 +76,7 @@ export function PlatformUsersManagement() {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <PageHeader
-        icon={Users}
-        iconClassName="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
-        title="Platform Administrators & Sales"
-        description="Manage Admin platform administrators and Sales Person representatives."
+      <PageHeader title="Platform Administrators & Sales"
       >
         <Button
           type="button"

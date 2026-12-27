@@ -29,6 +29,7 @@ from app.schemas.school_config import (
     ClassOptionResponse,
     ClassReorderRequest,
     ClassSubjectsAssignRequest,
+    ClassSubjectDraft,
     ClassToggleSharedRequest,
     ClassUpdateRequest,
     EmblemUploadResponse,
@@ -2289,7 +2290,7 @@ def split_subject(
         ClassSubject.deleted_at.is_(None),
     ).all()
     if not parent_cs_list:
-        raise HTTPException(status_code=400, detail="Assign this subject to the class before splitting it.")
+        raise HTTPException(status_code=400, detail="Add this subject to the class before splitting it.")
     class_children = [c for c in sub.child_subjects if c.split_class_id == payload.class_id]
 
     cleaned_parts = [p.strip() for p in payload.parts if p and p.strip()]
@@ -2969,7 +2970,7 @@ def set_section_room(
                     set_={"room_override": label, "updated_by": current_user.id, "updated_at": func.now()},
                 ))
         elif label or str(subject_id) not in reviews:
-            raise HTTPException(404, "Assign this subject to the section first.")
+            raise HTTPException(404, "Add this subject to the section first.")
         if reviews.pop(str(subject_id), None) is not None:
             section.room_reviews = reviews
     section.updated_by = current_user.id
@@ -2992,7 +2993,7 @@ def set_parallel_subject(section_id: UUID, subject_id: UUID, enabled: bool,
             subject_id=subject_id, deleted_at=None).filter(or_(ClassSubject.section_id == section_id,
             ClassSubject.section_id.is_(None))).first()
         if not allocation:
-            raise HTTPException(400, "Assign this subject to the section first.")
+            raise HTTPException(400, "Add this subject to the section first.")
     school_class = db.query(SchoolClass).filter_by(id=section.class_id, school_id=school).first()
     sections = [section]
     if school_class.same_for_all_sections:
@@ -3008,3 +3009,133 @@ def set_parallel_subject(section_id: UUID, subject_id: UUID, enabled: bool,
         target.parallel_subject_ids = sorted(ids)
     db.commit()
     return {"enabled": enabled}
+
+
+@router.put("/classes/{class_id}/subject-draft")
+def save_subject_draft(
+    class_id: UUID, payload: ClassSubjectDraft,
+    current_user: Annotated[User, Depends(require_manage_school)],
+    db: Annotated[Session, Depends(get_db)],
+):
+    """Save one reviewed class draft under the same locks as standalone edits."""
+    school = current_user.school_id
+    db.query(School.id).filter_by(id=school, deleted_at=None).with_for_update().one()
+    TimetableService(db).lock_school_timetables(school)
+    db.query(Section.id).filter_by(school_id=school, class_id=class_id, deleted_at=None).with_for_update().all()
+    db.query(Subject.id).filter_by(school_id=school, deleted_at=None).with_for_update().all()
+    db.expire_all()
+    config = get_school_full_config(current_user, db)
+    grade = next((c for c in config.classes if c.id == class_id), None)
+    if not grade:
+        raise HTTPException(404, "Class not found.")
+    if grade != payload.base:
+        raise HTTPException(409, "This class changed. Reopen Manage Subjects to review the latest subject lists.")
+    sections = {s.id: s for s in grade.sections}
+    if not sections or set(sections) != set(payload.sections):
+        raise HTTPException(400, "Provide every section of this class.")
+    catalog = {str(s.id): s for s in config.subjects if not s.parent_id}
+    before = {str(s.id): s for sec in grade.sections for s in sec.subjects}
+    assigned = set()
+    for item in payload.sections.values():
+        if len(set(item.ids)) != len(item.ids):
+            raise HTTPException(400, "This subject has already been added.")
+        assigned.update(item.ids)
+    if not assigned.issubset(payload.subjects):
+        raise HTTPException(400, "Missing subject details.")
+    if payload.shared and len({(frozenset(s.ids), frozenset(s.parallel)) for s in payload.sections.values()}) != 1:
+        raise HTTPException(400, "Shared subjects and parallel settings must match.")
+    if payload.order is not None:
+        expected = set(catalog) | set(payload.subjects)
+        if payload.original_order != list(catalog):
+            raise HTTPException(409, "Subject order changed. Reopen Manage Subjects.")
+        if set(payload.order) != expected or len(payload.order) != len(expected):
+            raise HTTPException(400, "Invalid subject order.")
+
+    # Existing handlers commit their own operations. Bind each commit to a savepoint
+    # so that a later validation error rolls back the entire request.
+    with Session(bind=db.connection(), join_transaction_mode="create_savepoint", autoflush=False) as work:
+        ids = {key: sub.id for key, sub in catalog.items()}
+        for key, draft in payload.subjects.items():
+            attrs = dict(name=draft.name, category="academic" if draft.academic else "non_academic",
+                         is_academic=draft.academic)
+            if key.startswith("new:"):
+                result = create_subject(SubjectCreateRequest(**attrs), current_user, work)
+                ids[key] = UUID(result["id"])
+                continue
+            old = catalog.get(key)
+            if not old or (old.name, old.is_academic) != (draft.original_name, draft.original_academic):
+                raise HTTPException(409, "The subject catalogue changed. Reopen Manage Subjects.")
+            if (old.name, old.is_academic) != (draft.name, draft.academic):
+                if not draft.academic and work.query(Subject.id).filter_by(
+                    school_id=school, parent_id=old.id, deleted_at=None,
+                ).first():
+                    raise HTTPException(409, "Save the removal of existing splits before changing category.")
+                update_subject(old.id, SubjectUpdateRequest(**attrs), current_user, work)
+
+        if grade.same_for_all_sections != payload.shared:
+            toggle_class_shared_subjects(class_id, ClassToggleSharedRequest(
+                same_for_all_sections=payload.shared, merge_all=payload.shared,
+            ), current_user, work)
+        if payload.shared:
+            if not grade.same_for_all_sections or assigned != set(before):
+                assign_class_subjects(class_id, ClassSubjectsAssignRequest(
+                    subject_ids=[ids[key] for key in next(iter(payload.sections.values())).ids],
+                ), current_user, work)
+        else:
+            # Add before removing to retain split parts when moving a subject.
+            for adding in (True, False):
+                for sid, item in payload.sections.items():
+                    old_ids = {s.id for s in sections[sid].subjects}
+                    wanted = {ids[k] for k in item.ids}
+                    if not (wanted - old_ids if adding else old_ids - wanted):
+                        continue
+                    assign_section_subjects(class_id, sid, SectionSubjectsAssignRequest(
+                        subject_ids=list(wanted | old_ids if adding else wanted),
+                    ), current_user, work)
+
+        for key in assigned:
+            old_parts = before[key].child_subjects if key in before else []
+            parts = payload.subjects[key].parts
+            names = [p.name for p in parts]
+            if names != [p.name for p in old_parts]:
+                result = split_subject(ids[key], SubjectSplitRequest(class_id=class_id, parts=names), current_user, work)
+                part_ids = [p["id"] for p in result["child_subjects"]]
+            else:
+                part_ids = [p.id for p in old_parts]
+            if len(parts) != len(part_ids):
+                raise HTTPException(400, "Each part must have a different name.")
+            for part, part_id in zip(parts, part_ids):
+                if part.id in ids:
+                    raise HTTPException(400, "Duplicate part reference.")
+                ids[part.id] = part_id
+
+        for sid, item in payload.sections.items():
+            old = sections[sid]
+            allowed = set(item.ids) | {part.id for k in item.ids for part in payload.subjects[k].parts}
+            if not allowed.issuperset(item.rooms) or not allowed.issuperset(item.parallel):
+                raise HTTPException(400, "Add the subject before setting its room or Parallel option.")
+            if item.single != old.single_room:
+                set_section_room_mode(sid, SectionRoomModeRequest(single_room=item.single), current_user, work)
+            if item.room != old.room_number:
+                set_section_room(sid, RoomUpdateRequest(room_number=item.room), current_user, work)
+            section = work.query(Section).filter_by(id=sid, school_id=school, class_id=class_id, deleted_at=None).one()
+            if item.resolved:
+                resolved = {str(ref) for ref in item.resolved}
+                if not resolved.issubset(old.room_reviews):
+                    raise HTTPException(409, "Room reviews changed. Reopen Manage Subjects.")
+                section.room_reviews = {k: v for k, v in (section.room_reviews or {}).items() if k not in resolved}
+                section.updated_by = current_user.id
+            parallel = sorted(str(ids[k]) for k in set(item.parallel))
+            if sorted(section.parallel_subject_ids or []) != parallel:
+                section.parallel_subject_ids = parallel
+                section.updated_by = current_user.id
+            work.flush()
+            for key, room in item.rooms.items():
+                set_section_room(sid, RoomUpdateRequest(room_number=room), current_user, work, ids[key])
+        if payload.order is not None:
+            reorder_subjects(SubjectReorderRequest(subjects=[
+                {"subject_id": ids[key], "order_index": idx} for idx, key in enumerate(payload.order)
+            ]), current_user, work)
+        work.commit()
+    db.commit()
+    return {"success": True}

@@ -1,3 +1,4 @@
+import { VirtualizedTimetableBlock } from "./VirtualizedTimetableBlock"
 import { teacherSummary, useTeacherTimetable } from "./useTeacherTimetable"
 import { useState, useMemo, useCallback, useRef, useEffect } from "react"
 import {
@@ -248,7 +249,7 @@ export function TeacherWiseGridView({
 
   return (
     <div className="space-y-6 pb-20">
-      {filteredTeachers.map((teacher) => {
+      {filteredTeachers.map((teacher, index) => {
         const tId = String(teacher.id)
         const tName = `${teacher.first_name || ""} ${teacher.last_name || ""}`.trim() || teacher.email
         const dept = teacher.tag || teacher.designation || teacher.department || "Teacher"
@@ -259,8 +260,13 @@ export function TeacherWiseGridView({
         const { subjectStatsList, ctLabel, isClassTeacher } = teacherSummary(teacher, teacherData)
 
         return (
-          <div
+          <VirtualizedTimetableBlock
             key={teacher.id}
+            eager={index === 0}
+            estimatedHeight={90 + week.days.length * (density === "compact" ? 40 : 52)}
+            keepMounted={dialogState.cellData?.teacher?.id === teacher.id}
+          >
+          <div
             id={`teacher-card-${teacher.id}`}
             className="bg-card text-card-foreground rounded-2xl border border-primary/25 shadow-xs overflow-hidden transition-all hover:shadow-sm"
           >
@@ -327,6 +333,7 @@ export function TeacherWiseGridView({
                 else handleUnassignSlot(id,secId)
               }} />
           </div>
+          </VirtualizedTimetableBlock>
         )
       })}
 

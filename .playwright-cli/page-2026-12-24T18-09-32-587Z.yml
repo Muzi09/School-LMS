@@ -1,0 +1,332 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]: Sample school · Teacher, room and subject changes stay in this tab
+    - button "Switch theme" [ref=e4]
+    - button "Reset sample" [ref=e5]
+  - generic [ref=e6]:
+    - generic [ref=e7]:
+      - banner [ref=e8]:
+        - heading "Manage School" [level=1] [ref=e9]
+        - button "School setup progress" [ref=e10] [cursor=pointer]:
+          - generic [ref=e11]: 97% complete
+          - generic [ref=e12]: · 8 pending
+        - generic [ref=e13]:
+          - group "Workspace view" [ref=e14]:
+            - button "Matrix" [pressed] [ref=e15] [cursor=pointer]
+            - button "Teachers" [ref=e16] [cursor=pointer]
+          - button "School setup" [ref=e17] [cursor=pointer]
+          - button "Full screen" [ref=e18] [cursor=pointer]
+          - button "Page actions" [ref=e19] [cursor=pointer]
+      - generic [ref=e20]:
+        - group "Filter classes by wing" [ref=e22]:
+          - button "All wings 12" [pressed] [ref=e23] [cursor=pointer]:
+            - generic [ref=e24]: All wings
+            - generic [ref=e25]: "12"
+          - button "Primary 5" [ref=e26] [cursor=pointer]:
+            - generic [ref=e27]: Primary
+            - generic [ref=e28]: "5"
+          - button "Middle 3" [ref=e29] [cursor=pointer]:
+            - generic [ref=e30]: Middle
+            - generic [ref=e31]: "3"
+          - button "Secondary 2" [ref=e32] [cursor=pointer]:
+            - generic [ref=e33]: Secondary
+            - generic [ref=e34]: "2"
+          - button "Senior secondary 2" [ref=e35] [cursor=pointer]:
+            - generic [ref=e36]: Senior secondary
+            - generic [ref=e37]: "2"
+        - searchbox "Search classes" [ref=e38]
+      - article [ref=e41]:
+        - generic [ref=e42]:
+          - generic [ref=e43]:
+            - heading "Class 6" [level=2] [ref=e44]
+            - generic [ref=e45]: Middle
+            - button "Class settings" [ref=e46] [cursor=pointer]
+          - generic [ref=e47]:
+            - button "Manage subjects" [ref=e48] [cursor=pointer]
+            - button "Matrix actions" [ref=e49] [cursor=pointer]
+        - region "Teacher assignment matrix" [ref=e50]:
+          - table "Teacher assignment matrix" [ref=e51]:
+            - rowgroup [ref=e58]:
+              - row [ref=e59]:
+                - 'columnheader "Section A Section A actions Class teacher for A: Ananya Krishnamurthy Subramanian Edit room for A" [ref=e60]':
+                  - generic [ref=e61]:
+                    - generic [ref=e62]: Section A
+                    - button "Section A actions" [ref=e63] [cursor=pointer]
+                  - generic [ref=e64]:
+                    - 'button "Class teacher for A: Ananya Krishnamurthy Subramanian" [ref=e65] [cursor=pointer]':
+                      - generic [ref=e66]: "CT : Ananya Krishnamurthy Subramanian"
+                    - button "Edit room for A" [ref=e67] [cursor=pointer]: "151"
+                - 'columnheader "Section B Section B actions Class teacher for B: Neha Kapoor Edit room for B" [ref=e68]':
+                  - generic [ref=e69]:
+                    - generic [ref=e70]: Section B
+                    - button "Section B actions" [ref=e71] [cursor=pointer]
+                  - generic [ref=e72]:
+                    - 'button "Class teacher for B: Neha Kapoor" [ref=e73] [cursor=pointer]':
+                      - generic [ref=e74]: "CT : Neha Kapoor"
+                    - button "Edit room for B" [ref=e75] [cursor=pointer]: "152"
+                - 'columnheader "Section C Section C actions Class teacher for C: Assign teacher Edit room for C" [ref=e76]':
+                  - generic [ref=e77]:
+                    - generic [ref=e78]: Section C
+                    - button "Section C actions" [ref=e79] [cursor=pointer]
+                  - generic [ref=e80]:
+                    - 'button "Class teacher for C: Assign teacher" [ref=e81] [cursor=pointer]':
+                      - generic [ref=e82]: "CT : Assign teacher"
+                    - button "Edit room for C" [ref=e83] [cursor=pointer]: "153"
+                - 'columnheader "Section D Section D actions Class teacher for D: Sanjay Kumar Edit room for D" [ref=e84]':
+                  - generic [ref=e85]:
+                    - generic [ref=e86]: Section D
+                    - button "Section D actions" [ref=e87] [cursor=pointer]
+                  - generic [ref=e88]:
+                    - 'button "Class teacher for D: Sanjay Kumar" [ref=e89] [cursor=pointer]':
+                      - generic [ref=e90]: "CT : Sanjay Kumar"
+                    - button "Edit room for D" [ref=e91] [cursor=pointer]: "154"
+                - 'columnheader "Section E Section E actions Class teacher for E: Priyanka Das Edit room for E" [ref=e92]':
+                  - generic [ref=e93]:
+                    - generic [ref=e94]: Section E
+                    - button "Section E actions" [ref=e95] [cursor=pointer]
+                  - generic [ref=e96]:
+                    - 'button "Class teacher for E: Priyanka Das" [ref=e97] [cursor=pointer]':
+                      - generic [ref=e98]: "CT : Priyanka Das"
+                    - button "Edit room for E" [ref=e99] [cursor=pointer]: "155"
+            - rowgroup [ref=e100]:
+              - row [ref=e101]:
+                - cell "Mathematics Priyanka Das Edit Mathematics room for A" [ref=e102]:
+                  - generic [ref=e103]:
+                    - generic [ref=e104]: Mathematics
+                    - button "Priyanka Das" [ref=e107]
+                    - button "Edit Mathematics room for A" [ref=e109] [cursor=pointer]
+                - cell "Mathematics Manish Khanna Edit Mathematics room for B" [ref=e110]:
+                  - generic [ref=e111]:
+                    - generic [ref=e112]: Mathematics
+                    - button "Manish Khanna" [ref=e115]
+                    - button "Edit Mathematics room for B" [ref=e117] [cursor=pointer]
+                - cell "Mathematics Rajesh Kumar Sharma Edit Mathematics room for C" [ref=e118]:
+                  - generic [ref=e119]:
+                    - generic [ref=e120]: Mathematics
+                    - button "Rajesh Kumar Sharma" [ref=e123]
+                    - button "Edit Mathematics room for C" [ref=e125] [cursor=pointer]
+                - cell "Mathematics Aditi Singh Edit Mathematics room for D" [ref=e126]:
+                  - generic [ref=e127]:
+                    - generic [ref=e128]: Mathematics
+                    - button "Aditi Singh" [ref=e131]
+                    - button "Edit Mathematics room for D" [ref=e133] [cursor=pointer]
+                - cell "Mathematics Ankita Bansal Edit Mathematics room for E" [ref=e134]:
+                  - generic [ref=e135]:
+                    - generic [ref=e136]: Mathematics
+                    - button "Ankita Bansal" [ref=e139]
+                    - button "Edit Mathematics room for E" [ref=e141] [cursor=pointer]
+              - row [ref=e142]:
+                - cell "English Manish Khanna Edit English room for A" [ref=e143]:
+                  - generic [ref=e144]:
+                    - generic [ref=e145]: English
+                    - button "Manish Khanna" [ref=e148]
+                    - button "Edit English room for A" [ref=e150] [cursor=pointer]
+                - cell "English Rajesh Kumar Sharma Edit English room for B" [ref=e151]:
+                  - generic [ref=e152]:
+                    - generic [ref=e153]: English
+                    - button "Rajesh Kumar Sharma" [ref=e156]
+                    - button "Edit English room for B" [ref=e158] [cursor=pointer]
+                - cell "English Aditi Singh Edit English room for C" [ref=e159]:
+                  - generic [ref=e160]:
+                    - generic [ref=e161]: English
+                    - button "Aditi Singh" [ref=e164]
+                    - button "Edit English room for C" [ref=e166] [cursor=pointer]
+                - cell "English Ankita Bansal Edit English room for D" [ref=e167]:
+                  - generic [ref=e168]:
+                    - generic [ref=e169]: English
+                    - button "Ankita Bansal" [ref=e172]
+                    - button "Edit English room for D" [ref=e174] [cursor=pointer]
+                - cell "English Ananya Krishnamurthy Subramanian Edit English room for E" [ref=e175]:
+                  - generic [ref=e176]:
+                    - generic [ref=e177]: English
+                    - button "Ananya Krishnamurthy Subramanian" [ref=e180]
+                    - button "Edit English room for E" [ref=e182] [cursor=pointer]
+              - row [ref=e183]:
+                - cell "Science Rajesh Kumar Sharma Edit Science room for A" [ref=e184]:
+                  - generic [ref=e185]:
+                    - generic [ref=e186]: Science
+                    - button "Rajesh Kumar Sharma" [ref=e189]
+                    - button "Edit Science room for A" [ref=e191] [cursor=pointer]
+                - cell "Science Assign teacher Edit Science room for B" [ref=e192]:
+                  - generic [ref=e193]:
+                    - generic [ref=e194]: Science
+                    - button "Assign teacher" [ref=e197] [cursor=pointer]
+                    - button "Edit Science room for B" [ref=e199] [cursor=pointer]
+                - cell "Science Ankita Bansal Edit Science room for C" [ref=e200]:
+                  - generic [ref=e201]:
+                    - generic [ref=e202]: Science
+                    - button "Ankita Bansal" [ref=e205]
+                    - button "Edit Science room for C" [ref=e207] [cursor=pointer]
+                - cell "Science Ananya Krishnamurthy Subramanian Edit Science room for D" [ref=e208]:
+                  - generic [ref=e209]:
+                    - generic [ref=e210]: Science
+                    - button "Ananya Krishnamurthy Subramanian" [ref=e213]
+                    - button "Edit Science room for D" [ref=e215] [cursor=pointer]
+                - cell "Science Neha Kapoor Edit Science room for E" [ref=e216]:
+                  - generic [ref=e217]:
+                    - generic [ref=e218]: Science
+                    - button "Neha Kapoor" [ref=e221]
+                    - button "Edit Science room for E" [ref=e223] [cursor=pointer]
+              - row [ref=e224]:
+                - cell "Hindi Aditi Singh Edit Hindi room for A" [ref=e225]:
+                  - generic [ref=e226]:
+                    - generic [ref=e227]: Hindi
+                    - button "Aditi Singh" [ref=e230]
+                    - button "Edit Hindi room for A" [ref=e232] [cursor=pointer]
+                - cell "Hindi Ankita Bansal Edit Hindi room for B" [ref=e233]:
+                  - generic [ref=e234]:
+                    - generic [ref=e235]: Hindi
+                    - button "Ankita Bansal" [ref=e238]
+                    - button "Edit Hindi room for B" [ref=e240] [cursor=pointer]
+                - cell "Hindi Ananya Krishnamurthy Subramanian Edit Hindi room for C" [ref=e241]:
+                  - generic [ref=e242]:
+                    - generic [ref=e243]: Hindi
+                    - button "Ananya Krishnamurthy Subramanian" [ref=e246]
+                    - button "Edit Hindi room for C" [ref=e248] [cursor=pointer]
+                - cell "Hindi Neha Kapoor Edit Hindi room for D" [ref=e249]:
+                  - generic [ref=e250]:
+                    - generic [ref=e251]: Hindi
+                    - button "Neha Kapoor" [ref=e254]
+                    - button "Edit Hindi room for D" [ref=e256] [cursor=pointer]
+                - cell "Hindi Anita Sharma Edit Hindi room for E" [ref=e257]:
+                  - generic [ref=e258]:
+                    - generic [ref=e259]: Hindi
+                    - button "Anita Sharma" [ref=e262]
+                    - button "Edit Hindi room for E" [ref=e264] [cursor=pointer]
+              - row [ref=e265]:
+                - cell "Languages · French Aditi Singh Edit French room for A" [ref=e266]:
+                  - generic [ref=e267]:
+                    - generic [ref=e268]:
+                      - generic [ref=e269]: Languages ·
+                      - text: French
+                    - button "Aditi Singh" [ref=e272]
+                    - button "Edit French room for A" [ref=e274] [cursor=pointer]
+                - cell "Languages · French Aditi Singh Edit French room for B" [ref=e275]:
+                  - generic [ref=e276]:
+                    - generic [ref=e277]:
+                      - generic [ref=e278]: Languages ·
+                      - text: French
+                    - button "Aditi Singh" [ref=e281]
+                    - button "Edit French room for B" [ref=e283] [cursor=pointer]
+                - cell "Languages · French Aditi Singh Edit French room for C" [ref=e284]:
+                  - generic [ref=e285]:
+                    - generic [ref=e286]:
+                      - generic [ref=e287]: Languages ·
+                      - text: French
+                    - button "Aditi Singh" [ref=e290]
+                    - button "Edit French room for C" [ref=e292] [cursor=pointer]
+                - cell "Languages · French Aditi Singh Edit French room for D" [ref=e293]:
+                  - generic [ref=e294]:
+                    - generic [ref=e295]:
+                      - generic [ref=e296]: Languages ·
+                      - text: French
+                    - button "Aditi Singh" [ref=e299]
+                    - button "Edit French room for D" [ref=e301] [cursor=pointer]
+                - cell "Languages · French Aditi Singh Edit French room for E" [ref=e302]:
+                  - generic [ref=e303]:
+                    - generic [ref=e304]:
+                      - generic [ref=e305]: Languages ·
+                      - text: French
+                    - button "Aditi Singh" [ref=e308]
+                    - button "Edit French room for E" [ref=e310] [cursor=pointer]
+              - row [ref=e311]:
+                - cell "Languages · Sanskrit Ankita Bansal Edit Sanskrit room for A" [ref=e312]:
+                  - generic [ref=e313]:
+                    - generic [ref=e314]:
+                      - generic [ref=e315]: Languages ·
+                      - text: Sanskrit
+                    - button "Ankita Bansal" [ref=e318]
+                    - button "Edit Sanskrit room for A" [ref=e320] [cursor=pointer]
+                - cell "Languages · Sanskrit Ankita Bansal Edit Sanskrit room for B" [ref=e321]:
+                  - generic [ref=e322]:
+                    - generic [ref=e323]:
+                      - generic [ref=e324]: Languages ·
+                      - text: Sanskrit
+                    - button "Ankita Bansal" [ref=e327]
+                    - button "Edit Sanskrit room for B" [ref=e329] [cursor=pointer]
+                - cell "Languages · Sanskrit Ankita Bansal Edit Sanskrit room for C" [ref=e330]:
+                  - generic [ref=e331]:
+                    - generic [ref=e332]:
+                      - generic [ref=e333]: Languages ·
+                      - text: Sanskrit
+                    - button "Ankita Bansal" [ref=e336]
+                    - button "Edit Sanskrit room for C" [ref=e338] [cursor=pointer]
+                - cell "Languages · Sanskrit Ankita Bansal Edit Sanskrit room for D" [ref=e339]:
+                  - generic [ref=e340]:
+                    - generic [ref=e341]:
+                      - generic [ref=e342]: Languages ·
+                      - text: Sanskrit
+                    - button "Ankita Bansal" [ref=e345]
+                    - button "Edit Sanskrit room for D" [ref=e347] [cursor=pointer]
+                - cell "Languages · Sanskrit Ankita Bansal Edit Sanskrit room for E" [ref=e348]:
+                  - generic [ref=e349]:
+                    - generic [ref=e350]:
+                      - generic [ref=e351]: Languages ·
+                      - text: Sanskrit
+                    - button "Ankita Bansal" [ref=e354]
+                    - button "Edit Sanskrit room for E" [ref=e356] [cursor=pointer]
+              - row [ref=e357]:
+                - cell "Physical Education Neha Kapoor Edit Physical Education room for A" [ref=e358]:
+                  - generic [ref=e359]:
+                    - generic [ref=e360]: Physical Education
+                    - button "Neha Kapoor" [ref=e363]
+                    - button "Edit Physical Education room for A" [ref=e365] [cursor=pointer]
+                - cell "Physical Education Anita Sharma Edit Physical Education room for B" [ref=e366]:
+                  - generic [ref=e367]:
+                    - generic [ref=e368]: Physical Education
+                    - button "Anita Sharma" [ref=e371]
+                    - button "Edit Physical Education room for B" [ref=e373] [cursor=pointer]
+                - cell "Physical Education Sanjay Kumar Edit Physical Education room for C" [ref=e374]:
+                  - generic [ref=e375]:
+                    - generic [ref=e376]: Physical Education
+                    - button "Sanjay Kumar" [ref=e379]
+                    - button "Edit Physical Education room for C" [ref=e381] [cursor=pointer]
+                - cell "Physical Education Sanjay Kumar Edit Physical Education room for D" [ref=e382]:
+                  - generic [ref=e383]:
+                    - generic [ref=e384]: Physical Education
+                    - button "Sanjay Kumar" [ref=e387]
+                    - button "Edit Physical Education room for D" [ref=e389] [cursor=pointer]
+                - cell "Physical Education Manish Khanna Edit Physical Education room for E" [ref=e390]:
+                  - generic [ref=e391]:
+                    - generic [ref=e392]: Physical Education
+                    - button "Manish Khanna" [ref=e395]
+                    - button "Edit Physical Education room for E" [ref=e397] [cursor=pointer]
+              - row [ref=e398]:
+                - cell "Computer Science Ankita Bansal Edit Computer Science room for A" [ref=e399]:
+                  - generic [ref=e400]:
+                    - generic [ref=e401]: Computer Science
+                    - button "Ankita Bansal" [ref=e404]
+                    - button "Edit Computer Science room for A" [ref=e406] [cursor=pointer]: Lab 1
+                - cell "Computer Science Ananya Krishnamurthy Subramanian Edit Computer Science room for B" [ref=e407]:
+                  - generic [ref=e408]:
+                    - generic [ref=e409]: Computer Science
+                    - button "Ananya Krishnamurthy Subramanian" [ref=e412]
+                    - button "Edit Computer Science room for B" [ref=e414] [cursor=pointer]
+                - cell "Computer Science Neha Kapoor Edit Computer Science room for C" [ref=e415]:
+                  - generic [ref=e416]:
+                    - generic [ref=e417]: Computer Science
+                    - button "Neha Kapoor" [ref=e420]
+                    - button "Edit Computer Science room for C" [ref=e422] [cursor=pointer]
+                - cell [ref=e423]
+                - cell "Computer Science Sanjay Kumar Edit Computer Science room for E" [ref=e424]:
+                  - generic [ref=e425]:
+                    - generic [ref=e426]: Computer Science
+                    - button "Sanjay Kumar" [ref=e429]
+                    - button "Edit Computer Science room for E" [ref=e431] [cursor=pointer]
+      - navigation "Classes and sections" [ref=e432]:
+        - generic [ref=e433]:
+          - generic [ref=e434]:
+            - button "Class 1" [ref=e435] [cursor=pointer]: "1"
+            - button "Class 2" [ref=e436] [cursor=pointer]: "2"
+            - button "Class 3" [ref=e437] [cursor=pointer]: "3"
+            - button "Class 4" [ref=e438] [cursor=pointer]: "4"
+            - button "Class 5" [ref=e439] [cursor=pointer]: "5"
+            - button "Class 6" [pressed] [ref=e440] [cursor=pointer]: "6"
+            - button "Class 7" [ref=e441] [cursor=pointer]: "7"
+            - button "Class 8" [ref=e442] [cursor=pointer]: "8"
+            - button "Class 9" [ref=e443] [cursor=pointer]: "9"
+            - button "Class 10" [ref=e444] [cursor=pointer]: "10"
+            - button "Class 11" [ref=e445] [cursor=pointer]: "11"
+            - button "Class 12" [ref=e446] [cursor=pointer]: "12"
+          - button "Scroll to top" [ref=e448] [cursor=pointer]
+    - region "Notifications alt+T"

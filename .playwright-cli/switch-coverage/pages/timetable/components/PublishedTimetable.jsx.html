@@ -1,0 +1,468 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for pages/timetable/components/PublishedTimetable.jsx</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../../prettify.css" />
+    <link rel="stylesheet" href="../../../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../../../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="../../../theme.js"></script>
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../../../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        
+        <label class="theme-select quiet">
+            Theme
+            <select id="themeSelect" autocomplete="off">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+                <option value="legacy">Legacy</option>
+            </select>
+        </label>
+
+        <h1><a href="../../../index.html">All files</a> / <a href="index.html">pages/timetable/components</a> PublishedTimetable.jsx</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">63.69% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>107/168</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">44.09% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>97/220</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">30.76% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>8/26</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">76.71% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>56/73</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line medium'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a>
+<a name='L114'></a><a href='#L114'>114</a>
+<a name='L115'></a><a href='#L115'>115</a>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a>
+<a name='L121'></a><a href='#L121'>121</a>
+<a name='L122'></a><a href='#L122'>122</a>
+<a name='L123'></a><a href='#L123'>123</a>
+<a name='L124'></a><a href='#L124'>124</a>
+<a name='L125'></a><a href='#L125'>125</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { useEffect, useMemo, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
+import { VirtualizedTimetableBlock } from "./VirtualizedTimetableBlock"
+import { TimetableTitle } from "./PerspectiveSelector"
+import api from "@/api/client"
+import { Button } from "@/components/ui/button"
+import { hasPermission, Permission } from "@/lib/permissions"
+import { format12h } from "../bellTiming/timeUtils"
+import { schoolClock } from "../liveBoard"
+import { LiveBoardView } from "./LiveTimetablePage"
+import { ClassWiseGridView } from "./ClassWiseGridView"
+import { TeacherWiseGridView } from "./TeacherWiseGridView"
+import { PrintTimetableModal } from "./PrintTimetableModal"
+import { ExportTimetableModal } from "./ExportTimetableModal"
+&nbsp;
+function LessonList({ slots, <span class="branch-1 cbranch-no" title="branch not covered" >teacherId = null }) {</span>
+  <span class="missing-if-branch" title="else path not taken" >E</span>if (teacherId || slots.length &lt;= 30<span class="branch-1 cbranch-no" title="branch not covered" >) return &lt;</span>LessonRows slots={slots} teacherId={teacherId}/&gt;<span class="cstat-no" title="statement not covered" ><span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span>
+  return <span class="cstat-no" title="statement not covered" >Array.from({length: Math.ceil(slots.length / 30)<span class="fstat-no" title="function not covered" >}, (</span>_, index) =&gt; {</span>
+    const rows = <span class="cstat-no" title="statement not covered" >slots.slice(index * 30, (index + 1) * 30)<span class="cstat-no" title="statement not covered" ></span></span>
+    return &lt;VirtualizedTimetableBlock key={index} eager={index === 0} estimatedHeight={rows.length * 60}&gt;
+      &lt;LessonRows slots={rows} teacherId={teacherId}/&gt;
+    &lt;/VirtualizedTimetableBlock&gt;
+  })<span class="cstat-no" title="statement not covered" ><span class="cstat-no" title="statement not covered" ></span></span>
+}
+&nbsp;
+<span class="cstat-no" title="statement not covered" >function LessonRows({ slots, teacherId }<span class="branch-1 cbranch-no" title="branch not covered" >) {</span></span>
+  return &lt;ul className="divide-y rounded-xl border bg-card"&gt;
+    {slots.map(<span class="fstat-no" title="function not covered" >slot =&gt; <span class="cstat-no" title="statement not covered" >&lt;</span>li className="p-3" key={[slot.section_id, slot.day, slot.period_id].join("/")}&gt;</span>
+      &lt;strong&gt;{slot.day} · {format12h(slot.start)} – {format12h(slot.end)}&lt;/strong&gt; · {slot.section_name}
+      {slot.lessons.length ? slot.lessons<span class="fstat-no" title="function not covered" >.filter(l</span> =&gt; <span class="cstat-no" title="statement not covered" >!teacherId || l.teacher_id === teacherId)</span>.map((l, i) =&gt;
+        &lt;p key={i}&gt;{[l.subject, l.teacher || "Teacher needed", l.room].filter(Boolean).join(" · ")}&lt;/p&gt;
+      ) : &lt;p&gt;{slot.kind === "CLASS" ? "Unassigned" : slot.label}&lt;/p&gt;}
+    &lt;/li&gt;<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span>)<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span>}</span></span>
+  &lt;/ul&gt;<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span>
+}
+&nbsp;
+export <span class="cstat-no" title="statement not covered" ><span class="cstat-no" title="statement not covered" ><span class="cstat-no" title="statement not covered" ><span class="cstat-no" title="statement not covered" ><span class="cstat-no" title="statement not covered" ><span class="cstat-no" title="statement not covered" ><span class="cstat-no" title="statement not covered" >function PublishedTimetable({ params, setParams, user, <span class="branch-1 cbranch-no" title="branch not covered" >initialInspection = null </span>}) {</span></span></span></span></span></span></span>
+  const mode = <span class="branch-1 cbranch-no" title="branch not covered" >params.</span>get("perspective") || "class-wise"<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span>
+  const [wing, setWing] = useState("")
+  const [filter, setFilter] = useState("")
+  const [teacherId, setTeacherId] = useState("")
+  const [output, setOutput] = useState("")
+  const [now, setNow] = useState(() =&gt; new Date())
+  useEffect(() =&gt; {
+    const timer = <span class="fstat-no" title="function not covered" >setInterval(() =&gt; <span class="cstat-no" title="statement not covered" >s</span>etNow(new Date()), 3</span>0000)
+    return () =&gt; clearInterval(timer)
+  }, []<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span>)</span>
+  const query = useQuery({ queryKey: ["timetable", "published", user.school_id],
+    queryFn: () =&gt; api.get("/timetable/published"), refetchInterval: 30000, refetchOnMount: "always" }<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span>)</span>
+  const data = query.data
+  const grid = data?.grid<span class="branch-1 cbranch-no" title="branch not covered" ></span>
+  const selectedWing = <span class="branch-0 cbranch-no" title="branch not covered" >data?</span>.wings?.some<span class="fstat-no" title="function not covered" >(w</span> =&gt; <span class="cstat-no" title="statement not covered" >w.id === wing) ? wing : ""<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span>
+  const day = schoolClock(now)<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span>.day</span>
+  const today = useMemo(() =&gt; mode === "today" ? (<span class="branch-1 cbranch-no" title="branch not covered" >data?</span>.slots || []<span class="fstat-no" title="function not covered" >).filter(s</span> =&gt;
+<span class="cstat-no" title="statement not covered" >    s.day === day &amp;&amp; s.lessons<span class="fstat-no" title="function not covered" >.some(l</span> =&gt; <span class="cstat-no" title="statement not covered" >l.teacher_id === user.id)</span>) : []<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span>, [mode, d</span>ata?.slots<span class="branch-3 cbranch-no" title="branch not covered" ><span class="branch-2 cbranch-no" title="branch not covered" ><span class="branch-1 cbranch-no" title="branch not covered" >, day, user.id])<span class="branch-1 cbranch-no" title="branch not covered" ></span></span></span></span>
+  const useGrid = <span class="branch-1 cbranch-no" title="branch not covered" >grid?.wings?.length &amp;&amp; !data.wings.some(w =&gt; w.id === "ungrouped")<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span>
+  const filteredSlots = useMemo(() =&gt; {
+    if (useGrid || mode === "today" || mode === "live-dashboard") return []<span class="cstat-no" title="statement not covered" ><span class="branch-2 cbranch-no" title="branch not covered" ><span class="branch-1 cbranch-no" title="branch not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span></span>
+    const term = filter.trim().toLowerCase()
+    return (<span class="branch-1 cbranch-no" title="branch not covered" >data?</span>.slots || []<span class="fstat-no" title="function not covered" >).filter(<span class="cstat-no" title="statement not covered" >s</span> =&gt; (!selectedWing || s.wing_id === selectedWing) &amp;&amp;</span>
+      (!term || [s.section_name, ...s.lessons.map(l =&gt; [l.subject, l.teacher].join(" "))].join(" ").toLowerCase().includes(term)))<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span>
+  }, [data?.slots, selectedWing, filter, mode, useGrid])<span class="branch-1 cbranch-no" title="branch not covered" ></span>
+  const byTeacher = useMemo(() =&gt; {
+    const index = new Map()
+    if (mode === "teacher-wise") for (const slot of filteredSlots) {
+<span class="cstat-no" title="statement not covered" >      for (const id of new Set(slot.lessons.map(l =&gt; l.teacher_id))) {</span>
+<span class="cstat-no" title="statement not covered" >        if (!index.has(id)) <span class="cstat-no" title="statement not covered" >index.set(id, [])</span></span>
+<span class="cstat-no" title="statement not covered" >        index.get(id).push(slot)</span>
+      }
+    }<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span>
+    return index
+  }, [filteredSlots, mode])<span class="branch-1 cbranch-no" title="branch not covered" ></span>
+  const sections = output &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >grid?.wings.flatMap(w =&gt; w.classes<span class="fstat-no" title="function not covered" >.flatMap(c</span> =&gt; <span class="cstat-no" title="statement not covered" >c.sections<span class="fstat-no" title="function not covered" >.map(s</span> =&gt; (<span class="cstat-no" title="statement not covered" >{ ...s, wing_id: w.id, class_id: c.id, class_name: c.name }))</span>)</span>) || []<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span>
+  const gridProps = { timetableData: grid, selectedWingId: selectedWing || "ALL"<span class="branch-3 cbranch-no" title="branch not covered" ><span class="branch-2 cbranch-no" title="branch not covered" ><span class="branch-1 cbranch-no" title="branch not covered" >, onRetry: q</span></span></span>uery.refetch, searchQuery: filter }<span class="cstat-no" title="statement not covered" ><span class="branch-1 cbranch-no" title="branch not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span>
+  const outputs = <span class="branch-1 cbranch-no" title="branch not covered" >grid &amp;&amp; { timetable: grid.timetable, wings: grid.wings, sections, teachers: grid.eligible_teachers<span class="fstat-no" title="function not covered" >, onClose: () =&gt; <span class="cstat-no" title="statement not covered" >s</span>etOutput("") }<span class="cstat-no" title="statement not covered" ><span class="branch-1 cbranch-no" title="branch not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span></span></span>
+  const canExport = grid &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >hasPermission(user, Permission.EXPORT_TIMETABLE)<span class="cstat-no" title="statement not covered" ><span class="branch-1 cbranch-no" title="branch not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span></span>
+  const live = mode === "live-dashboard" &amp;&amp; params.get("mode") !== "draft"<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span>
+  const canManage = hasPermission(user, Permission.MANAGE_TIMETABLE)<span class="cstat-no" title="statement not covered" ><span class="branch-2 cbranch-no" title="branch not covered" ><span class="branch-1 cbranch-no" title="branch not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span></span>
+  const renderHeader = controls =&gt; (
+    &lt;TimetableTitle mode={mode} canManage={canManage} onChange={next =&gt; {
+      setFilter("")
+      setTeacherId("")
+      setWing("")
+      setParams(next)
+    }}&gt;
+      {controls}
+    &lt;/TimetableTitle&gt;
+  )<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span>
+  const retry = query.isError &amp;&amp; &lt;Button variant="outline" size="sm" isDisabled={query.isFetching}
+    onPress={()=&gt;query.refetch()}&gt;{<span class="branch-0 cbranch-no" title="branch not covered" >query.</span>isFetching?"Retrying…":"Retry"}&lt;/Button&gt;<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span>
+  return &lt;div className={live ? "livePublished" : "min-w-0 space-y-3"<span class="branch-2 cbranch-no" title="branch not covered" ><span class="branch-1 cbranch-no" title="branch not covered" >}&gt;</span></span>
+    {(!live || !data?.published) &amp;&amp; renderHeader(null)<span class="cstat-no" title="statement not covered" ><span class="branch-3 cbranch-no" title="branch not covered" ><span class="branch-2 cbranch-no" title="branch not covered" ><span class="branch-1 cbranch-no" title="branch not covered" ><span class="missing-if-branch" title="else path not taken" >E</span>}</span></span></span></span>
+    {query.isError &amp;&amp; data?.published &amp;&amp; !live &amp;&amp; <span class="branch-3 cbranch-no" title="branch not covered" >&lt;p role="alert"&gt;Updates failed. Showing the last loaded timetable. {retry}&lt;/p&gt;<span class="cstat-no" title="statement not covered" ><span class="branch-19 cbranch-no" title="branch not covered" ><span class="branch-18 cbranch-no" title="branch not covered" ><span class="branch-17 cbranch-no" title="branch not covered" ><span class="branch-16 cbranch-no" title="branch not covered" ><span class="branch-15 cbranch-no" title="branch not covered" ><span class="branch-14 cbranch-no" title="branch not covered" ><span class="branch-13 cbranch-no" title="branch not covered" ><span class="branch-12 cbranch-no" title="branch not covered" ><span class="branch-11 cbranch-no" title="branch not covered" ><span class="branch-10 cbranch-no" title="branch not covered" ><span class="branch-9 cbranch-no" title="branch not covered" ><span class="branch-8 cbranch-no" title="branch not covered" ><span class="branch-7 cbranch-no" title="branch not covered" ><span class="branch-6 cbranch-no" title="branch not covered" ><span class="branch-5 cbranch-no" title="branch not covered" ><span class="branch-4 cbranch-no" title="branch not covered" ><span class="branch-3 cbranch-no" title="branch not covered" ><span class="branch-2 cbranch-no" title="branch not covered" ><span class="branch-1 cbranch-no" title="branch not covered" ><span class="missing-if-branch" title="else path not taken" >E</span>}</span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span>
+    {query.isLoading ? <span class="branch-0 cbranch-no" title="branch not covered" >&lt;p role="status"&gt;Loading published timetable…&lt;/p&gt; : query.</span>isError &amp;&amp; !data?.published ? <span class="branch-0 cbranch-no" title="branch not covered" >&lt;p role="alert"&gt;Could not load the published timetable. {retry}&lt;/p&gt;</span>
+      : !data?.published ? <span class="branch-0 cbranch-no" title="branch not covered" >&lt;p&gt;No timetable has been published yet.&lt;/p&gt; : &lt;&gt;</span>
+      {mode === "live-dashboard" ? &lt;&gt;
+        &lt;LiveBoardView key={[user.school_id, user.id, data.id, data.version].join("/")}
+          scope={user.school_id + "/" + user.id} data={data} stale={query.isError}
+          renderHeader={renderHeader} retry={retry} initialInspection={initialInspection}/&gt;
+      &lt;/&gt; : mode === "today" ? (today.length ? <span class="branch-0 cbranch-no" title="branch not covered" >&lt;LessonList slots={today} teacherId={user.id}/&gt; : &lt;p&gt;Y</span>ou have no classes today.&lt;/p&gt;) : &lt;&gt;
+        &lt;div className="flex flex-wrap items-center gap-2"&gt;
+          &lt;select aria-label="Wing" value={selectedWing} onChange={<span class="fstat-no" title="function not covered" >e =&gt; <span class="cstat-no" title="statement not covered" >s</span>etWing(e.target.value)}&gt;</span>
+            &lt;option value=""&gt;All wings&lt;/option&gt;{data.wings.map(w =&gt; &lt;option key={w.id} value={w.id}&gt;{w.name}&lt;/option&gt;)}
+          &lt;/select&gt;
+          &lt;input type="search" aria-label="Search timetable" placeholder="Search timetable" value={filter} onChange={<span class="fstat-no" title="function not covered" >e =&gt; <span class="cstat-no" title="statement not covered" >s</span>etFilter(e.target.value)}</span> /&gt;
+          {<span class="branch-1 cbranch-no" title="branch not covered" >canExport &amp;&amp; &lt;&gt;&lt;Button variant="outline" onPress={<span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >s</span>etOutput("print")}&gt;P</span>rint&lt;/Button&gt;</span>
+            &lt;Button variant="outline" onPress={<span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >s</span>etOutput("export")}&gt;E</span>xport&lt;/Button&gt;&lt;/&gt;}
+        &lt;/div&gt;
+        {useGrid ? (<span class="branch-0 cbranch-no" title="branch not covered" >mode === "teacher-wise" ? &lt;TeacherWiseGridView {...gridProps}/&gt; : &lt;ClassWiseGridView {...gridProps}/&gt;) :</span>
+          mode === "teacher-wise" ? &lt;&gt;
+            &lt;select aria-label="Teacher" value={teacherId} onChange={<span class="fstat-no" title="function not covered" >e =&gt; <span class="cstat-no" title="statement not covered" >s</span>etTeacherId(e.target.value)}&gt;</span>
+              &lt;option value=""&gt;All teachers&lt;/option&gt;{data.teachers.map(t =&gt; &lt;option key={t.id} value={t.id}&gt;{t.name}&lt;/option&gt;)}
+            &lt;/select&gt;
+            {data.teachers<span class="fstat-no" title="function not covered" >.filter(t</span> =&gt; <span class="cstat-no" title="statement not covered" >!teacherId || teacherId === t.id)<span class="fstat-no" title="function not covered" ></span>.map((</span>t, index) =&gt;
+<span class="cstat-no" title="statement not covered" >              &lt;VirtualizedTimetableBlock key={t</span>.id} eager={index === 0} estimatedHeight={32 + (byTeacher.get(t.id)?.length || 0) * 60}&gt;
+              &lt;section&gt;&lt;h2 className="font-semibold"&gt;{t.name}&lt;/h2&gt;&lt;LessonList teacherId={t.id}
+                slots={byTeacher.get(t.id) || []}/&gt;&lt;/section&gt;&lt;/VirtualizedTimetableBlock&gt;)}
+          &lt;/&gt; : &lt;LessonList slots={filteredSlots}/&gt;}
+      &lt;/&gt;}
+      {canExport &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >output === "print" &amp;&amp; <span class="branch-2 cbranch-no" title="branch not covered" >&lt;</span>PrintTimetableModal {...outputs} isOpen schoolName={user.school_name} setups={grid.setups} entries={grid.entries} placements={grid.lecture_plan?.placements}/&gt;}</span>
+      {canExport &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >output === "export" &amp;&amp; <span class="branch-2 cbranch-no" title="branch not covered" >&lt;</span>ExportTimetableModal {...outputs} publishedVersion={data.version} isOpen conflictsCount={0}/&gt;}</span>
+    &lt;/&gt;<span class="cstat-no" title="statement not covered" ><span class="branch-3 cbranch-no" title="branch not covered" ><span class="branch-2 cbranch-no" title="branch not covered" ><span class="branch-1 cbranch-no" title="branch not covered" ><span class="missing-if-branch" title="else path not taken" >E</span>}</span></span></span></span>
+  &lt;/div&gt;<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span>
+}
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
+                at 2026-12-27T13:39:29.319Z
+            </div>
+        <script src="../../../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../../../sorter.js"></script>
+        <script src="../../../block-navigation.js"></script>
+    </body>
+</html>
+    

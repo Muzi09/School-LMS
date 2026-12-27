@@ -1,6 +1,5 @@
 import { useState, useDeferredValue, useMemo } from "react"
 import {
-  Briefcase,
   UserPlus,
   Eye,
   Edit2,
@@ -275,10 +274,7 @@ export function StaffList() {
   return (
     <div className="space-y-6 animate-in fade-in-0 duration-200">
       {/* Common Page Header */}
-      <PageHeader
-        icon={Briefcase}
-        title="Manage Staff"
-        description="Create, view, manage, and assign teaching and administrative staff members."
+      <PageHeader title="Manage Staff"
         onRefresh={() => refetch()}
         isRefreshing={isFetching}
         actions={

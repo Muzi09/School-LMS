@@ -261,6 +261,41 @@ class SubjectUpdateRequest(BaseModel):
     assigned_section_ids: List[UUID] | None = None
 
 
+DraftName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+DraftRoom = Annotated[str, StringConstraints(strip_whitespace=True, max_length=16)]
+
+
+class SubjectPartDraft(BaseModel):
+    id: str
+    name: DraftName
+
+
+class SubjectEdit(BaseModel):
+    name: DraftName
+    academic: bool
+    original_name: str | None = None
+    original_academic: bool | None = None
+    parts: list[SubjectPartDraft]
+
+
+class SectionEdit(BaseModel):
+    ids: list[str]
+    parallel: list[str]
+    single: bool
+    room: DraftRoom | None
+    rooms: dict[str, DraftRoom | None]
+    resolved: list[UUID] = Field(default_factory=list)
+
+
+class ClassSubjectDraft(BaseModel):
+    base: SchoolConfigClass
+    shared: bool
+    subjects: dict[str, SubjectEdit]
+    sections: dict[UUID, SectionEdit]
+    order: list[str] | None = None
+    original_order: list[str] | None = None
+
+
 class SubjectSplitRequest(BaseModel):
     parts: List[str] = []
     class_id: UUID

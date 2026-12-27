@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/dialog"
 import { ErrorBoundary } from "@/components/common/ErrorBoundary"
 import { ClassWiseCard } from "./ClassWiseCard"
-import { VirtualizedClassSection } from "./VirtualizedClassSection"
+import { VirtualizedTimetableBlock } from "./VirtualizedTimetableBlock"
 import { JumpToRail } from "./JumpToRail"
 import { LecturePlannerDialog } from "./LecturePlannerDialog"
 import { SlotAssignmentDialog } from "./SlotAssignmentDialog"
@@ -1499,9 +1499,10 @@ export function ClassWiseGridView({
                       const secEntries = entriesBySection.get(section.id) || EMPTY_ITEMS
 
                       return (
-                        <VirtualizedClassSection
+                        <VirtualizedTimetableBlock
                           key={section.id}
-                          sectionId={section.id}
+                          id={`class-section-${section.id}`}
+                          eager={section === filteredWings[0]?.classes?.[0]?.sections?.[0]}
                           estimatedHeight={Math.max(260, 64 + scheduleGroups(secSetup).reduce((height, group) => height + 40 + group.days.length * (density === "compact" ? 40 : 48), 0))}
                           keepMounted={selectedSlotKey?.startsWith(section.id + "_") || dialogState.cellData?.section?.id === section.id}
                         >
@@ -1526,7 +1527,7 @@ export function ClassWiseGridView({
                             unassignedOnly={unassignedOnly}
                             conflictsOnly={conflictsOnly}
                           />
-                        </VirtualizedClassSection>
+                        </VirtualizedTimetableBlock>
                       )
                     })}
                   </div>

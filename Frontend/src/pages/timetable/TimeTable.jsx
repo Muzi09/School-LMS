@@ -1,12 +1,11 @@
 import { useState, useMemo, useEffect } from "react"
 import { useSearchParams } from "react-router-dom"
 import {
-  CalendarDays,
+  RefreshCw,
   Clock,
   AlertCircle,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { PageHeader } from "@/components/common/PageHeader"
 import { useAuth } from "@/context/authState"
 import { Permission, hasPermission } from "@/lib/permissions"
 import {
@@ -19,7 +18,7 @@ import {
 
 import { PublishedTimetable } from "./components/PublishedTimetable"
 import { TimetableHeader } from "./components/TimetableHeader"
-import { PerspectiveSelector } from "./components/PerspectiveSelector"
+import { TimetableTitle } from "./components/PerspectiveSelector"
 import { ClassWiseGridView } from "./components/ClassWiseGridView"
 import { TeacherWiseGridView } from "./components/TeacherWiseGridView"
 import { ExportTimetableModal } from "./components/ExportTimetableModal"
@@ -53,7 +52,6 @@ function TimetableEditor() {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev)
       next.set("perspective", newPerspective)
-      if (newPerspective === "live-dashboard") next.delete("mode")
       return next
     })
   }
@@ -287,42 +285,40 @@ function TimetableEditor() {
 
   return (
     <div className="space-y-6 animate-in fade-in-0 duration-200 pb-12">
-      <Button variant="outline" onPress={() => setSearchParams({ perspective: "class-wise" })}>View published timetable</Button>
+      <TimetableTitle mode="management" canManage={canManage} onChange={setSearchParams}>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-medium text-muted-foreground">Editing draft</span>
+          <div role="group" aria-label="Draft layout" className="flex rounded-lg border p-px">
+            {["class-wise", "teacher-wise"].map(layout => (
+              <Button key={layout} variant="ghost" size="sm" aria-pressed={perspective === layout}
+                className="aria-pressed:bg-primary/10 aria-pressed:text-primary"
+                onPress={() => handlePerspectiveChange(layout)}>
+                {layout === "class-wise" ? "By class" : "By teacher"}
+              </Button>
+            ))}
+          </div>
+          <Button variant="ghost" size="sm" aria-label="Refresh draft" onPress={handleRefreshAll}
+            isDisabled={isTimetablesLoading || isClassWiseLoading}><RefreshCw /></Button>
+          {canManage && timetableData?.timetable?.id === selectedTimetableId && selectedTimetableId && <Button variant="outline" onPress={() => setGroupManager(selectedTimetableId)}>Subject groups</Button>}
+          {canManage && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleOpenBellSetup}
+              disabled={!selectedTimetableId || timetableData?.timetable?.id !== selectedTimetableId || isOpeningBellSetup}
+              className="h-9 px-3.5 rounded-xl border border-border/80 bg-background hover:bg-muted/60 text-foreground flex items-center gap-2 text-xs font-semibold shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
+              title="Configure period frames and bell schedules"
+            >
+              <Clock className="size-3.5 text-primary" />
+              <span>Set Bell Timings</span>
+            </Button>
+          )}
+        </div>
+      </TimetableTitle>
       {readiness.data?.conflicts_summary?.length > 0 && <details className="rounded-lg border border-destructive/40 p-3">
         <summary>Draft needs attention · {readiness.data.conflict_count} issues</summary>
         <ul className="list-disc pl-5">{readiness.data.conflicts_summary.map((issue, i) => <li key={i}>{issue}</li>)}</ul>
       </details>}
-      {/* 1. Common Application Page Header with Description, Refresh, Timetable Selector & Bell Timings */}
-      <PageHeader
-        icon={CalendarDays}
-        title="Edit timetable draft"
-        description="Plan and configure academic bell schedules, manage class-wise timetables, and assign faculty."
-        onRefresh={handleRefreshAll}
-        isRefreshing={isTimetablesLoading || isClassWiseLoading}
-        actions={
-          <>
-            <PerspectiveSelector
-              currentPerspective={perspective}
-              onChange={handlePerspectiveChange}
-            />
-
-            {canManage && timetableData?.timetable?.id === selectedTimetableId && selectedTimetableId && <Button variant="outline" onPress={() => setGroupManager(selectedTimetableId)}>Subject groups</Button>}
-            {canManage && (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleOpenBellSetup}
-                disabled={!selectedTimetableId || timetableData?.timetable?.id !== selectedTimetableId || isOpeningBellSetup}
-                className="h-9 px-3.5 rounded-xl border border-border/80 bg-background hover:bg-muted/60 text-foreground flex items-center gap-2 text-xs font-semibold shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
-                title="Configure period frames and bell schedules"
-              >
-                <Clock className="size-3.5 text-primary" />
-                <span>Set Bell Timings</span>
-              </Button>
-            )}
-          </>
-        }
-      />
 
       {/* 2. Non-Active Timetable Persistent Banner */}
       {!isViewingActiveTimetable && (

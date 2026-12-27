@@ -1,5 +1,8 @@
+import { format12h } from "./bellTiming/timeUtils"
+
 export const minutes = time => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
 export const clock = min => String(Math.floor(min / 60)).padStart(2, "0") + ":" + String(min % 60).padStart(2, "0")
+export const displayTime = min => format12h(clock(min % 1440))
 export const duration = min => min >= 60 ? Math.floor(min / 60) + "h " + min % 60 + "m" : min + "m"
 export const interval = p => p.start_time.slice(0, 5) + "–" + p.end_time.slice(0, 5)
 

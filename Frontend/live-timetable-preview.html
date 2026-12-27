@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live timetable · Sample school</title>
+<div id="root"></div>
+<script type="module">
+import React from "react"
+import {createRoot} from "react-dom/client"
+import {PublishedTimetable} from "/src/pages/timetable/components/PublishedTimetable.jsx"
+import {AppHeader} from "/src/components/layout/AppHeader"
+import {MemoryRouter,useSearchParams} from "react-router-dom"
+import {QueryClient,QueryClientProvider} from "@tanstack/react-query"
+import {SidebarProvider} from "/src/components/ui/sidebar"
+import {ThemeContext} from "/src/context/themeState"
+import api from "/src/api/client"
+import {clock} from "/src/pages/timetable/lessonTime.js"
+import "/src/index.css"
+
+const days=["MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"]
+const setups=["Early years","Regular","Senior"].map((name,i)=>({
+  name,id:"bell"+i,schedules:[{id:"regular",days,periods:Array.from({length:10},(_,j)=>{
+    const start=480+i*15+j*40
+    return {id:"p"+j,start_time:clock(start),end_time:clock(start+40),is_break:j===4,label:j===4?"Break":"P"+(j<4?j+1:j)}
+  })}]
+}))
+const names=["Aditi","Rahul","Amrita","Arjun","Priyanka","Neha","Sanjay","Sana","Nikhil","Meera","Ananya","Rohan","Deepika","Manish","Ankita","Aarav","Pooja","Akash"]
+const family=["Das","Sharma","Kumar","Malhotra","Singh","Bansal","Kapoor","Khanna","Mehta","Gupta","Jain","Arora","Joshi"]
+const teachers=Array.from({length:75},(_,i)=>({id:"t"+i,name:i===12?"Ananya Krishnamurthy Subramanian":names[i%names.length]+" "+family[i%family.length],
+  assigned_wing_ids:i>=65?["w1","w2","w3"]:["w"+(i%5)],working_shifts:[]}))
+const subjects=["Mathematics","English","Physics","Chemistry","Hindi","Music","Social Studies","Computer Science","Biology","History"]
+const lessons=[]
+let n=0
+const wings=["Pre-primary","Primary","Middle","Secondary","Senior secondary"].map((name,i)=>({
+  name,id:"w"+i, sections:[["Nursery","LKG","UKG"],[1,2,3,4,5],[6,7,8],[9,10],[11,12]][i].flatMap(grade=>
+    Array.from({length:grade===6?5:i===0?2:3},(_,j)=>{
+      const id="s"+n++,setup=setups[i===0?0:i===4?2:1]
+      for(const day of days) for(const [k,p] of setup.schedules[0].periods.entries()){
+        if(p.is_break||id==="s14") continue
+        const teacher=teachers[id==="s16"?14:n]
+        lessons.push({day,section_id:id,period_id:p.id,subject:subjects[(n+k)%subjects.length],teacher:teacher.name,teacher_id:teacher.id,room:String(100+n)})
+      }
+      return {name:"ABCDE"[j],id,class_name:i===0?grade:"Class "+grade,setup_id:setup.id}
+    }))
+}))
+const h=React.createElement
+const slots=wings.flatMap(w=>w.sections.flatMap(s=>days.flatMap(day=>
+  setups.find(setup=>setup.id===s.setup_id).schedules[0].periods.map(p=>({
+    wing_id:w.id, section_id:s.id, period_id:p.id, section_name:s.class_name+" "+s.name, day, start:p.start_time, end:p.end_time,
+    kind:p.is_break?"BREAK":"CLASS",lessons:lessons.filter(l=>l.section_id===s.id && l.period_id===p.id && l.day===day)
+  })))))
+api.get=async path=>{
+  if(path!=="/timetable/published") throw new Error("Sample data only")
+  return {id:"demo",version:130,active:true,published:true,teachers,wings,lessons,setups,slots}
+}
+const client=new QueryClient()
+function Sample(){
+  const [params,setParams]=useSearchParams()
+  const [dark,setDark]=React.useState(false)
+  const liveParams=params.has("perspective")?params:new URLSearchParams("perspective=live-dashboard")
+  return h(ThemeContext.Provider,{value:{resolvedTheme:dark?"dark":"light",toggleTheme:()=>{
+    document.documentElement.classList.toggle("dark",!dark);setDark(!dark)
+  }}},h(SidebarProvider,null,h("div",{className:"flex h-dvh min-w-0 flex-1 flex-col"},h(AppHeader),
+    h("main",{className:"min-h-0 flex-1 overflow-y-auto workspacePage bg-muted/20 [scrollbar-gutter:stable]"},
+    h(PublishedTimetable,{params:liveParams,setParams,user:{id:"t1",school_id:"sample",permissions:["VIEW_TIMETABLE"]},initialInspection:{day:"MONDAY",time:"10:12"}})))))
+}
+createRoot(document.getElementById("root")).render(h(QueryClientProvider,{client},
+  h(MemoryRouter,{initialEntries:["/timetable"]},h(Sample))))
+</script>
+</html>

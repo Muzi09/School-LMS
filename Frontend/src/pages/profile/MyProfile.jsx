@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/common/PageHeader"
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import {
@@ -218,7 +219,8 @@ export function MyProfile() {
     : "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/30"
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 pb-8 animate-in fade-in-0 duration-200">
+    <div className="space-y-6 pb-8 animate-in fade-in-0 duration-200">
+      <PageHeader title="My Profile" />
       {/* ─── Header: Full Name + Designation ──────────────────────────────── */}
       <div className="relative overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-br from-[#1d1a4b] via-[#312e73] to-[#242058] text-white p-6 sm:p-8 shadow-xl shadow-[#312e73]/10">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -249,9 +251,9 @@ export function MyProfile() {
 
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                <h2 className="text-lg font-semibold tracking-tight text-white">
                   {fullName}
-                </h1>
+                </h2>
                 <Badge className="bg-white/15 hover:bg-white/20 text-white border border-white/20 gap-1.5 font-semibold px-2.5 py-0.5">
                   <Briefcase className="size-3.5 text-[#bad701]" />
                   <span>{designation}</span>

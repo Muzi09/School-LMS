@@ -183,7 +183,7 @@ export function AdminLayout() {
         </header>
 
         {/* Content Outlet */}
-        <main className="flex-1 overflow-y-auto p-6 md:p-8 bg-muted/15 [scrollbar-gutter:stable]">
+        <main className="flex-1 overflow-y-auto workspacePage bg-muted/15 [scrollbar-gutter:stable]">
           <div className="w-full">
             <Outlet context={{ isSmtpConfigured, openSmtpModal: () => setIsSmtpModalOpen(true) }} />
           </div>

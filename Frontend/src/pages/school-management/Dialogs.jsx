@@ -1,7 +1,5 @@
 import { sectionDisplayName } from "@/lib/sectionNames"
 import { useState, useMemo, useEffect, useRef } from "react"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
-import apiClient from "@/api/client"
 import {
   Dialog,
   DialogHeader,
@@ -16,30 +14,22 @@ import {
   AlertCircle,
   Trash2,
   Check,
-  Search,
-  GraduationCap,
   X,
-  BookOpen,
-  Award,
   Plus,
   ArrowRightLeft,
   Edit2,
-  Combine,
-  Split,
-  DoorOpen,
 } from "lucide-react"
 import { toast } from "sonner"
-import { schoolConfigService } from "@/api/schoolConfigService"
 import { CURATED_HOUSE_PALETTE } from "@/constants"
 import { InlineEditInput } from "./InlineEditInput"
-import { RoomEditor } from "./RoomEditor"
 
 // ==============================================================
 // 1. Add Class Dialog
 // ==============================================================
-function AddClassForm({ onClose, onAddClass, wings = [] }) {
+function AddClassForm({ onClose, onAddClass, wings = [], initialWingId, pending, error }) {
   const [name, setName] = useState("")
-  const [wingId, setWingId] = useState("")
+  const [wingId, setWingId] = useState(initialWingId ?? "")
+  const formRef = useRef(null)
   const [sections, setSections] = useState([])
   const [isAddingSection, setIsAddingSection] = useState(true)
   const [newSectionName, setNewSectionName] = useState("")
@@ -110,7 +100,7 @@ function AddClassForm({ onClose, onAddClass, wings = [] }) {
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    if (!name.trim()) return
+    if (pending || !name.trim()) return
 
     let finalSections = [...sections]
 
@@ -147,21 +137,19 @@ function AddClassForm({ onClose, onAddClass, wings = [] }) {
       initial_sections: finalSections,
       same_for_all_sections: sameForAllSections,
     })
-    onClose()
   }
 
   return (
     <>
       <div className="flex flex-col gap-1 pb-1">
-        <h3 className="text-base font-bold text-foreground">Add New Class</h3>
-        <p className="text-xs text-muted-foreground">
-          Create an academic class and assign it to an academic wing.
-        </p>
+        <DialogTitle className="text-[18px] font-semibold">Add class</DialogTitle>
+        <DialogDescription>Choose a wing and add at least one section.</DialogDescription>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4 py-2">
+      <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
+        <fieldset disabled={pending} className="min-w-0 space-y-4">
         <div className="space-y-1.5">
-          <label className="text-xs sm:text-sm font-medium text-foreground block mb-0.5">Class Name</label>
+          <label htmlFor="class-name-input" className="block font-medium">Class name</label>
           <Input
             ref={classNameInputRef}
             id="class-name-input"
@@ -174,19 +162,19 @@ function AddClassForm({ onClose, onAddClass, wings = [] }) {
         </div>
 
         <div>
-          <label htmlFor="class-wing-select" className="text-xs sm:text-sm font-medium text-foreground block mb-0.5">
-            Academic Wing
-          </label>
-          <Combobox
-            id="class-wing-select"
-            name="wing_id"
-            options={wingOptions}
-            value={wingId ? String(wingId) : ""}
-            onValueChange={(val) => setWingId(val || "")}
-            placeholder="Select an academic wing"
-            className="w-full h-10 text-sm rounded-xl bg-background border border-border"
-            
-          />
+          <fieldset>
+            <legend className="mb-1 font-medium">Academic wing</legend>
+            <div className="flex max-h-36 flex-wrap gap-1 overflow-auto p-1">
+              {wingOptions.map(option => <Button key={option.value} type="button"
+                variant={String(wingId) === option.value ? "secondary" : "outline"}
+                aria-pressed={String(wingId) === option.value} isDisabled={pending}
+                className="h-auto min-h-10 max-w-full whitespace-normal rounded-lg py-1 [overflow-wrap:anywhere] aria-pressed:border-primary aria-pressed:text-primary"
+                onPress={() => setWingId(option.value)}>
+                {option.label}
+              </Button>)}
+              {!wingOptions.length && <p>Add an academic wing before creating a class.</p>}
+            </div>
+          </fieldset>
         </div>
 
         {/* Same Subjects in All Sections Checkbox */}
@@ -198,7 +186,7 @@ function AddClassForm({ onClose, onAddClass, wings = [] }) {
             className="size-4 rounded border-border text-primary focus:ring-primary/20 accent-primary cursor-pointer"
           />
           <span className="text-xs font-medium text-foreground group-hover:text-primary transition-colors">
-            Same subjects in all sections (sections share same subjects)
+            Same subjects in all sections
           </span>
         </label>
 
@@ -305,6 +293,7 @@ function AddClassForm({ onClose, onAddClass, wings = [] }) {
           {isAddingSection && (
             <InlineEditInput
               value={newSectionName}
+              clickOutsideRef={formRef}
               onChange={setNewSectionName}
               onSave={handleSaveNewSection}
               onCancel={() => {
@@ -320,21 +309,24 @@ function AddClassForm({ onClose, onAddClass, wings = [] }) {
           )}
         </div>
 
-        <div className="pt-2 flex items-center justify-end gap-3">
+        </fieldset>
+        {error && <p role="alert" className="text-destructive">{error}</p>}
+        <div className="sticky bottom-0 flex flex-wrap items-center justify-end gap-2 bg-popover py-2">
           <Button
             type="button"
             variant="outline"
-            onClick={onClose}
+            isDisabled={pending}
+            onPress={onClose}
             className="h-10 px-5 text-sm font-medium rounded-xl cursor-pointer"
           >
             Cancel
           </Button>
           <Button
             type="submit"
-            disabled={!name.trim() || (sections.length === 0 && !sectionDisplayName(newSectionName))}
+            isDisabled={pending || !wingId || !name.trim() || (sections.length === 0 && !sectionDisplayName(newSectionName))}
             className="h-10 px-6 text-sm font-semibold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm cursor-pointer"
           >
-            Add Class
+            {pending ? "Adding…" : "Add class"}
           </Button>
         </div>
       </form>
@@ -342,46 +334,22 @@ function AddClassForm({ onClose, onAddClass, wings = [] }) {
   )
 }
 
-export function AddClassDialog({ isOpen, onClose, onAddClass, wings = [] }) {
-  useEffect(() => {
-    if (!isOpen) return
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape") onClose?.()
-    }
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [isOpen, onClose])
-
+export function AddClassDialog({ isOpen, onClose, pending = false, onAddClass, wings, initialWingId, error }) {
   if (!isOpen) return null
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in-0 duration-200"
-        onClick={onClose}
-      />
-
-      {/* Modal Card */}
-      <div className="relative w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl z-10 flex flex-col p-6 animate-in fade-in-0 zoom-in-95 duration-200">
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors cursor-pointer"
-        >
-          <X className="size-4" />
-          <span className="sr-only">Close</span>
-        </button>
-        <AddClassForm onClose={onClose} onAddClass={onAddClass} wings={wings} />
-      </div>
-    </div>
-  )
+  return <Dialog isOpen isDismissable={false} isKeyboardDismissDisabled={pending} showCloseButton={!pending}
+    className="max-h-[92dvh] gap-3 overflow-auto pb-0 [&_.text-xs]:text-[13px]"
+    onOpenChange={open => { if (!open && !pending) onClose() }}>
+    <AddClassForm onAddClass={onAddClass} wings={wings} initialWingId={initialWingId}
+      error={error} onClose={onClose} pending={pending}/>
+  </Dialog>
 }
 
 // ==============================================================
 // 2. Add Section Dialog
 // ==============================================================
-function AddSectionForm({ onClose, onAddSection, targetClass }) {
+function AddSectionForm({ onClose, onAddSection, targetClass, pending, setPending }) {
+  const formRef = useRef(null)
+  const [failure, setFailure] = useState("")
   const [sections, setSections] = useState([])
   const [isAddingSection, setIsAddingSection] = useState(true)
   const [newSectionName, setNewSectionName] = useState("")
@@ -408,9 +376,9 @@ function AddSectionForm({ onClose, onAddSection, targetClass }) {
     setSections((prev) => prev.filter((_, idx) => idx !== idxToRemove))
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    if (!targetClass) return
+    if (!targetClass || pending) return
 
     let finalSections = [...sections]
     const pendingSection = sectionDisplayName(newSectionName)
@@ -427,10 +395,18 @@ function AddSectionForm({ onClose, onAddSection, targetClass }) {
       return
     }
 
-    finalSections.forEach((secName) => {
-      onAddSection(targetClass.id, { name: secName })
-    })
-    onClose()
+    setPending(true)
+    setFailure("")
+    const failed = []
+    for (const name of finalSections) {
+      try { await onAddSection(targetClass.id, { name }) }
+      catch (err) { failed.push({name, message:err.message}) }
+    }
+    setPending(false)
+    if (!failed.length) return onClose()
+    setNewSectionName("")
+    setSections(failed.map(f => f.name))
+    setFailure("Only failed sections remain. " + failed.map(f => f.name + " · " + f.message).join(", "))
   }
 
   return (
@@ -442,7 +418,8 @@ function AddSectionForm({ onClose, onAddSection, targetClass }) {
         </DialogDescription>
       </DialogHeader>
 
-      <form onSubmit={handleSubmit} className="space-y-4 py-2">
+      <form ref={formRef} onSubmit={handleSubmit} className="space-y-4 py-2">
+        <fieldset disabled={pending} className="min-w-0 space-y-3">
         {existingSectionNames.length > 0 && (
           <div className="space-y-1">
             <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
@@ -508,6 +485,7 @@ function AddSectionForm({ onClose, onAddSection, targetClass }) {
           {isAddingSection && (
             <InlineEditInput
               value={newSectionName}
+              clickOutsideRef={formRef}
               onChange={setNewSectionName}
               onSave={handleSaveNewSection}
               onCancel={() => {
@@ -522,21 +500,24 @@ function AddSectionForm({ onClose, onAddSection, targetClass }) {
           )}
         </div>
 
-        <DialogFooter className="pt-2 flex items-center justify-end gap-3">
+        </fieldset>
+        {failure && <p role="alert" className="text-destructive">{failure}</p>}
+        <DialogFooter className="sticky bottom-0 flex items-center justify-end gap-3 bg-popover py-2">
           <Button
             type="button"
             variant="outline"
-            onClick={onClose}
+            isDisabled={pending}
+            onPress={onClose}
             className="h-10 px-5 text-sm font-medium rounded-xl cursor-pointer"
           >
             Cancel
           </Button>
           <Button
             type="submit"
-            disabled={sections.length === 0 && !sectionDisplayName(newSectionName)}
+            isDisabled={pending || (sections.length === 0 && !sectionDisplayName(newSectionName))}
             className="h-10 px-6 text-sm font-semibold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm cursor-pointer"
           >
-            {sections.length > 1 ? `Create ${sections.length} Sections` : "Create Section"}
+            {pending ? "Adding…" : "Add sections"}
           </Button>
         </DialogFooter>
       </form>
@@ -545,14 +526,17 @@ function AddSectionForm({ onClose, onAddSection, targetClass }) {
 }
 
 export function AddSectionDialog({ isOpen, onClose, onAddSection, targetClass }) {
+  const [pending, setPending] = useState(false)
   return (
     <Dialog
       isOpen={isOpen}
-      onOpenChange={(open) => !open && onClose()}
-      className="sm:max-w-md"
+      isDismissable={false} isKeyboardDismissDisabled={pending} showCloseButton={!pending}
+      onOpenChange={(open) => !open && !pending && onClose()}
+      className="max-h-[90dvh] overflow-auto sm:max-w-md"
     >
       {isOpen && (
         <AddSectionForm
+          pending={pending} setPending={setPending}
           onClose={onClose}
           onAddSection={onAddSection}
           targetClass={targetClass}
@@ -762,7 +746,7 @@ function SubjectForm({ onClose, subject, onSaveSubject, classes = [] }) {
           {isEditing ? "Edit Subject" : "Add Subject"}
         </DialogTitle>
         <DialogDescription className="text-xs">
-          Configure subject details and school-wide class assignments.
+          Edit the subject details and choose which classes include it.
         </DialogDescription>
       </DialogHeader>
 
@@ -825,7 +809,7 @@ function SubjectForm({ onClose, subject, onSaveSubject, classes = [] }) {
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <label className="text-xs sm:text-sm font-medium text-foreground block mb-0.5">Class Assignments</label>
+            <label className="text-xs sm:text-sm font-medium text-foreground block mb-0.5">Add to classes</label>
             <button
               type="button"
               onClick={selectAllClasses}
@@ -999,1027 +983,6 @@ export function AddHouseDialog({ isOpen, onClose, onAddHouse }) {
       className="sm:max-w-sm"
     >
       {isOpen && <AddHouseForm onClose={onClose} onAddHouse={onAddHouse} />}
-    </Dialog>
-  )
-}
-
-// ==============================================================
-// 6. Section Subjects Assignment Dialog (Onboarding Wizard Style)
-// ==============================================================
-function SectionSubjectsForm({
-  onClose,
-  targetClass,
-  targetSection,
-  allSubjects = [],
-  onSaveAssignments,
-  onSubjectSplitChange,
-}) {
-  // Only subjects assigned in onboarding / currently configured for this section
-  const initialAssigned = useMemo(() => {
-    if (!targetSection) return []
-    const secSubs =
-      targetSection.subjects ?? (targetClass?.same_for_all_sections !== false ? targetClass?.subjects : []) ?? []
-
-    return secSubs.map((s) => {
-      const isSplit = Boolean(s.is_split || (s.child_subjects && s.child_subjects.length > 0))
-      const hasAcademicChild = s.child_subjects?.some((c) => c.is_academic)
-      const defaultIsAcademic = s.is_academic !== undefined ? s.is_academic : (isSplit ? true : s.category !== "non_academic")
-      const cat = s.category || (defaultIsAcademic || hasAcademicChild ? "academic" : "non_academic")
-      return {
-        id: s.id,
-        name: s.name,
-        code: s.code || null,
-        category: cat,
-        is_academic: cat === "academic",
-        is_split: isSplit,
-        parent_id: s.parent_id || null,
-        child_subjects: s.child_subjects || [],
-      }
-    })
-  }, [targetSection, targetClass])
-
-  const assignedIds = useMemo(() => new Set(initialAssigned.flatMap(
-    sub => [sub.id, ...sub.child_subjects.map(part => part.id)]
-  )), [initialAssigned])
-
-  const [subjectsList, setSubjectsList] = useState(() => initialAssigned)
-  const [addingCategory, setAddingCategory] = useState(null) // "academic" | "non_academic" | null
-  const [addingInputVal, setAddingInputVal] = useState("")
-  const [editingSubjectKey, setEditingSubjectKey] = useState(null) // id or tempId
-  const [editingSubjectName, setEditingSubjectName] = useState("")
-  const [isSaving, setIsSaving] = useState(false)
-  const [splitDialogSubject, setSplitDialogSubject] = useState(null)
-  const [roomEditor, setRoomEditor] = useState(null)
-
-  const queryClient = useQueryClient()
-  const [optimisticParallelIds, setOptimisticParallelIds] = useState(null)
-  const parallelSubjectIds = useMemo(() => {
-    return optimisticParallelIds ?? targetSection?.parallel_subject_ids ?? []
-  }, [optimisticParallelIds, targetSection?.parallel_subject_ids])
-
-  const roomModeMutation = useMutation({
-    mutationFn: (/** @type {boolean} */ singleRoom) => apiClient.put(
-      `/school/sections/${targetSection.id}/room-mode`, { single_room: singleRoom },
-    ),
-    onSuccess: () => Promise.all(
-      ["schoolConfig", "timetable"].map(key => queryClient.invalidateQueries({ queryKey: [key] })),
-    ),
-    onError: (error) => toast.error(error.message || "Failed to update the room setting."),
-  })
-
-  const parallelMutation = useMutation({
-    mutationFn: (/** @type {{ sectionId: string, subjectId: string, enabled: boolean }} */ { sectionId, subjectId, enabled }) =>
-      apiClient.put(`/school/sections/${sectionId}/parallel/${subjectId}?enabled=${enabled}`),
-    onMutate: async ({ subjectId, enabled }) => {
-      setOptimisticParallelIds((prev) => {
-        const base = prev ?? targetSection?.parallel_subject_ids ?? []
-        const next = new Set(base.map(String))
-        if (enabled) next.add(String(subjectId))
-        else next.delete(String(subjectId))
-        return Array.from(next)
-      })
-    },
-    onSuccess: async () => {
-      await Promise.all(["schoolConfig", "timetable"].map((key) => queryClient.invalidateQueries({ queryKey: [key] })))
-      setOptimisticParallelIds(null)
-    },
-    onError: (e) => {
-      setOptimisticParallelIds(null)
-      toast.error(e.message || "Failed to update parallel setting")
-    },
-  })
-
-  const handleToggleCategory = (sub) => {
-    const isCurrentlyAcad = sub.category === "academic" || sub.is_academic === true
-    const newCategory = isCurrentlyAcad ? "non_academic" : "academic"
-    const newIsAcademic = !isCurrentlyAcad
-
-    setSubjectsList((prev) =>
-      prev.map((s) => {
-        const matches = s.id ? s.id === sub.id : s.tempId === sub.tempId
-        if (matches) {
-          return {
-            ...s,
-            category: newCategory,
-            is_academic: newIsAcademic,
-            _categoryChanged: true,
-          }
-        }
-        return s
-      })
-    )
-  }
-
-  function renderParallelCheckbox(subject) {
-    if (!assignedIds.has(subject?.id)) {
-      return (
-        <label
-          className="inline-flex items-center gap-1 text-[10px] text-muted-foreground/50 cursor-not-allowed select-none shrink-0"
-          title="Save subject first to enable parallel scheduling"
-        >
-          <input type="checkbox" disabled className="size-3.5 rounded border-border" />
-          <span>Parallel</span>
-        </label>
-      )
-    }
-
-    const isParallel = parallelSubjectIds.some((pid) => String(pid) === String(subject.id))
-
-    return (
-      <label
-        className="inline-flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground cursor-pointer select-none shrink-0"
-        title="Can run alongside other subjects"
-      >
-        <input
-          type="checkbox"
-          aria-label={`${subject.name} can run alongside other subjects`}
-          disabled={parallelMutation.isPending}
-          checked={isParallel}
-          onChange={(e) =>
-            parallelMutation.mutate({
-              sectionId: targetSection.id,
-              subjectId: subject.id,
-              enabled: e.target.checked,
-            })
-          }
-          className="size-3.5 rounded border-border text-primary focus:ring-primary/20 accent-primary cursor-pointer"
-        />
-        <span>Parallel</span>
-      </label>
-    )
-  }
-
-  function renderSubjectRoomControl(subject) {
-    if (targetSection?.single_room) return null
-    if (!subject?.id) return null
-    const override = targetSection?.room_overrides?.[subject.id]
-    const review = targetSection?.room_reviews?.[subject.id]
-    const label = override || targetSection?.room_number || "Not assigned"
-    const source = override ? "Subject override" : "Section room"
-    const assigned = assignedIds.has(subject.id)
-
-    return (
-      <Button
-        variant="ghost"
-        size="xs"
-        className="h-6 px-1.5 text-[10px] text-muted-foreground hover:text-foreground cursor-pointer max-w-[110px] truncate shrink-0"
-        aria-label={`Edit room for ${targetClass?.name} ${sectionDisplayName(targetSection?.name)} ${subject.name}`}
-        isDisabled={!assigned}
-        title={assigned ? `${label} · ${source}` : "Save the subject assignment to set its room"}
-        onPress={() => setRoomEditor({ section: targetSection, subject, allocated: true })}
-      >
-        <span className="truncate">
-          {review ? "Review rooms" : label}
-        </span>
-      </Button>
-    )
-  }
-
-  function renderSplitParts(subject) {
-    if (!subject.is_split || !subject.child_subjects?.length) return null
-    return (
-      <div className="mt-1 pt-1.5 border-t border-border/50 space-y-1">
-        {subject.child_subjects.map((c) => (
-          <div
-            key={c.id || c.name}
-            className="flex items-center justify-between text-[11px] px-2 py-1 rounded-md bg-muted/40 border border-border/40 gap-1"
-          >
-            <div className="flex items-center gap-1.5 truncate min-w-0 flex-1">
-              <span className="text-muted-foreground/60 text-[10px] font-mono">└</span>
-              <span className="font-medium text-foreground truncate">{c.name}</span>
-              {c.code && <span className="text-[9px] font-mono text-muted-foreground">({c.code})</span>}
-            </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              {renderParallelCheckbox(c)}
-              {renderSubjectRoomControl(c)}
-            </div>
-          </div>
-        ))}
-      </div>
-    )
-  }
-
-  const subjectAssignment = targetClass?.same_for_all_sections === false
-    ? { assigned_section_ids: [targetSection.id] }
-    : { assigned_class_ids: [targetClass.id] }
-
-  // Open split dialog for academic subject
-  const handleOpenSplitModal = async (sub) => {
-    if (sub._isNew || !sub.id) {
-      try {
-        const created = await schoolConfigService.createSubject({
-          name: sub.name,
-          category: sub.category,
-          is_academic: sub.is_academic,
-          ...subjectAssignment,
-        })
-        if (created?.id) {
-          const updatedSub = { ...sub, ...created, _isNew: false }
-          setSubjectsList((prev) =>
-            prev.map((s) =>
-              (s.id && s.id === created.id) || (s.tempId && s.tempId === sub.tempId)
-                ? updatedSub
-                : s
-            )
-          )
-          setSplitDialogSubject({ ...updatedSub, class_id: targetClass.id, class_name: targetClass.name })
-        }
-      } catch (err) {
-        toast.error(err.message || "Failed to initialize subject before splitting.")
-      }
-    } else {
-      setSplitDialogSubject({ ...sub, class_id: targetClass.id, class_name: targetClass.name })
-    }
-  }
-
-  const handleSplitSuccess = (updatedSub) => {
-    setSubjectsList((prev) =>
-      prev.map((s) => (s.id === updatedSub.id ? { ...s, ...updatedSub } : s))
-    )
-    onSubjectSplitChange?.()
-  }
-
-  // Buckets
-  const academicSubjects = useMemo(() => {
-    return subjectsList.filter((s) => s.category === "academic" || s.is_academic === true)
-  }, [subjectsList])
-
-  const nonAcademicSubjects = useMemo(() => {
-    return subjectsList.filter(
-      (s) => s.category === "non_academic" || (s.category !== "academic" && s.is_academic === false)
-    )
-  }, [subjectsList])
-
-  // Remove subject from this section
-  const handleRemoveSubject = (targetSub) => {
-    if (editingSubjectKey === (targetSub.id || targetSub.tempId)) {
-      setEditingSubjectKey(null)
-      setEditingSubjectName("")
-    }
-    setSubjectsList((prev) =>
-      prev.filter((s) => (s.id ? s.id !== targetSub.id : s.tempId !== targetSub.tempId))
-    )
-  }
-
-  // Edit subject name inline
-  const handleStartEditSubject = (sub) => {
-    setEditingSubjectKey(sub.id || sub.tempId)
-    setEditingSubjectName(sub.name)
-  }
-
-  const handleSaveEditSubject = (sub) => {
-    const trimmed = (editingSubjectName || "").trim()
-    if (!trimmed) return
-    const key = sub.id || sub.tempId
-
-    if (trimmed.toLowerCase() !== sub.name.toLowerCase()) {
-      if (
-        subjectsList.some(
-          (s) =>
-            (s.id || s.tempId) !== key &&
-            s.name.toLowerCase() === trimmed.toLowerCase()
-        )
-      ) {
-        toast.error(`Subject "${trimmed}" is already in this list.`)
-        return
-      }
-    }
-
-    setSubjectsList((prev) =>
-      prev.map((s) => {
-        const matches = s.id ? s.id === sub.id : s.tempId === sub.tempId
-        if (matches) {
-          return {
-            ...s,
-            name: trimmed,
-            _nameChanged: trimmed !== sub.name,
-          }
-        }
-        return s
-      })
-    )
-    setEditingSubjectKey(null)
-    setEditingSubjectName("")
-  }
-
-  const handleCancelEditSubject = () => {
-    setEditingSubjectKey(null)
-    setEditingSubjectName("")
-  }
-
-  // Add subject inline - adds on the first index (index 0)
-  const handleAddSubject = (category) => {
-    const trimmed = (addingInputVal || "").trim()
-    if (!trimmed) return
-
-    // Prevent duplicate in this section
-    if (subjectsList.some((s) => s.name.toLowerCase() === trimmed.toLowerCase())) {
-      toast.error(`Subject "${trimmed}" is already assigned to this section.`)
-      return
-    }
-
-    const isAcad = category === "academic"
-    const existingInCatalog = allSubjects.find(
-      (s) => s.name.toLowerCase() === trimmed.toLowerCase()
-    )
-
-    let newSub
-    if (existingInCatalog) {
-      newSub = {
-        ...existingInCatalog,
-        category,
-        is_academic: isAcad,
-        _categoryChanged: existingInCatalog.is_academic !== isAcad,
-      }
-    } else {
-      newSub = {
-        id: null,
-        tempId: `new_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        name: trimmed,
-        code: null,
-        category,
-        is_academic: isAcad,
-        _isNew: true,
-      }
-    }
-
-    // Always add on the first index
-    setSubjectsList((prev) => [newSub, ...prev])
-    setAddingCategory(null)
-    setAddingInputVal("")
-  }
-
-  // Save changes
-  const handleSave = async () => {
-    setIsSaving(true)
-    try {
-      // If currently editing a subject name, commit the change first
-      let currentSubjectsList = [...subjectsList]
-      if (editingSubjectKey && editingSubjectName.trim()) {
-        const trimmed = editingSubjectName.trim()
-        currentSubjectsList = currentSubjectsList.map((s) => {
-          if ((s.id || s.tempId) === editingSubjectKey && trimmed !== s.name) {
-            return { ...s, name: trimmed, _nameChanged: true }
-          }
-          return s
-        })
-      }
-
-      const finalSubjectIds = []
-      for (const sub of currentSubjectsList) {
-        if (sub._isNew) {
-          const res = await schoolConfigService.createSubject({
-            name: sub.name,
-            category: sub.category,
-            is_academic: sub.is_academic,
-            ...subjectAssignment,
-          })
-          if (res?.id) {
-            finalSubjectIds.push(res.id)
-            setSubjectsList(list => list.map(item => item.tempId === sub.tempId
-              ? { ...item, id: res.id, _isNew: false } : item))
-          }
-        } else {
-          finalSubjectIds.push(sub.id)
-          if (sub._categoryChanged || sub._nameChanged) {
-            await schoolConfigService.updateSubject(sub.id, {
-              name: sub.name,
-              category: sub.category,
-              is_academic: sub.is_academic,
-            })
-          }
-        }
-      }
-
-      await onSaveAssignments(targetClass.id, targetSection.id, finalSubjectIds)
-      onClose()
-    } catch (err) {
-      toast.error(err.message || "Failed to update section subjects.")
-    } finally {
-      setIsSaving(false)
-    }
-  }
-
-  return (
-    <>
-      <DialogHeader>
-        <div className="flex items-center gap-2 flex-wrap">
-          <DialogTitle className="text-base font-bold flex items-center gap-2">
-            <span>Manage Subjects</span>
-            <span className="text-muted-foreground font-normal text-xs">
-              ({targetClass?.name} · {sectionDisplayName(targetSection?.name)})
-            </span>
-          </DialogTitle>
-          {targetClass?.same_for_all_sections !== false ? (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary/10 text-primary border border-primary/20">
-              Shared subject list
-            </span>
-          ) : (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-muted text-muted-foreground border border-border">
-              Section-specific
-            </span>
-          )}
-        </div>
-        <DialogDescription className="text-xs">
-          {targetClass?.same_for_all_sections !== false
-            ? `Subjects and Parallel settings apply to all sections of ${targetClass?.name}. Rooms are set for this section.`
-            : `Organize subjects specifically for ${targetClass?.name} - ${sectionDisplayName(targetSection?.name)}.`}
-        </DialogDescription>
-      </DialogHeader>
-
-      <label className="flex items-center gap-2 text-xs font-medium">
-        <input
-          type="checkbox"
-          checked={Boolean(targetSection?.single_room)}
-          disabled={roomModeMutation.isPending}
-          onChange={(event) => roomModeMutation.mutate(event.target.checked)}
-        />
-        All subjects are taught in the same room
-      </label>
-
-      {/* Section Room Assignment */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl border border-border/80 bg-muted/30">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="size-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <DoorOpen className="size-4" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-bold text-foreground">Section Room:</span>
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-background border border-border text-foreground">
-                {targetSection?.room_number || <span className="text-muted-foreground italic font-normal">Not assigned</span>}
-              </span>
-            </div>
-            <p className="text-[11px] text-muted-foreground truncate">
-              Default classroom assigned to {targetClass?.name} – {sectionDisplayName(targetSection?.name)}
-            </p>
-          </div>
-        </div>
-
-        <div className="shrink-0">
-          <Button
-            type="button"
-            variant="outline"
-            size="xs"
-            className="h-8 px-3 text-xs font-semibold gap-1.5 cursor-pointer"
-            aria-label={`Edit room for ${targetClass?.name} ${sectionDisplayName(targetSection?.name)}`}
-            onPress={() => setRoomEditor({ section: targetSection, subject: null, allocated: true })}
-          >
-            <Edit2 className="size-3" />
-            <span>{targetSection?.room_number ? "Change Room" : "Assign Room"}</span>
-          </Button>
-        </div>
-      </div>
-
-      {/* Pending Room Reviews for Section */}
-      {Object.entries(targetSection?.room_reviews || {}).filter(([id]) => !subjectsList.some(
-        (sub) => (!sub.is_split && String(sub.id) === String(id)) || sub.child_subjects?.some((child) => String(child.id) === String(id))
-      )).map(([id, pending]) => (
-        <div key={id} className="flex items-center justify-between p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-700 dark:text-amber-400">
-          <span>Review room for {pending.name} ({pending.labels?.join(" / ")})</span>
-          <Button
-            variant="outline"
-            size="xs"
-            className="h-6 text-[11px] cursor-pointer"
-            aria-label={`Edit room for ${targetClass?.name} ${sectionDisplayName(targetSection?.name)} ${pending.name}`}
-            onPress={() => setRoomEditor({ section: targetSection, subject: { id, name: pending.name }, allocated: false })}
-          >
-            Review
-          </Button>
-        </div>
-      ))}
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-2">
-        {/* 1. Academic Subjects Bucket */}
-        <div className="rounded-xl border border-border/80 bg-card/60 p-3.5 space-y-3 flex flex-col justify-between">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-border/60">
-              <div className="flex items-center gap-2">
-                <BookOpen className="size-4 text-blue-500" />
-                <span className="text-xs font-bold text-foreground">Academic Subjects</span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20">
-                  {academicSubjects.length}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setAddingCategory("academic")
-                  setAddingInputVal("")
-                }}
-                className="text-[11px] font-semibold text-primary hover:text-primary/80 flex items-center gap-1 cursor-pointer transition-colors"
-              >
-                <Plus className="size-3" />
-                <span>Add</span>
-              </button>
-            </div>
-
-            {/* Inline Add Input for Academic */}
-            {addingCategory === "academic" && (
-              <InlineEditInput
-                value={addingInputVal}
-                onChange={setAddingInputVal}
-                onSave={() => handleAddSubject("academic")}
-                onCancel={() => {
-                  setAddingCategory(null)
-                  setAddingInputVal("")
-                }}
-                placeholder="Subject name"
-                saveTitle="Add"
-                disableSave={!addingInputVal.trim()}
-                autoFocus
-              />
-            )}
-
-            {/* Academic Subjects List */}
-            <div className="space-y-1.5 max-h-56 overflow-y-auto pr-0.5">
-              {academicSubjects.length === 0 ? (
-                <div className="py-6 text-center text-xs text-muted-foreground/70 italic border border-dashed border-border/60 rounded-xl">
-                  No academic subjects
-                </div>
-              ) : (
-                academicSubjects.map((sub, idx) => {
-                  const key = sub.id || sub.tempId || idx
-                  const isEditing = editingSubjectKey === (sub.id || sub.tempId)
-
-                  if (isEditing) {
-                    return (
-                      <InlineEditInput
-                        key={key}
-                        value={editingSubjectName}
-                        onChange={setEditingSubjectName}
-                        onSave={() => handleSaveEditSubject(sub)}
-                        onCancel={handleCancelEditSubject}
-                        placeholder="Subject name..."
-                        saveTitle="Save name"
-                        disableSave={!editingSubjectName.trim()}
-                        autoFocus
-                      />
-                    )
-                  }
-
-                  return (
-                    <div
-                      key={key}
-                      className="group flex flex-col p-2 rounded-xl border border-border/70 bg-card hover:border-border hover:shadow-xs hover:bg-muted/30 text-xs transition-all duration-150 gap-1"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-1 w-full">
-                        <div className="flex items-center gap-2 flex-1 min-w-0 pr-1">
-                          <span className="font-semibold text-foreground truncate" title={sub.name}>
-                            {sub.name}
-                          </span>
-                          {sub.code && (
-                            <span className="text-[10px] font-mono text-muted-foreground px-1 py-0.2 rounded bg-muted">
-                              {sub.code}
-                            </span>
-                          )}
-                          {sub.is_split && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-primary/10 text-primary border border-primary/20 shrink-0">
-                              <Split className="size-2.5" />
-                              <span>Split ({sub.child_subjects?.length || 0})</span>
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-1.5 opacity-90 group-hover:opacity-100 shrink-0 transition-opacity">
-                          {!sub.is_split && renderParallelCheckbox(sub)}
-                          {!sub.is_split && renderSubjectRoomControl(sub)}
-                          <button
-                            type="button"
-                            onClick={() => handleToggleCategory(sub)}
-                            className="size-6 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center cursor-pointer transition-colors"
-                            title="Move to Non-Academic"
-                          >
-                            <ArrowRightLeft className="size-3" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleStartEditSubject(sub)}
-                            className="size-6 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center cursor-pointer transition-colors"
-                            title="Edit subject name"
-                          >
-                            <Edit2 className="size-3" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleOpenSplitModal(sub)}
-                            className={`size-6 rounded-md flex items-center justify-center cursor-pointer transition-colors ${
-                              sub.is_split
-                                ? "bg-primary/10 text-primary hover:bg-primary/20"
-                                : "hover:bg-muted text-muted-foreground hover:text-primary"
-                            }`}
-                            title={sub.is_split ? "Manage split parts" : "Split subject into parts"}
-                          >
-                            <Split className="size-3" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveSubject(sub)}
-                            className="size-6 rounded-md hover:bg-destructive/10 text-muted-foreground hover:text-destructive flex items-center justify-center cursor-pointer transition-colors"
-                            title="Remove subject"
-                          >
-                            <Trash2 className="size-3" />
-                          </button>
-                        </div>
-                      </div>
-
-                      {renderSplitParts(sub)}
-                    </div>
-                  )
-                })
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* 2. Non-Academic Subjects Bucket */}
-        <div className="rounded-xl border border-border/80 bg-card/60 p-3.5 space-y-3 flex flex-col justify-between">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-border/60">
-              <div className="flex items-center gap-2">
-                <Award className="size-4 text-amber-500" />
-                <span className="text-xs font-bold text-foreground">Non-Academic Subjects</span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20">
-                  {nonAcademicSubjects.length}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setAddingCategory("non_academic")
-                  setAddingInputVal("")
-                }}
-                className="text-[11px] font-semibold text-primary hover:text-primary/80 flex items-center gap-1 cursor-pointer transition-colors"
-              >
-                <Plus className="size-3" />
-                <span>Add</span>
-              </button>
-            </div>
-
-            {/* Inline Add Input for Non-Academic */}
-            {addingCategory === "non_academic" && (
-              <InlineEditInput
-                value={addingInputVal}
-                onChange={setAddingInputVal}
-                onSave={() => handleAddSubject("non_academic")}
-                onCancel={() => {
-                  setAddingCategory(null)
-                  setAddingInputVal("")
-                }}
-                placeholder="Subject name"
-                saveTitle="Add"
-                disableSave={!addingInputVal.trim()}
-                autoFocus
-              />
-            )}
-
-            {/* Non-Academic Subjects List */}
-            <div className="space-y-1.5 max-h-56 overflow-y-auto pr-0.5">
-              {nonAcademicSubjects.length === 0 ? (
-                <div className="py-6 text-center text-xs text-muted-foreground/70 italic border border-dashed border-border/60 rounded-xl">
-                  No non-academic subjects
-                </div>
-              ) : (
-                nonAcademicSubjects.map((sub, idx) => {
-                  const key = sub.id || sub.tempId || idx
-                  const isEditing = editingSubjectKey === (sub.id || sub.tempId)
-
-                  if (isEditing) {
-                    return (
-                      <InlineEditInput
-                        key={key}
-                        value={editingSubjectName}
-                        onChange={setEditingSubjectName}
-                        onSave={() => handleSaveEditSubject(sub)}
-                        onCancel={handleCancelEditSubject}
-                        placeholder="Subject name..."
-                        saveTitle="Save name"
-                        disableSave={!editingSubjectName.trim()}
-                        autoFocus
-                      />
-                    )
-                  }
-
-                  return (
-                    <div
-                      key={key}
-                      className="group flex flex-col gap-1 p-2 rounded-xl border border-border/70 bg-card hover:border-border hover:shadow-xs hover:bg-muted/30 text-xs transition-all duration-150"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-1">
-                        <div className="flex items-center gap-2 flex-1 min-w-0 pr-1">
-                          <span className="font-semibold text-foreground truncate" title={sub.name}>
-                            {sub.name}
-                          </span>
-                          {sub.code && (
-                            <span className="text-[10px] font-mono text-muted-foreground px-1 py-0.2 rounded bg-muted">
-                              {sub.code}
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-1.5 opacity-90 group-hover:opacity-100 shrink-0 transition-opacity">
-                          {!sub.is_split && renderParallelCheckbox(sub)}
-                          {!sub.is_split && renderSubjectRoomControl(sub)}
-                          <button
-                            type="button"
-                            onClick={() => handleToggleCategory(sub)}
-                            className="size-6 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center cursor-pointer transition-colors"
-                            title="Move to Academic"
-                          >
-                            <ArrowRightLeft className="size-3" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleStartEditSubject(sub)}
-                            className="size-6 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center cursor-pointer transition-colors"
-                            title="Edit subject name"
-                          >
-                            <Edit2 className="size-3" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveSubject(sub)}
-                            className="size-6 rounded-md hover:bg-destructive/10 text-muted-foreground hover:text-destructive flex items-center justify-center cursor-pointer transition-colors"
-                            title="Remove subject"
-                          >
-                            <Trash2 className="size-3" />
-                          </button>
-                        </div>
-                      </div>
-                      {renderSplitParts(sub)}
-                    </div>
-                  )
-                })
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <DialogFooter className="pt-4 border-t border-border/80 flex items-center justify-end gap-3">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onClose}
-          disabled={isSaving}
-          className="h-10 px-5 text-sm font-medium rounded-xl cursor-pointer"
-        >
-          Cancel
-        </Button>
-        <Button
-          type="button"
-          onClick={handleSave}
-          disabled={isSaving}
-          className="h-10 px-6 text-sm font-semibold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm cursor-pointer gap-1.5"
-        >
-          {isSaving ? "Saving..." : "Save Subject Assignments"}
-        </Button>
-      </DialogFooter>
-
-      {/* Split Subject Dialog */}
-      {splitDialogSubject && (
-        <SplitSubjectDialog
-          isOpen={Boolean(splitDialogSubject)}
-          onClose={() => setSplitDialogSubject(null)}
-          subject={splitDialogSubject}
-          onSplitSuccess={handleSplitSuccess}
-        />
-      )}
-
-      {/* Room Editor Dialog */}
-      {roomEditor && (
-        <RoomEditor
-          {...roomEditor}
-          classLabel={targetClass?.name}
-          onClose={() => setRoomEditor(null)}
-        />
-      )}
-    </>
-  )
-}
-
-// ==============================================================
-// 6b. Split Academic Subject Dialog
-// ==============================================================
-function SplitSubjectForm({ subject, onClose, onSplitSuccess }) {
-  const [parts, setParts] = useState(() => {
-    if (subject?.is_split && subject?.child_subjects && subject.child_subjects.length > 0) {
-      return subject.child_subjects.map((c) => c.name)
-    }
-    return ["", ""]
-  })
-  const [isSubmitting, setIsSubmitting] = useState(false)
-
-  const handlePartChange = (index, value) => {
-    setParts((prev) => {
-      const next = [...prev]
-      next[index] = value
-      return next
-    })
-  }
-
-  const handleAddPart = () => {
-    setParts((prev) => [...prev, ""])
-  }
-
-  const handleRemovePart = (index) => {
-    if (parts.length <= 2) {
-      toast.warning("A split subject requires at least 2 parts.")
-      return
-    }
-    setParts((prev) => prev.filter((_, i) => i !== index))
-  }
-
-  const handleSave = async () => {
-    const cleaned = parts.map((p) => (p || "").trim()).filter(Boolean)
-    if (cleaned.length < 2) {
-      toast.error("Please provide at least 2 part names (e.g. Physics, Chemistry, Biology).")
-      return
-    }
-
-    const lower = cleaned.map((p) => p.toLowerCase())
-    if (new Set(lower).size !== lower.length) {
-      toast.error("Part names must be unique within the split subject.")
-      return
-    }
-
-    setIsSubmitting(true)
-    try {
-      const res = await schoolConfigService.splitSubject(subject.id, subject.class_id, cleaned)
-      toast.success(res?.message || `Split "${subject.name}" into ${cleaned.length} parts.`)
-      onSplitSuccess?.({
-        ...subject,
-        is_split: true,
-        child_subjects: res?.child_subjects || [],
-      })
-      onClose()
-    } catch (err) {
-      const msg = err.response?.data?.detail || err.message || "Failed to split subject."
-      toast.error(msg)
-    } finally {
-      setIsSubmitting(false)
-    }
-  }
-
-  const handleUnsplit = async () => {
-    setIsSubmitting(true)
-    try {
-      const res = await schoolConfigService.unsplitSubject(subject.id, subject.class_id)
-      toast.success(res?.message || `Reverted "${subject.name}" to a unified subject.`)
-      onSplitSuccess?.({
-        ...subject,
-        is_split: false,
-        child_subjects: [],
-      })
-      onClose()
-    } catch (err) {
-      const msg = err.response?.data?.detail || err.message || "Failed to unsplit subject."
-      toast.error(msg)
-    } finally {
-      setIsSubmitting(false)
-    }
-  }
-
-  return (
-    <>
-      <DialogHeader>
-        <div className="flex items-center gap-2.5">
-          <div className="size-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <Split className="size-4" />
-          </div>
-          <div className="min-w-0">
-            <DialogTitle className="text-base font-bold truncate">
-              Split {subject?.name} in {subject?.class_name}
-            </DialogTitle>
-            <DialogDescription className="text-xs">
-              These parts apply to sections of this class that have the subject selected. Each part can have a different teacher.
-            </DialogDescription>
-          </div>
-        </div>
-      </DialogHeader>
-
-      <div className="space-y-3 py-2">
-
-        <div className="space-y-3 max-h-60 overflow-y-auto pr-1">
-          {parts.map((partVal, idx) => (
-            <div key={idx} className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-muted-foreground w-14 shrink-0">
-                Part {idx + 1}
-              </span>
-              <Input
-                value={partVal}
-                onChange={(e) => handlePartChange(idx, e.target.value)}
-                className="h-9 text-xs flex-1 rounded-lg"
-                autoFocus={idx === 0 && !partVal}
-              />
-              <button
-                type="button"
-                onClick={() => handleRemovePart(idx)}
-                disabled={parts.length <= 2}
-                className={`size-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
-                  parts.length <= 2
-                    ? "opacity-30 cursor-not-allowed text-muted-foreground"
-                    : "hover:bg-destructive/10 text-muted-foreground hover:text-destructive"
-                }`}
-                title={parts.length <= 2 ? "Minimum 2 parts required" : "Remove part"}
-              >
-                <Trash2 className="size-3.5" />
-              </button>
-            </div>
-          ))}
-        </div>
-
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={handleAddPart}
-          className="w-full text-xs h-8 gap-1.5 border-dashed border-border/80 hover:border-primary/50 text-muted-foreground hover:text-foreground cursor-pointer"
-        >
-          <Plus className="size-3" />
-          <span>Add Another Part</span>
-        </Button>
-      </div>
-
-      <DialogFooter className="flex items-center justify-between sm:justify-between gap-2 pt-2 border-t border-border/60">
-        <div>
-          {subject?.is_split && (
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={handleUnsplit}
-              disabled={isSubmitting}
-              className="h-9 px-3 text-xs text-destructive hover:text-destructive hover:bg-destructive/10 cursor-pointer"
-            >
-              Un-split Subject
-            </Button>
-          )}
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onClose}
-            disabled={isSubmitting}
-            className="h-9 px-4 text-xs font-medium rounded-xl cursor-pointer"
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            onClick={handleSave}
-            disabled={isSubmitting}
-            className="h-9 px-5 text-xs font-semibold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm cursor-pointer"
-          >
-            {isSubmitting ? "Saving..." : "Save Split Parts"}
-          </Button>
-        </div>
-      </DialogFooter>
-    </>
-  )
-}
-
-export function SplitSubjectDialog({ isOpen, onClose, subject, onSplitSuccess }) {
-  return (
-    <Dialog
-      isOpen={isOpen}
-      onOpenChange={(open) => !open && onClose()}
-      className="sm:max-w-md"
-    >
-      {isOpen && subject && (
-        <SplitSubjectForm
-          subject={subject}
-          onClose={onClose}
-          onSplitSuccess={onSplitSuccess}
-        />
-      )}
-    </Dialog>
-  )
-}
-
-export function SectionSubjectsDialog({
-  isOpen,
-  onClose,
-  targetClass,
-  targetSection,
-  allSubjects = [],
-  onSaveAssignments,
-  onSubjectSplitChange,
-}) {
-  return (
-    <Dialog
-      isOpen={isOpen}
-      onOpenChange={(open) => !open && onClose()}
-      className="sm:max-w-3xl"
-    >
-      {isOpen && targetClass && targetSection && (
-        <SectionSubjectsForm
-          onClose={onClose}
-          targetClass={targetClass}
-          targetSection={targetSection}
-          allSubjects={allSubjects}
-          onSaveAssignments={onSaveAssignments}
-          onSubjectSplitChange={onSubjectSplitChange}
-        />
-      )}
     </Dialog>
   )
 }
@@ -2433,400 +1396,5 @@ export function ManageWingClassesDialog({
         />
       )}
     </Dialog>
-  )
-}
-
-// ==============================================================
-// 10. Assign Class Teacher Dialog
-// ==============================================================
-function AssignClassTeacherForm({
-  onClose,
-  targetClass,
-  targetSection,
-  teachers = [],
-  onAssignTeacher,
-  isPending = false,
-}) {
-  const [searchQuery, setSearchQuery] = useState("")
-
-  const effectiveAssignedId =
-    targetSection?.class_teacher_id || targetSection?.class_teacher?.id || null
-
-  const currentTeacher =
-    (effectiveAssignedId && teachers.find((t) => String(t.id) === String(effectiveAssignedId))) ||
-    targetSection?.class_teacher ||
-    null
-
-  // Ensure assigned teacher is included in teacher list even if missing from teachers array
-  const allTeachers = useMemo(() => {
-    if (currentTeacher && !teachers.some((t) => String(t.id) === String(currentTeacher.id))) {
-      return [currentTeacher, ...teachers]
-    }
-    return teachers
-  }, [teachers, currentTeacher])
-
-  const sortedAndFilteredTeachers = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase()
-    const list = q
-      ? allTeachers.filter(
-          (t) =>
-            t.name?.toLowerCase().includes(q) ||
-            t.email?.toLowerCase().includes(q) ||
-            t.roll_no?.toLowerCase().includes(q)
-        )
-      : [...allTeachers]
-
-    list.sort((a, b) => {
-      if (effectiveAssignedId) {
-        const aIsCurrent = String(a.id) === String(effectiveAssignedId)
-        const bIsCurrent = String(b.id) === String(effectiveAssignedId)
-        if (aIsCurrent && !bIsCurrent) return -1
-        if (!aIsCurrent && bIsCurrent) return 1
-      }
-      return (a.name || "").localeCompare(b.name || "")
-    })
-
-    return list
-  }, [allTeachers, searchQuery, effectiveAssignedId])
-
-  const handleSelect = (teacherId) => {
-    onAssignTeacher(targetSection.id, teacherId)
-  }
-
-  const handleUnassign = () => {
-    onAssignTeacher(targetSection.id, null)
-  }
-
-  return (
-    <>
-      <DialogHeader>
-        <div className="flex items-center gap-2">
-          <div className="size-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <GraduationCap className="size-4" />
-          </div>
-          <div>
-            <DialogTitle className="text-base font-bold">Assign Class Teacher</DialogTitle>
-            <DialogDescription className="text-xs">
-              {targetClass?.name} - {sectionDisplayName(targetSection?.name)}
-            </DialogDescription>
-          </div>
-        </div>
-      </DialogHeader>      <div className="space-y-3 py-1 w-full min-w-0">
-        {/* Search Input */}
-        <div className="relative w-full min-w-0">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
-          <Input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search staff by name, email, staff ID..."
-            className="h-10 text-sm rounded-xl pl-10 pr-9 bg-background w-full min-w-0"
-            autoFocus
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
-            >
-              <X className="size-4" />
-            </button>
-          )}
-        </div>
-
-        {/* Staff List */}
-        <div className="space-y-1.5 max-h-[320px] overflow-y-auto scrollbar-thin pr-1 w-full min-w-0">
-          {teachers.length === 0 ? (
-            <div className="text-center py-8 text-xs text-muted-foreground">
-              No staff members found in this school.
-            </div>
-          ) : sortedAndFilteredTeachers.length === 0 ? (
-            <div className="text-center py-8 text-xs text-muted-foreground">
-              No staff members matching &quot;{searchQuery}&quot;
-            </div>
-          ) : (
-            sortedAndFilteredTeachers.map((t) => {
-              const isAssigned = Boolean(effectiveAssignedId && String(t.id) === String(effectiveAssignedId))
-
-              return (
-                <div
-                  key={t.id}
-                  onClick={() => !isAssigned && handleSelect(t.id)}
-                  className={`p-2.5 rounded-xl border transition-all flex items-center justify-between gap-3 w-full min-w-0 ${
-                    isAssigned
-                      ? "border-emerald-500/40 bg-emerald-500/10 cursor-default"
-                      : "border-border/70 bg-card hover:bg-accent/60 hover:border-primary/40 cursor-pointer"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    <div
-                      className={`size-8 rounded-full font-bold text-xs flex items-center justify-center shrink-0 ${
-                        isAssigned
-                          ? "bg-emerald-500 text-white"
-                          : "bg-primary/10 text-primary"
-                      }`}
-                    >
-                      {t.name ? t.name.charAt(0).toUpperCase() : "T"}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-xs font-semibold text-foreground truncate flex items-center gap-1.5">
-                        <span className="truncate">{t.name}</span>
-                        {isAssigned && (
-                          <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 shrink-0">
-                            Current
-                          </span>
-                        )}
-                      </div>
-                      <div
-                        className="text-[11px] text-muted-foreground truncate"
-                        title={`${t.email || "No email"}${t.roll_no ? ` • ${t.roll_no}` : ""}`}
-                      >
-                        {t.email || "No email"}
-                        {t.roll_no ? ` • ${t.roll_no}` : ""}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="shrink-0">
-                    {isAssigned ? (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          handleUnassign()
-                        }}
-                        disabled={isPending}
-                        className="h-7 text-xs text-destructive hover:bg-destructive/10 cursor-pointer"
-                      >
-                        Unassign
-                      </Button>
-                    ) : (
-                      <Button
-                        type="button"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          handleSelect(t.id)
-                        }}
-                        disabled={isPending}
-                        className="h-7 text-xs font-semibold cursor-pointer"
-                      >
-                        Assign
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              )
-            })
-          )}
-        </div>
-      </div>
-
-      <DialogFooter className="pt-2 w-full flex items-center justify-end">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onClose}
-          className="h-10 px-5 text-sm font-medium rounded-xl cursor-pointer"
-        >
-          Close
-        </Button>
-      </DialogFooter>
-    </>
-  )
-}
-
-export function AssignClassTeacherDialog({
-  isOpen,
-  onClose,
-  targetClass,
-  targetSection,
-  teachers = [],
-  onAssignTeacher,
-  isPending = false,
-}) {
-  return (
-    <Dialog
-      isOpen={isOpen}
-      onOpenChange={(open) => !open && onClose()}
-      className="sm:max-w-lg"
-    >
-      {isOpen && targetSection && (
-        <AssignClassTeacherForm
-          onClose={onClose}
-          targetClass={targetClass}
-          targetSection={targetSection}
-          teachers={teachers}
-          onAssignTeacher={onAssignTeacher}
-          isPending={isPending}
-        />
-      )}
-    </Dialog>
-  )
-}
-
-// ==============================================================
-// 10. Unify Subjects Dialog (When toggling Same for all sections to ON)
-// ==============================================================
-export function UnifySubjectsDialog({
-  isOpen,
-  onClose,
-  targetClass,
-  onConfirmUnify,
-  isPending = false,
-}) {
-  const sections = useMemo(() => {
-    return targetClass?.sections || []
-  }, [targetClass])
-
-  const [preferredSectionId, setSelectedSectionId] = useState("")
-  const selectedSectionId = sections.some((section) => section.id === preferredSectionId)
-    ? preferredSectionId : sections[0]?.id ?? ""
-  const [strategy, setStrategy] = useState("use_section")
-
-  if (!isOpen || !targetClass) return null
-
-  const selectedSection = sections.find((s) => s.id === selectedSectionId) || sections[0]
-
-  const handleConfirm = () => {
-    onConfirmUnify({
-      classId: targetClass.id,
-      sameForAllSections: true,
-      sourceSectionId: strategy === "use_section" ? selectedSection?.id : null,
-      mergeAll: strategy === "merge",
-    })
-  }
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in-0 duration-200"
-        onClick={onClose}
-      />
-
-      {/* Modal Card */}
-      <div className="relative w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl z-10 flex flex-col p-6 animate-in fade-in-0 zoom-in-95 duration-200 space-y-4">
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors cursor-pointer"
-        >
-          <X className="size-4" />
-          <span className="sr-only">Close</span>
-        </button>
-
-        <div className="flex items-start gap-3">
-          <div className="size-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0">
-            <Combine className="size-5" />
-          </div>
-          <div>
-            <h3 className="text-base font-bold text-foreground">
-              Unify Subjects for {targetClass.name}
-            </h3>
-            <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-              Choose which subjects and Parallel settings to apply to every section.
-            </p>
-          </div>
-        </div>
-
-        <div className="space-y-2.5 pt-1">
-          {/* Option 1: Use Section's subjects */}
-          <div
-            onClick={() => setStrategy("use_section")}
-            className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
-              strategy === "use_section"
-                ? "border-primary bg-primary/5 ring-1 ring-primary/20"
-                : "border-border bg-muted/20 hover:bg-muted/40"
-            }`}
-          >
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-bold text-foreground flex items-center gap-2 cursor-pointer">
-                <input
-                  type="radio"
-                  name="unifyStrategy"
-                  checked={strategy === "use_section"}
-                  onChange={() => setStrategy("use_section")}
-                  className="size-3.5 accent-primary cursor-pointer"
-                />
-                <span>Use Section&apos;s Subjects</span>
-              </label>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
-                Recommended
-              </span>
-            </div>
-            <p className="text-[11px] text-muted-foreground pl-5.5 leading-relaxed">
-              Applies the selected section&apos;s subjects and Parallel settings.
-            </p>
-
-            {strategy === "use_section" && sections.length > 1 && (
-              <div className="mt-2.5 pl-5.5 space-y-1">
-                <label className="text-[11px] font-semibold text-foreground block">
-                  Select base section:
-                </label>
-                <select
-                  value={selectedSectionId}
-                  onChange={(e) => setSelectedSectionId(e.target.value)}
-                  className="w-full h-8 text-xs rounded-lg border border-border bg-background px-2 font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
-                >
-                  {sections.map((sec) => (
-                    <option key={sec.id} value={sec.id}>
-                      {sectionDisplayName(sec.name)} ({sec.subjects?.length || 0} subjects, {sec.parallel_subject_ids?.length || 0} Parallel)
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-          </div>
-
-          {/* Option 2: Merge all unique subjects */}
-          <div
-            onClick={() => setStrategy("merge")}
-            className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
-              strategy === "merge"
-                ? "border-primary bg-primary/5 ring-1 ring-primary/20"
-                : "border-border bg-muted/20 hover:bg-muted/40"
-            }`}
-          >
-            <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-bold text-foreground flex items-center gap-2 cursor-pointer">
-                <input
-                  type="radio"
-                  name="unifyStrategy"
-                  checked={strategy === "merge"}
-                  onChange={() => setStrategy("merge")}
-                  className="size-3.5 accent-primary cursor-pointer"
-                />
-                <span>Merge All Unique Subjects</span>
-              </label>
-            </div>
-            <p className="text-[11px] text-muted-foreground pl-5.5 leading-relaxed">
-              Combines subjects from every section and enables Parallel wherever it was enabled in any section.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-border/80">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onClose}
-            disabled={isPending}
-            className="h-9 px-4 text-xs font-medium rounded-xl cursor-pointer"
-          >
-            Cancel (Keep Separate)
-          </Button>
-          <Button
-            type="button"
-            onClick={handleConfirm}
-            disabled={isPending}
-            className="h-9 px-5 text-xs font-semibold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm cursor-pointer"
-          >
-            {isPending ? "Unifying..." : "Unify Subjects"}
-          </Button>
-        </div>
-      </div>
-    </div>
   )
 }

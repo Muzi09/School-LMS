@@ -1,6 +1,7 @@
 import apiClient from "./client"
 
 export const schoolConfigService = {
+  saveSubjectDraft: (classId, draft) => apiClient.put(`/school/classes/${classId}/subject-draft`, draft),
   reorderStructure: ({ wing, schoolClass, ids }) => {
     let path = "/school/wings/reorder"
     if (wing) path = `/school/wings/${wing.id}/classes/reorder`

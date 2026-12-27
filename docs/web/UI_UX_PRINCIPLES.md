@@ -4,6 +4,10 @@ Applies to new and changed desktop, tablet and phone-browser experiences, includ
 
 Start with the user's role, their task, what they need to see, and what a mistake would cost. For a principal looking for a free teacher, the current period, wing, class and availability matter more than configuration metadata.
 
+## Size components to their content
+
+Treat maximum width as a limit. Choose the smallest comfortable width that keeps related information together, allows readable labels and leaves room for interaction. In a dialog, use the saved configuration to size the layout when it opens. Keep that width stable during typing, filtering and unsaved edits. Let controls wrap and columns stack when space becomes limited.
+
 ## Decision order
 
 When goals compete, settle them in this order.

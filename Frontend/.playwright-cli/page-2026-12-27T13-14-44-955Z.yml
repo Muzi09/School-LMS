@@ -1,0 +1,58 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]: Sample school · Teacher, room and subject changes stay in this tab
+    - button "Switch theme" [ref=e4]
+    - button "Reset sample" [ref=e5]
+  - generic [ref=e6]:
+    - generic [ref=e7]:
+      - banner [ref=e8]:
+        - heading "Manage Staff" [level=1] [ref=e10]
+        - generic [ref=e11]:
+          - button "Refresh" [ref=e12]
+          - button "Create Staff" [ref=e13]
+          - button "Bulk Import" [ref=e14] [cursor=pointer]
+      - generic [ref=e16]:
+        - generic [ref=e18]:
+          - generic [ref=e19]:
+            - textbox "Search records..." [ref=e21]
+            - button "All Status" [ref=e26] [cursor=pointer]
+          - generic [ref=e32]:
+            - button "default" [ref=e34]
+            - button "Columns" [ref=e37]
+        - table [ref=e40]:
+          - rowgroup [ref=e41]:
+            - row [ref=e42]:
+              - columnheader "Staff Member" [ref=e43]
+              - columnheader "Staff ID" [ref=e58]
+              - columnheader "Classification" [ref=e73]
+              - columnheader "Assigned Wings" [ref=e84]
+              - columnheader "Account Status" [ref=e95]
+              - columnheader "Created By" [ref=e110]
+              - columnheader "Login Mobile" [ref=e125]
+              - columnheader "Actions" [ref=e140]
+          - rowgroup [ref=e143]:
+            - row [ref=e144]:
+              - cell [ref=e145]:
+                - paragraph [ref=e151]: No records found
+        - generic [ref=e152]:
+          - generic [ref=e153]: 0 results
+          - generic [ref=e154]:
+            - generic [ref=e155]:
+              - generic [ref=e156]: "Rows per page:"
+              - combobox [ref=e157] [cursor=pointer]:
+                - option "5"
+                - option "10" [selected]
+                - option "20"
+                - option "50"
+                - option "100"
+            - generic [ref=e158]:
+              - generic [ref=e159]:
+                - text: Page
+                - strong [ref=e160]: "1"
+                - text: of
+                - strong [ref=e161]: "1"
+              - button [ref=e162]
+              - button [ref=e163]
+              - button [ref=e164]
+              - button [ref=e165]
+    - region "Notifications alt+T"

@@ -1,0 +1,547 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - text: Sample school · Fictional timetable
+    - button "Switch theme" [ref=e5]
+  - region "School timetable dashboard" [ref=e6]:
+    - generic [ref=e7]:
+      - generic [ref=e8]:
+        - heading "Live timetable" [level=2] [ref=e9]
+        - generic [ref=e10]:
+          - generic [ref=e11]: Preview
+          - generic [ref=e15]: Mon · 10:12 IST
+          - button "Return to live" [ref=e16] [cursor=pointer]: Live
+        - searchbox "Filter sections, lessons or teachers" [ref=e17]
+        - group "Layout" [ref=e18]:
+          - button "Card View" [pressed] [ref=e19] [cursor=pointer]: Card
+          - button "Wing View" [ref=e20] [cursor=pointer]: Wing
+        - button "Full screen" [ref=e21] [cursor=pointer]
+      - generic [ref=e22]:
+        - group "Weekday" [ref=e23]:
+          - button "Mon" [pressed] [ref=e24] [cursor=pointer]
+          - button "Tue" [ref=e25] [cursor=pointer]
+          - button "Wed" [ref=e26] [cursor=pointer]
+          - button "Thu" [ref=e27] [cursor=pointer]
+          - button "Fri" [ref=e28] [cursor=pointer]
+          - button "Sat" [ref=e29] [cursor=pointer]
+        - button "Arrange cards" [ref=e30] [cursor=pointer]
+        - generic [ref=e31]:
+          - button "Zoom out" [disabled] [ref=e32] [cursor=pointer]
+          - button "100%" [ref=e34] [cursor=pointer]
+          - button "Zoom in" [ref=e35] [cursor=pointer]
+    - generic [ref=e37]:
+      - article [ref=e38]:
+        - generic [ref=e39]:
+          - generic [ref=e40]:
+            - button "Early years6 sections" [expanded] [ref=e41] [cursor=pointer]
+            - button "Hide Early years" [ref=e43] [cursor=pointer]
+          - group "Early years" [ref=e44]:
+            - button "P1 · 08:00–08:40" [ref=e45] [cursor=pointer]:
+              - time: 08:00
+              - generic [ref=e46]: P1
+              - generic [ref=e47]: 40m
+            - button "P2 · 08:40–09:20" [ref=e48] [cursor=pointer]:
+              - time: 08:40
+              - generic [ref=e49]: P2
+              - generic [ref=e50]: 40m
+            - button "P3 · 09:20–10:00" [ref=e51] [cursor=pointer]:
+              - time: 09:20
+              - generic [ref=e52]: P3
+              - generic [ref=e53]: 40m
+            - button "P4 · 10:00–10:40" [pressed] [ref=e54] [cursor=pointer]:
+              - time: 10:00
+              - generic [ref=e55]: P4
+              - generic [ref=e56]: 40m
+            - button "Break · 10:40–11:20" [ref=e58] [cursor=pointer]:
+              - time: 10:40
+              - generic [ref=e59]: Break
+              - generic [ref=e60]: 40m
+            - button "P5 · 11:20–12:00" [ref=e61] [cursor=pointer]:
+              - time: 11:20
+              - generic [ref=e62]: P5
+              - generic [ref=e63]: 40m
+            - button "P6 · 12:00–12:40" [ref=e64] [cursor=pointer]:
+              - time: 12:00
+              - generic [ref=e65]: P6
+              - generic [ref=e66]: 40m
+            - button "P7 · 12:40–13:20" [ref=e67] [cursor=pointer]:
+              - time: 12:40
+              - generic [ref=e68]: P7
+              - generic [ref=e69]: 40m
+            - button "P8 · 13:20–14:00" [ref=e70] [cursor=pointer]:
+              - time: 13:20
+              - generic [ref=e71]: P8
+              - generic [ref=e72]: 40m
+            - button "P9 · 14:00–14:40" [ref=e73] [cursor=pointer]:
+              - time: 14:00
+              - generic [ref=e74]: P9
+              - generic [ref=e75]: 40m
+              - time: 14:40
+        - generic [ref=e76]:
+          - generic [ref=e77]:
+            - generic "Pre-primary" [ref=e78]:
+              - strong [ref=e79]: Class Nursery A
+              - generic [ref=e80]: Hindi
+              - generic [ref=e81]: Rahul Sharma
+              - generic [ref=e82]:
+                - generic [ref=e83]: Room
+                - text: "101"
+            - generic "Pre-primary" [ref=e84]:
+              - strong [ref=e85]: Class Nursery B
+              - generic [ref=e86]: Music
+              - generic [ref=e87]: Amrita Kumar
+              - generic [ref=e88]:
+                - generic [ref=e89]: Room
+                - text: "102"
+          - generic [ref=e90]:
+            - generic "Pre-primary" [ref=e91]:
+              - strong [ref=e92]: Class LKG A
+              - generic [ref=e93]: Social Studies
+              - generic [ref=e94]: Arjun Malhotra
+              - generic [ref=e95]:
+                - generic [ref=e96]: Room
+                - text: "103"
+            - generic "Pre-primary" [ref=e97]:
+              - strong [ref=e98]: Class LKG B
+              - generic [ref=e99]: Computer Science
+              - generic [ref=e100]: Priyanka Singh
+              - generic [ref=e101]:
+                - generic [ref=e102]: Room
+                - text: "104"
+          - generic [ref=e103]:
+            - generic "Pre-primary" [ref=e104]:
+              - strong [ref=e105]: Class UKG A
+              - generic [ref=e106]: Biology
+              - generic [ref=e107]: Neha Bansal
+              - generic [ref=e108]:
+                - generic [ref=e109]: Room
+                - text: "105"
+            - generic "Pre-primary" [ref=e110]:
+              - strong [ref=e111]: Class UKG B
+              - generic [ref=e112]: History
+              - generic [ref=e113]: Sanjay Kapoor
+              - generic [ref=e114]:
+                - generic [ref=e115]: Room
+                - text: "106"
+        - group "Available teachers" [ref=e116]:
+          - generic [ref=e117]:
+            - strong [ref=e118]: Free · Pre-primary · 5
+            - generic [ref=e119]:
+              - button "Aditi Das" [ref=e120] [cursor=pointer]
+              - button "· Meera Kapoor" [ref=e121] [cursor=pointer]
+              - button "· Ankita Arora" [ref=e122] [cursor=pointer]
+              - button "· Rahul Malhotra" [ref=e123] [cursor=pointer]
+              - button "· Sanjay Mehta" [ref=e124] [cursor=pointer]
+      - article [ref=e125]:
+        - generic [ref=e126]:
+          - generic [ref=e127]:
+            - button "Regular32 sections" [expanded] [ref=e128] [cursor=pointer]
+            - button "Hide Regular" [ref=e130] [cursor=pointer]
+          - group "Regular" [ref=e131]:
+            - button "P1 · 08:15–08:55" [ref=e132] [cursor=pointer]:
+              - time: 08:15
+              - generic [ref=e133]: P1
+              - generic [ref=e134]: 40m
+            - button "P2 · 08:55–09:35" [ref=e135] [cursor=pointer]:
+              - time: 08:55
+              - generic [ref=e136]: P2
+              - generic [ref=e137]: 40m
+            - button "P3 · 09:35–10:15" [pressed] [ref=e138] [cursor=pointer]:
+              - time: 09:35
+              - generic [ref=e139]: P3
+              - generic [ref=e140]: 40m
+            - button "P4 · 10:15–10:55" [ref=e142] [cursor=pointer]:
+              - time: 10:15
+              - generic [ref=e143]: P4
+              - generic [ref=e144]: 40m
+            - button "Break · 10:55–11:35" [ref=e145] [cursor=pointer]:
+              - time: 10:55
+              - generic [ref=e146]: Break
+              - generic [ref=e147]: 40m
+            - button "P5 · 11:35–12:15" [ref=e148] [cursor=pointer]:
+              - time: 11:35
+              - generic [ref=e149]: P5
+              - generic [ref=e150]: 40m
+            - button "P6 · 12:15–12:55" [ref=e151] [cursor=pointer]:
+              - time: 12:15
+              - generic [ref=e152]: P6
+              - generic [ref=e153]: 40m
+            - button "P7 · 12:55–13:35" [ref=e154] [cursor=pointer]:
+              - time: 12:55
+              - generic [ref=e155]: P7
+              - generic [ref=e156]: 40m
+            - button "P8 · 13:35–14:15" [ref=e157] [cursor=pointer]:
+              - time: 13:35
+              - generic [ref=e158]: P8
+              - generic [ref=e159]: 40m
+            - button "P9 · 14:15–14:55" [ref=e160] [cursor=pointer]:
+              - time: 14:15
+              - generic [ref=e161]: P9
+              - generic [ref=e162]: 40m
+              - time: 14:55
+        - generic [ref=e163]:
+          - generic [ref=e164]:
+            - generic "Primary" [ref=e165]:
+              - strong [ref=e166]: 1A
+              - generic [ref=e167]: History
+              - generic [ref=e168]: Sana Khanna
+              - generic [ref=e169]:
+                - generic [ref=e170]: Room
+                - text: "107"
+            - generic "Primary" [ref=e171]:
+              - strong [ref=e172]: 1B
+              - generic [ref=e173]: Mathematics
+              - generic [ref=e174]: Nikhil Mehta
+              - generic [ref=e175]:
+                - generic [ref=e176]: Room
+                - text: "108"
+            - generic "Primary" [ref=e177]:
+              - strong [ref=e178]: 1C
+              - generic [ref=e179]: English
+              - generic [ref=e180]: Meera Gupta
+              - generic [ref=e181]:
+                - generic [ref=e182]: Room
+                - text: "109"
+          - generic [ref=e183]:
+            - generic "Primary" [ref=e184]:
+              - strong [ref=e185]: 2A
+              - generic [ref=e186]: Physics
+              - generic [ref=e187]: Ananya Jain
+              - generic [ref=e188]:
+                - generic [ref=e189]: Room
+                - text: "110"
+            - generic "Primary" [ref=e190]:
+              - strong [ref=e191]: 2B
+              - generic [ref=e192]: Chemistry
+              - generic [ref=e193]: Rohan Arora
+              - generic [ref=e194]:
+                - generic [ref=e195]: Room
+                - text: "111"
+            - generic "Primary" [ref=e196]:
+              - strong [ref=e197]: 2C
+              - generic [ref=e198]: Hindi
+              - generic [ref=e199]: Ananya Krishnamurthy Subramanian
+              - generic [ref=e200]:
+                - generic [ref=e201]: Room
+                - text: "112"
+          - generic [ref=e202]:
+            - generic "Primary" [ref=e203]:
+              - strong [ref=e204]: 3A
+              - generic [ref=e205]: Music
+              - generic [ref=e206]: Manish Das
+              - generic [ref=e207]:
+                - generic [ref=e208]: Room
+                - text: "113"
+            - generic "Primary" [ref=e209]:
+              - strong [ref=e210]: 3B
+              - generic [ref=e211]: Social Studies
+              - generic [ref=e212]: Ankita Sharma
+              - generic [ref=e213]:
+                - generic [ref=e214]: Room
+                - text: "114"
+            - generic "Primary" [ref=e215]:
+              - strong [ref=e216]: 3C
+              - generic [ref=e217]: Unassigned
+          - generic [ref=e218]:
+            - generic "Primary" [ref=e219]:
+              - strong [ref=e220]: 4A
+              - generic [ref=e221]: Biology
+              - generic [ref=e222]: Pooja Malhotra
+              - generic [ref=e223]:
+                - generic [ref=e224]: Room
+                - text: "116"
+            - generic "Primary" [ref=e225]:
+              - strong [ref=e226]: 4B
+              - generic [ref=e227]: History
+              - generic [ref=e228]: Aarav Kumar
+              - generic [ref=e229]:
+                - generic [ref=e230]: Room
+                - text: "117"
+            - generic "Primary" [ref=e231]:
+              - strong [ref=e232]: 4C
+              - generic [ref=e233]: Mathematics
+              - generic [ref=e234]: Aditi Bansal
+              - generic [ref=e235]:
+                - generic [ref=e236]: Room
+                - text: "118"
+          - generic [ref=e237]:
+            - generic "Primary" [ref=e238]:
+              - strong [ref=e239]: 5A
+              - generic [ref=e240]: English
+              - generic [ref=e241]: Rahul Kapoor
+              - generic [ref=e242]:
+                - generic [ref=e243]: Room
+                - text: "119"
+            - generic "Primary" [ref=e244]:
+              - strong [ref=e245]: 5B
+              - generic [ref=e246]: Physics
+              - generic [ref=e247]: Amrita Khanna
+              - generic [ref=e248]:
+                - generic [ref=e249]: Room
+                - text: "120"
+            - generic "Primary" [ref=e250]:
+              - strong [ref=e251]: 5C
+              - generic [ref=e252]: Chemistry
+              - generic [ref=e253]: Arjun Mehta
+              - generic [ref=e254]:
+                - generic [ref=e255]: Room
+                - text: "121"
+          - generic [ref=e256]:
+            - generic "Middle" [ref=e257]:
+              - strong [ref=e258]: 6A
+              - generic [ref=e259]: Hindi
+              - generic [ref=e260]: Priyanka Gupta
+              - generic [ref=e261]:
+                - generic [ref=e262]: Room
+                - text: "122"
+            - generic "Middle" [ref=e263]:
+              - strong [ref=e264]: 6B
+              - generic [ref=e265]: Music
+              - generic [ref=e266]: Neha Jain
+              - generic [ref=e267]:
+                - generic [ref=e268]: Room
+                - text: "123"
+            - generic "Middle" [ref=e269]:
+              - strong [ref=e270]: 6C
+              - generic [ref=e271]: Social Studies
+              - generic [ref=e272]: Sanjay Arora
+              - generic [ref=e273]:
+                - generic [ref=e274]: Room
+                - text: "124"
+            - generic "Middle" [ref=e275]:
+              - strong [ref=e276]: 6D
+              - generic [ref=e277]: Computer Science
+              - generic [ref=e278]: Sana Joshi
+              - generic [ref=e279]:
+                - generic [ref=e280]: Room
+                - text: "125"
+            - generic "Middle" [ref=e281]:
+              - strong [ref=e282]: 6E
+              - generic [ref=e283]: Biology
+              - generic [ref=e284]: Nikhil Das
+              - generic [ref=e285]:
+                - generic [ref=e286]: Room
+                - text: "126"
+          - generic [ref=e287]:
+            - generic "Middle" [ref=e288]:
+              - strong [ref=e289]: 7A
+              - generic [ref=e290]: History
+              - generic [ref=e291]: Meera Sharma
+              - generic [ref=e292]:
+                - generic [ref=e293]: Room
+                - text: "127"
+            - generic "Middle" [ref=e294]:
+              - strong [ref=e295]: 7B
+              - generic [ref=e296]: Mathematics
+              - generic [ref=e297]: Ananya Kumar
+              - generic [ref=e298]:
+                - generic [ref=e299]: Room
+                - text: "128"
+            - generic "Middle" [ref=e300]:
+              - strong [ref=e301]: 7C
+              - generic [ref=e302]: English
+              - generic [ref=e303]: Rohan Malhotra
+              - generic [ref=e304]:
+                - generic [ref=e305]: Room
+                - text: "129"
+          - generic [ref=e306]:
+            - generic "Middle" [ref=e307]:
+              - strong [ref=e308]: 8A
+              - generic [ref=e309]: Physics
+              - generic [ref=e310]: Deepika Singh
+              - generic [ref=e311]:
+                - generic [ref=e312]: Room
+                - text: "130"
+            - generic "Middle" [ref=e313]:
+              - strong [ref=e314]: 8B
+              - generic [ref=e315]: Chemistry
+              - generic [ref=e316]: Manish Bansal
+              - generic [ref=e317]:
+                - generic [ref=e318]: Room
+                - text: "131"
+            - generic "Middle" [ref=e319]:
+              - strong [ref=e320]: 8C
+              - generic [ref=e321]: Hindi
+              - generic [ref=e322]: Ankita Kapoor
+              - generic [ref=e323]:
+                - generic [ref=e324]: Room
+                - text: "132"
+          - generic [ref=e325]:
+            - generic "Secondary" [ref=e326]:
+              - strong [ref=e327]: 9A
+              - generic [ref=e328]: Music
+              - generic [ref=e329]: Aarav Khanna
+              - generic [ref=e330]:
+                - generic [ref=e331]: Room
+                - text: "133"
+            - generic "Secondary" [ref=e332]:
+              - strong [ref=e333]: 9B
+              - generic [ref=e334]: Social Studies
+              - generic [ref=e335]: Pooja Mehta
+              - generic [ref=e336]:
+                - generic [ref=e337]: Room
+                - text: "134"
+            - generic "Secondary" [ref=e338]:
+              - strong [ref=e339]: 9C
+              - generic [ref=e340]: Computer Science
+              - generic [ref=e341]: Akash Gupta
+              - generic [ref=e342]:
+                - generic [ref=e343]: Room
+                - text: "135"
+          - generic [ref=e344]:
+            - generic "Secondary" [ref=e345]:
+              - strong [ref=e346]: 10A
+              - generic [ref=e347]: Biology
+              - generic [ref=e348]: Aditi Jain
+              - generic [ref=e349]:
+                - generic [ref=e350]: Room
+                - text: "136"
+            - generic "Secondary" [ref=e351]:
+              - strong [ref=e352]: 10B
+              - generic [ref=e353]: History
+              - generic [ref=e354]: Rahul Arora
+              - generic [ref=e355]:
+                - generic [ref=e356]: Room
+                - text: "137"
+            - generic "Secondary" [ref=e357]:
+              - strong [ref=e358]: 10C
+              - generic [ref=e359]: Mathematics
+              - generic [ref=e360]: Amrita Joshi
+              - generic [ref=e361]:
+                - generic [ref=e362]: Room
+                - text: "138"
+        - group "Available teachers" [ref=e363]:
+          - generic [ref=e364]:
+            - strong [ref=e365]: Free · Primary · 4
+            - generic [ref=e366]:
+              - button "Ananya Khanna" [ref=e367] [cursor=pointer]
+              - button "· Aarav Joshi" [ref=e368] [cursor=pointer]
+              - button "· Amrita Singh" [ref=e369] [cursor=pointer]
+              - button "· Sana Gupta" [ref=e370] [cursor=pointer]
+          - generic [ref=e371]:
+            - strong [ref=e372]: Free · Middle · 5
+            - generic [ref=e373]:
+              - button "Akash Singh" [ref=e374] [cursor=pointer]
+              - button "· Rohan Mehta" [ref=e375] [cursor=pointer]
+              - button "· Pooja Das" [ref=e376] [cursor=pointer]
+              - button "· Arjun Bansal" [ref=e377] [cursor=pointer]
+              - button "· Nikhil Jain" [ref=e378] [cursor=pointer]
+          - generic [ref=e379]:
+            - strong [ref=e380]: Free · Secondary · 4
+            - generic [ref=e381]:
+              - button "Deepika Gupta" [ref=e382] [cursor=pointer]
+              - button "· Akash Sharma" [ref=e383] [cursor=pointer]
+              - button "· Priyanka Kapoor" [ref=e384] [cursor=pointer]
+              - button "· Meera Arora" [ref=e385] [cursor=pointer]
+          - generic [ref=e386]:
+            - strong [ref=e387]: Shared · 10
+            - generic [ref=e388]:
+              - button "Rohan Das" [ref=e389] [cursor=pointer]
+              - button "· Deepika Sharma" [ref=e390] [cursor=pointer]
+              - button "· Manish Kumar" [ref=e391] [cursor=pointer]
+              - button "· Ankita Malhotra" [ref=e392] [cursor=pointer]
+              - button "· Aarav Singh" [ref=e393] [cursor=pointer]
+              - button "· Pooja Bansal" [ref=e394] [cursor=pointer]
+              - button "· Akash Kapoor" [ref=e395] [cursor=pointer]
+              - button "· Aditi Khanna" [ref=e396] [cursor=pointer]
+              - button "· Rahul Mehta" [ref=e397] [cursor=pointer]
+              - button "· Amrita Gupta" [ref=e398] [cursor=pointer]
+      - article [ref=e399]:
+        - generic [ref=e400]:
+          - generic [ref=e401]:
+            - button "Senior6 sections" [expanded] [ref=e402] [cursor=pointer]
+            - button "Hide Senior" [ref=e404] [cursor=pointer]
+          - group "Senior" [ref=e405]:
+            - button "P1 · 08:30–09:10" [ref=e406] [cursor=pointer]:
+              - time: 08:30
+              - generic [ref=e407]: P1
+              - generic [ref=e408]: 40m
+            - button "P2 · 09:10–09:50" [ref=e409] [cursor=pointer]:
+              - time: 09:10
+              - generic [ref=e410]: P2
+              - generic [ref=e411]: 40m
+            - button "P3 · 09:50–10:30" [pressed] [ref=e412] [cursor=pointer]:
+              - time: 09:50
+              - generic [ref=e413]: P3
+              - generic [ref=e414]: 40m
+            - button "P4 · 10:30–11:10" [ref=e416] [cursor=pointer]:
+              - time: 10:30
+              - generic [ref=e417]: P4
+              - generic [ref=e418]: 40m
+            - button "Break · 11:10–11:50" [ref=e419] [cursor=pointer]:
+              - time: 11:10
+              - generic [ref=e420]: Break
+              - generic [ref=e421]: 40m
+            - button "P5 · 11:50–12:30" [ref=e422] [cursor=pointer]:
+              - time: 11:50
+              - generic [ref=e423]: P5
+              - generic [ref=e424]: 40m
+            - button "P6 · 12:30–13:10" [ref=e425] [cursor=pointer]:
+              - time: 12:30
+              - generic [ref=e426]: P6
+              - generic [ref=e427]: 40m
+            - button "P7 · 13:10–13:50" [ref=e428] [cursor=pointer]:
+              - time: 13:10
+              - generic [ref=e429]: P7
+              - generic [ref=e430]: 40m
+            - button "P8 · 13:50–14:30" [ref=e431] [cursor=pointer]:
+              - time: 13:50
+              - generic [ref=e432]: P8
+              - generic [ref=e433]: 40m
+            - button "P9 · 14:30–15:10" [ref=e434] [cursor=pointer]:
+              - time: 14:30
+              - generic [ref=e435]: P9
+              - generic [ref=e436]: 40m
+              - time: 15:10
+        - generic [ref=e437]:
+          - generic [ref=e438]:
+            - generic "Senior secondary" [ref=e439]:
+              - strong [ref=e440]: 11A
+              - generic [ref=e441]: English
+              - generic [ref=e442]: Arjun Das
+              - generic [ref=e443]:
+                - generic [ref=e444]: Room
+                - text: "139"
+            - generic "Senior secondary" [ref=e445]:
+              - strong [ref=e446]: 11B
+              - generic [ref=e447]: Physics
+              - generic [ref=e448]: Priyanka Sharma
+              - generic [ref=e449]:
+                - generic [ref=e450]: Room
+                - text: "140"
+            - generic "Senior secondary" [ref=e451]:
+              - strong [ref=e452]: 11C
+              - generic [ref=e453]: Chemistry
+              - generic [ref=e454]: Neha Kumar
+              - generic [ref=e455]:
+                - generic [ref=e456]: Room
+                - text: "141"
+          - generic [ref=e457]:
+            - generic "Senior secondary" [ref=e458]:
+              - strong [ref=e459]: 12A
+              - generic [ref=e460]: Hindi
+              - generic [ref=e461]: Sanjay Malhotra
+              - generic [ref=e462]:
+                - generic [ref=e463]: Room
+                - text: "142"
+            - generic "Senior secondary" [ref=e464]:
+              - strong [ref=e465]: 12B
+              - generic [ref=e466]: Music
+              - generic [ref=e467]: Sana Singh
+              - generic [ref=e468]:
+                - generic [ref=e469]: Room
+                - text: "143"
+            - generic "Senior secondary" [ref=e470]:
+              - strong [ref=e471]: 12C
+              - generic [ref=e472]: Social Studies
+              - generic [ref=e473]: Nikhil Bansal
+              - generic [ref=e474]:
+                - generic [ref=e475]: Room
+                - text: "144"
+        - group "Available teachers" [ref=e476]:
+          - generic [ref=e477]:
+            - strong [ref=e478]: Free · Senior secondary · 4
+            - generic [ref=e479]:
+              - button "Manish Jain" [ref=e480] [cursor=pointer]
+              - button "· Aditi Kumar" [ref=e481] [cursor=pointer]
+              - button "· Neha Khanna" [ref=e482] [cursor=pointer]
+              - button "· Ananya Joshi" [ref=e483] [cursor=pointer]

@@ -68,11 +68,7 @@ export function AdminDashboard() {
   return (
     <div className="space-y-6">
       {/* Top Banner / Page Header */}
-      <PageHeader
-        icon={Building2}
-        iconClassName="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
-        title="Platform Overview"
-        description="Manage school tenancies, onboard new principals, and monitor platform health."
+      <PageHeader title="Platform Overview"
       />
 
       {/* Metric Cards Grid */}

@@ -439,7 +439,7 @@ export function Step4Subjects({
           </div>
         ) : (
           <div className="py-4 px-3 rounded-lg border border-dashed border-border/80 text-center text-muted-foreground/70 text-[11px] flex flex-col items-center justify-center gap-1 min-h-[58px]">
-            <span>No {category === "academic" ? "academic" : "non-academic"} subjects assigned</span>
+            <span>No {category === "academic" ? "academic" : "non-academic"} subjects added</span>
             <span className="text-[10px] text-muted-foreground/50">Drag subjects here or click + Add</span>
           </div>
         )}
@@ -452,7 +452,7 @@ export function Step4Subjects({
       {/* Header */}
       <div className="border-b border-border pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-foreground">Step 4: Subject Assignment</h2>
+          <h2 className="text-lg font-bold text-foreground">Step 4 · Add subjects</h2>
           <p className="text-xs sm:text-sm text-muted-foreground mt-1 leading-relaxed">
             Configure and categorize Academic and Non-Academic subjects for every grade level or individual section.
           </p>
@@ -785,7 +785,7 @@ export function Step4Subjects({
                     Unify Subjects for {unifyModalState.className}
                   </h3>
                   <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                    Sections currently have different subject assignments. Choose how you would like to synchronize them to a single shared configuration.
+                    These sections have different subjects. Choose how to combine them into one shared list.
                   </p>
                 </div>
               </div>

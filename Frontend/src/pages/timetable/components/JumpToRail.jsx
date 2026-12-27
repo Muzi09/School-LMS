@@ -1,6 +1,6 @@
 import { sectionDisplayName } from "@/lib/sectionNames"
 import { useState, useEffect, useRef } from "react"
-import { ArrowUp, Navigation } from "lucide-react"
+import { ArrowUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
@@ -9,15 +9,34 @@ export function JumpToRail({
   onJumpToClass = undefined,
   onJumpToSection = undefined,
   activeClassId = null,
+  onTop = undefined,
 }) {
   const [selectedId, setActiveId] = useState(activeClassId)
   const activeId = activeClassId ?? selectedId
   const [activeSectionId, setActiveSectionId] = useState(null)
   const [hoveredClass, setHoveredClass] = useState(null)
-  const [displayClass, setDisplayClass] = useState(null)
+  const displayClass = classes.find(cls=>cls.id===hoveredClass?.id)
 
   const hoverTimerRef = useRef(null)
   const leaveTimerRef = useRef(null)
+  const rail = useRef(null)
+  const strip = useRef(null)
+  const keyboardTrigger = useRef(null)
+  useEffect(()=>{
+    rail.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView?.({block:"nearest",inline:"nearest"})
+  },[activeId])
+
+  const openSections = (event,cls) => {
+    if (event.key !== "ArrowUp" || !cls.sections?.length) return
+    event.preventDefault()
+    clearTimeout(hoverTimerRef.current)
+    clearTimeout(leaveTimerRef.current)
+    keyboardTrigger.current = event.currentTarget
+
+    setHoveredClass(cls)
+    requestAnimationFrame(()=>strip.current?.querySelector("button")?.focus())
+  }
+
 
   // Clean up timers on unmount
   useEffect(() => {
@@ -60,7 +79,7 @@ export function JumpToRail({
     // Start 500ms (half a second) timer
     hoverTimerRef.current = setTimeout(() => {
       if (cls.sections && cls.sections.length > 0) {
-        setDisplayClass(cls)
+
         setHoveredClass(cls)
       } else {
         setHoveredClass(null)
@@ -78,7 +97,7 @@ export function JumpToRail({
     // Set grace period to allow cursor to move to section strip
     if (leaveTimerRef.current) clearTimeout(leaveTimerRef.current)
     leaveTimerRef.current = setTimeout(() => {
-      setHoveredClass(null)
+      if (!strip.current?.contains(document.activeElement)) setHoveredClass(null)
     }, 250)
   }
 
@@ -92,7 +111,7 @@ export function JumpToRail({
   const handleStripMouseLeave = () => {
     if (leaveTimerRef.current) clearTimeout(leaveTimerRef.current)
     leaveTimerRef.current = setTimeout(() => {
-      setHoveredClass(null)
+      if (!strip.current?.contains(document.activeElement)) setHoveredClass(null)
     }, 250)
   }
 
@@ -144,8 +163,14 @@ export function JumpToRail({
   }
 
   const handleJump = (cls) => {
+    if (activeId===cls.id && cls.sections?.length) {
+      clearTimeout(hoverTimerRef.current)
+      clearTimeout(leaveTimerRef.current)
+      setHoveredClass(cls)
+    }
     setActiveId(cls.id)
-    onJumpToClass?.(cls)
+    setActiveSectionId(null)
+    if (onJumpToClass) return onJumpToClass(cls)
 
     // Smooth scroll to the first section of this class or its container with sticky header offset
     const el =
@@ -155,9 +180,11 @@ export function JumpToRail({
   }
 
   const handleJumpToSection = (cls, section) => {
+    clearTimeout(hoverTimerRef.current)
     setActiveId(cls.id)
     setActiveSectionId(section.id)
-    onJumpToSection?.(cls, section)
+    setHoveredClass(null)
+    if (onJumpToSection) return onJumpToSection(cls, section)
 
     // Smooth scroll directly to that class's section with sticky header offset
     const el = document.getElementById(`class-section-${section.id}`)
@@ -165,6 +192,7 @@ export function JumpToRail({
   }
 
   const scrollToTop = () => {
+    if (onTop) return onTop()
     const scrollContainer = document.querySelector("main")
     if (scrollContainer && scrollContainer.scrollHeight > scrollContainer.clientHeight) {
       scrollContainer.scrollTo({ top: 0, behavior: "smooth" })
@@ -174,12 +202,23 @@ export function JumpToRail({
 
   if (!classes || classes.length === 0) return null
 
-  const isSectionStripOpen = Boolean(hoveredClass && displayClass?.sections?.length > 0)
+  const isSectionStripOpen = Boolean(displayClass?.sections?.length)
 
   return (
-    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 max-w-[95vw] sm:max-w-fit flex flex-col items-center">
+    <nav aria-label="Classes and sections" className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-max max-w-[95vw] flex flex-col items-center">
       {/* SECTION STRIP POPUP (Appears directly above Jump to rail when class is hovered > 500ms) */}
       <div
+        ref={strip}
+        inert={!isSectionStripOpen}
+        aria-hidden={!isSectionStripOpen}
+        onKeyDown={event=>{
+          if (event.key==="Escape" || event.key==="ArrowDown") {
+            event.preventDefault()
+            setHoveredClass(null)
+            keyboardTrigger.current?.focus()
+          }
+        }}
+        onBlur={event=>{if (!event.currentTarget.contains(event.relatedTarget)) setHoveredClass(null)}}
         onMouseEnter={handleStripMouseEnter}
         onMouseLeave={handleStripMouseLeave}
         className={cn(
@@ -195,9 +234,6 @@ export function JumpToRail({
       >
         <div className="flex items-center gap-1 px-1.5 text-muted-foreground font-semibold text-[10px] shrink-0 border-r border-border/60 mr-0.5">
           <span className="font-bold text-foreground">{displayClass?.name}</span>
-          <span className="text-[9px] text-muted-foreground/80 font-medium uppercase tracking-wider">
-            Sections
-          </span>
         </div>
 
         <div className="flex items-center gap-1 overflow-x-auto scrollbar-none py-0.5">
@@ -216,7 +252,7 @@ export function JumpToRail({
                     ? "bg-primary text-primary-foreground shadow-xs font-bold"
                     : "bg-muted/50 hover:bg-primary hover:text-primary-foreground text-foreground"
                 )}
-                title={`Jump to ${displayClass.name} · ${sectionDisplayName(sec.name)}`}
+                title={`${displayClass.name} · ${sectionDisplayName(sec.name)}`}
               >
                 {sectionDisplayName(sec.name)}
               </button>
@@ -226,13 +262,8 @@ export function JumpToRail({
       </div>
 
       {/* MAIN JUMP TO RAIL */}
-      <div className="flex items-center gap-1 p-1.5 bg-card/90 dark:bg-card/95 backdrop-blur-md border border-border/80 rounded-full shadow-lg text-xs overflow-x-auto scrollbar-none">
-        <div className="flex items-center gap-1 px-2 text-muted-foreground font-semibold uppercase tracking-wider text-[10px] shrink-0 border-r border-border/60 mr-1">
-          <Navigation className="size-3 text-primary" />
-          <span className="hidden sm:inline">Jump to</span>
-        </div>
-
-        <div className="flex items-center gap-1 overflow-x-auto scrollbar-none py-0.5">
+      <div className="flex max-w-full items-center gap-1 p-1.5 bg-card/90 dark:bg-card/95 backdrop-blur-md border border-border/80 rounded-full shadow-lg text-xs overflow-x-auto scrollbar-none">
+        <div ref={rail} className="flex min-w-0 items-center gap-1 overflow-x-auto scrollbar-none py-0.5">
           {classes.map((cls) => {
             const shortName = getShortName(cls.name)
             const isActive = activeId === cls.id
@@ -241,6 +272,11 @@ export function JumpToRail({
               <button
                 key={cls.id}
                 type="button"
+                aria-label={cls.name}
+                aria-pressed={isActive}
+                aria-keyshortcuts={cls.sections?.length ? "ArrowUp" : undefined}
+                title={cls.name}
+                onKeyDown={event=>openSections(event,cls)}
                 onClick={() => handleJump(cls)}
                 onMouseEnter={() => handleClassMouseEnter(cls)}
                 onMouseLeave={handleClassMouseLeave}
@@ -262,7 +298,7 @@ export function JumpToRail({
             type="button"
             variant="ghost"
             size="icon-xs"
-            onClick={scrollToTop}
+            onPress={scrollToTop}
             className="rounded-full text-muted-foreground hover:text-foreground"
             title="Scroll to top"
             aria-label="Scroll to top"
@@ -271,6 +307,6 @@ export function JumpToRail({
           </Button>
         </div>
       </div>
-    </div>
+    </nav>
   )
 }

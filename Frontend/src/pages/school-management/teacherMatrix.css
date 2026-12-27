@@ -1,0 +1,57 @@
+.teacherMatrix {
+  --cell-height: 29px;
+  --cell-font: 13px;
+  --axis: color-mix(in srgb, var(--primary) 5%, transparent);
+}
+.teacherMatrix :is(th, td) {
+  border-color: color-mix(in srgb, var(--border) 75%, transparent);
+  padding: 2px 5px;
+  font-size: var(--cell-font);
+}
+.teacherMatrix tbody th { padding-inline: 10px 5px; }
+.teacherMatrix tbody button {
+  height: auto;
+  min-height: var(--cell-height);
+  padding: 3px 5px;
+  font-size: var(--cell-font);
+  line-height: 1.35;
+}
+.teacherMatrix [data-subject-card] button > .truncate {
+  margin: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.teacherMatrix [data-subject-card] button[aria-expanded] {
+  border-color: transparent;
+  box-shadow: none;
+  gap: 2px;
+  padding-inline: 4px 1px;
+}
+.teacherMatrix [data-subject-card] { column-gap: 1px; }
+.teacherMatrix [data-subject-card] button[data-room] { padding-inline: 2px; }
+.teacherMatrix tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--muted) 58%, transparent);
+}
+.teacherMatrix tbody tr:nth-child(even) th {
+  background: color-mix(in srgb, var(--muted) 58%, var(--card));
+}
+.teacherMatrix col[data-axis], .teacherMatrix tbody tr:is(:hover,:focus-within) {
+  background: var(--axis);
+}
+.teacherMatrix thead th[data-axis], .teacherMatrix tbody tr:is(:hover,:focus-within) th,
+.teacherMatrix thead th[data-selected="true"] {
+  background: color-mix(in srgb, var(--primary) 11%, var(--card));
+  color: var(--primary);
+}
+.teacherMatrix td[data-selected="true"] {
+  background: color-mix(in srgb, var(--primary) 14%, var(--card));
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.teacherMatrix td:has(button:focus-visible, button[aria-expanded="true"]) {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+@media (hover:hover) {
+  .teacherMatrix [data-subject-card] button[aria-expanded] > div:last-child { display:none; }
+  .teacherMatrix [draggable="true"] button { cursor: grab; }
+}

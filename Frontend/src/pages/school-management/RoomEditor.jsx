@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { offerUndo } from "./schoolUndo"
 import apiClient from "@/api/client"
 
 export function RoomEditor({ section, subject, classLabel, allocated = true, onClose }) {
@@ -16,8 +17,12 @@ export function RoomEditor({ section, subject, classLabel, allocated = true, onC
       `/school/sections/${section.id}${subject ? "/subjects/" + subject.id : ""}/room`,
       { room_number: room.trim() || null },
     ),
-    onSuccess: async () => {
-      await Promise.all(["schoolConfig", "timetable"].map(key => cache.invalidateQueries({ queryKey: [key] })))
+    onSuccess: async (_, room) => {
+      const refresh = () => Promise.all(["schoolConfig", "timetable"].map(key => cache.invalidateQueries({ queryKey: [key] })))
+      await refresh()
+      if (!review && (current || null) !== (room.trim() || null)) offerUndo("Room updated", {
+        sectionId:section.id, subjectId:subject?.id, room:true, before:current, after:room.trim() || null,
+      }, refresh)
       onClose()
     },
   })

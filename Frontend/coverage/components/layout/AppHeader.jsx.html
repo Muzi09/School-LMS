@@ -34,16 +34,16 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">73.33% </span>
+                <span class="strong">75.67% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>22/30</span>
+                <span class='fraction'>28/37</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">53.84% </span>
+                <span class="strong">50% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>14/26</span>
+                <span class='fraction'>19/38</span>
             </div>
         
             
@@ -57,7 +57,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>18/18</span>
+                <span class='fraction'>20/20</span>
             </div>
         
             
@@ -138,7 +138,8 @@
 <a name='L62'></a><a href='#L62'>62</a>
 <a name='L63'></a><a href='#L63'>63</a>
 <a name='L64'></a><a href='#L64'>64</a>
-<a name='L65'></a><a href='#L65'>65</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -186,6 +187,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -197,7 +199,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -217,13 +219,13 @@ import { Button } from "@/components/ui/button"
 import { useTheme } from "@/context/themeState"
 import { getRouteMeta } from "@/constants/nav-items"
 &nbsp;
-export function AppHeader() {
+export function AppHeader({ <span class="branch-1 cbranch-no" title="branch not covered" >children = null, <span class="branch-1 cbranch-no" title="branch not covered" >a</span>ctions = null }) {</span>
   const location = useLocation()
   const { resolvedTheme, toggleTheme } = useTheme()
   const currentRouteInfo = getRouteMeta(location.pathname)<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span>
 &nbsp;
   return (
-    &lt;header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-border bg-background/80 px-4 backdrop-blur-md transition-[width,height] ease-linear"&gt;
+    &lt;header className={`sticky top-0 z-30 flex ${<span class="branch-0 cbranch-no" title="branch not covered" >children ? "min-h-[46px] flex-wrap gap-x-3 py-1" : "h-14"}</span> shrink-0 items-center justify-between border-b border-border bg-background/80 px-4 backdrop-blur-md transition-[width,height] ease-linear`}&gt;
       {/* Left Area: Sidebar Trigger &amp; Breadcrumb */}
       &lt;div className="flex items-center gap-3"&gt;
         &lt;SidebarTrigger className="-ml-1" /&gt;
@@ -247,8 +249,9 @@ export function AppHeader() {
         &lt;/Breadcrumb&gt;
       &lt;/div&gt;<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span>
 &nbsp;
-      {/* Right Area: Theme Toggle */}
-      &lt;div className="flex items-center gap-2 md:gap-3"&gt;
+      {children}
+      &lt;div className="ml-auto flex items-center gap-1"&gt;
+        {actions}
         &lt;Button
           variant="ghost"
           size="sm"
@@ -261,8 +264,8 @@ export function AppHeader() {
           ) : (
             &lt;Moon className="size-4 text-slate-700" /&gt;
           )<span class="cstat-no" title="statement not covered" ><span class="branch-1 cbranch-no" title="branch not covered" ><span class="missing-if-branch" title="else path not taken" >E</span>}</span></span>
-        &lt;/Button&gt;
-      &lt;/div&gt;<span class="cstat-no" title="statement not covered" ><span class="branch-1 cbranch-no" title="branch not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span>
+        &lt;/Button&gt;<span class="cstat-no" title="statement not covered" ><span class="branch-1 cbranch-no" title="branch not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span>
+      &lt;/div&gt;<span class="cstat-no" title="statement not covered" ><span class="branch-3 cbranch-no" title="branch not covered" ><span class="branch-2 cbranch-no" title="branch not covered" ><span class="branch-1 cbranch-no" title="branch not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span></span></span>
     &lt;/header&gt;<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span>
   )
 }
@@ -273,7 +276,7 @@ export function AppHeader() {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T09:25:57.522Z
+                at 2026-12-21T12:24:03.818Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

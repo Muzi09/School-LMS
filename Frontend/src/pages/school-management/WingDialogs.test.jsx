@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest"
-import { AddWingDialog, DeleteWingDialog, ManageWingClassesDialog, SubjectDialog } from "./Dialogs"
+import { AddClassDialog, AddWingDialog, DeleteWingDialog, ManageWingClassesDialog, SubjectDialog } from "./Dialogs"
 
 Element.prototype.scrollIntoView = vi.fn()
 
@@ -14,6 +14,26 @@ const classes = [
 ]
 const primary = { id: "primary", name: "Primary", class_ids: ["a", "b"] }
 const senior = { id: "senior", name: "Senior", class_ids: ["c"] }
+
+it("lets the user change the suggested wing and retains a class after a failed save", () => {
+  const onAddClass = vi.fn()
+  const onClose = vi.fn()
+  const props = { isOpen: true, onAddClass, onClose, initialWingId: primary.id, wings: [primary, senior] }
+  const view = render(<AddClassDialog {...props} pending={false} error={null}/>)
+  expect(screen.getByRole("button", {name:"Primary"}).getAttribute("aria-pressed")).toBe("true")
+  fireEvent.click(screen.getByRole("button", {name:"Senior"}))
+  fireEvent.change(screen.getByLabelText("Class name"), {target:{value:"Grade 9"}})
+  fireEvent.change(screen.getByPlaceholderText("Section name"), {target:{value:"A"}})
+  const submit = screen.getByRole("button", {name:"Add class"})
+  fireEvent.click(submit)
+  expect(onAddClass).toHaveBeenCalledWith(expect.objectContaining({wing_id:"senior", initial_sections:["A"]}))
+  view.rerender(<AddClassDialog {...props} pending error={null}/>)
+  expect(submit.disabled).toBe(true)
+  view.rerender(<AddClassDialog {...props} pending={false} error="Retry save"/>)
+  expect(screen.getByRole("alert").textContent).toBe("Retry save")
+  expect(screen.getByLabelText("Class name").value).toBe("Grade 9")
+  expect(onClose).not.toHaveBeenCalled()
+})
 
 it("requires a class and confirms that moving all classes deletes the source wing", () => {
   const onAddWing = vi.fn()

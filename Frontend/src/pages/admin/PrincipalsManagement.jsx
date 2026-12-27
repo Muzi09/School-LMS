@@ -165,11 +165,7 @@ export function PrincipalsManagement() {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <PageHeader
-        icon={GraduationCap}
-        iconClassName="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
-        title="Principals & School Onboarding"
-        description="Create principal accounts and initiate multi-tenant school onboarding invitations."
+      <PageHeader title="Principals & School Onboarding"
       >
         <Button
           type="button"

@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/common/PageHeader"
 import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import api from "@/api/client"
@@ -42,8 +43,8 @@ export default function StaffAccess() {
   const people = query.data ?? []
   const selected = people.find(p => p.id === id)
   const matches = people.filter(p => (p.name + " " + p.staff_id).toLowerCase().includes(search.trim().toLowerCase()))
-  return <main className="mx-auto max-w-5xl space-y-5 p-6">
-    <h1 className="text-2xl font-semibold">Staff access</h1>
+  return <div className="space-y-5">
+    <PageHeader title="Staff Access" />
     <Input aria-label="Find staff" placeholder="Search by name or staff ID" value={search} onChange={e => setSearch(e.target.value)} />
     {query.isPending && <p role="status">Loading staff…</p>}
     {query.isError && <p role="alert">{query.error.message} <Button onPress={() => query.refetch()}>Retry</Button></p>}
@@ -56,5 +57,5 @@ export default function StaffAccess() {
       </div>
       {selected && <AccessEditor key={selected.id + "-" + selected.access_version} person={selected} />}
     </div>
-  </main>
+  </div>
 }

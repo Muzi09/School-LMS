@@ -6,6 +6,9 @@ import { AppHeader } from "@/components/layout/AppHeader"
 
 export function AppLayout() {
   const location = useLocation()
+  const params = new URLSearchParams(location.search)
+  const liveTimetable = location.pathname.replace(/\/$/, "") === "/timetable" &&
+    params.get("perspective") === "live-dashboard" && params.get("mode") !== "draft"
   const isChat = location.pathname.startsWith("/chat")
   const [chatViewport, setChatViewport] = useState(null)
 
@@ -40,7 +43,7 @@ export function AppLayout() {
         <SidebarInset
           style={isChat && chatViewport ? { height: chatViewport.height, transform: `translateY(${chatViewport.offsetTop}px)` } : undefined}
           className={`flex flex-col flex-1 min-w-0 bg-background ${
-            isChat ? "h-screen overflow-hidden" : ""
+            isChat ? "h-screen overflow-hidden" : liveTimetable ? "h-dvh overflow-hidden" : ""
           }`}
         >
           <AppHeader />
@@ -49,8 +52,8 @@ export function AppLayout() {
               <Outlet />
             </div>
           ) : (
-            <main className="flex-1 overflow-y-auto p-4 md:p-6 bg-muted/20 [scrollbar-gutter:stable]">
-              <div className="w-full">
+            <main className="min-h-0 flex-1 overflow-y-auto workspacePage bg-muted/20 [scrollbar-gutter:stable]">
+              <div className={liveTimetable ? "h-full w-full" : "w-full"}>
                 <Outlet />
               </div>
             </main>

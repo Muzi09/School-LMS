@@ -10,9 +10,16 @@ import { sectionDisplayName } from "@/lib/sectionNames"
 import { cn } from "@/lib/utils"
 
 export function StructureOrderDialog({ open, onOpenChange, wings, classes }) {
+  return <Dialog isOpen={open} onOpenChange={onOpenChange} className="gap-4 sm:max-w-lg">
+    <DialogHeader><DialogTitle>Set display order</DialogTitle></DialogHeader>
+    <StructureOrder wings={wings} classes={classes}/>
+  </Dialog>
+}
+
+export function StructureOrder({wings,classes,initialClass="",initialWing=""}) {
   const [level, setLevel] = useState("wings")
-  const [wingId, setWingId] = useState("")
-  const [classId, setClassId] = useState("")
+  const [wingId, setWingId] = useState(initialWing)
+  const [classId, setClassId] = useState(initialClass)
   const [dragIndex, setDragIndex] = useState(null)
   const [dropIndex, setDropIndex] = useState(null)
   const queryClient = useQueryClient()
@@ -48,12 +55,8 @@ export function StructureOrderDialog({ open, onOpenChange, wings, classes }) {
   }
 
   return (
-    <Dialog isOpen={open} onOpenChange={onOpenChange} className="gap-4 sm:max-w-lg">
-      <DialogHeader>
-        <DialogTitle>Set display order</DialogTitle>
-        <DialogDescription>Drag a row by its handle or choose a position. Moves save automatically.</DialogDescription>
-      </DialogHeader>
-
+    <div className="min-w-0 space-y-3">
+      <DialogDescription>Drag a row by its handle or choose a position. Moves save automatically.</DialogDescription>
       <Tabs selectedKey={level} onSelectionChange={key => {
         clearDrag()
         save.reset()
@@ -141,6 +144,6 @@ export function StructureOrderDialog({ open, onOpenChange, wings, classes }) {
           </p>
         </TabsContent>
       </Tabs>
-    </Dialog>
+    </div>
   )
 }

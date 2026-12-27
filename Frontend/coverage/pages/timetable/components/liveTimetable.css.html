@@ -164,7 +164,42 @@
 <a name='L88'></a><a href='#L88'>88</a>
 <a name='L89'></a><a href='#L89'>89</a>
 <a name='L90'></a><a href='#L90'>90</a>
-<a name='L91'></a><a href='#L91'>91</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a>
+<a name='L114'></a><a href='#L114'>114</a>
+<a name='L115'></a><a href='#L115'>115</a>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a>
+<a name='L121'></a><a href='#L121'>121</a>
+<a name='L122'></a><a href='#L122'>122</a>
+<a name='L123'></a><a href='#L123'>123</a>
+<a name='L124'></a><a href='#L124'>124</a>
+<a name='L125'></a><a href='#L125'>125</a>
+<a name='L126'></a><a href='#L126'>126</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -254,7 +289,74 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">.liveBoard {
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">.livePublished { display: flex; flex-direction: column; height: 100dvh; min-width: 0; container-type: inline-size; overflow: auto }
+.livePublished &gt; header { padding-inline: 12px; background: var(--background) }
+.liveNavigation { display: flex; flex-wrap: wrap; gap: 2px }
+.liveNavigation button { font-size: 13px; min-height: 30px; height: auto; padding: 4px 8px }
+.liveNavigation button[aria-pressed=true] { background: var(--secondary); color: var(--primary); font-weight: 600 }
+.livePublished &gt; :is(p, .liveBoard) { padding: 5px 10px }
+.livePublished .liveBoard { flex: 1; min-height: 0; gap: 5px }
+.livePublished .liveContent { overflow: auto; grid-auto-rows: max-content; align-content: start; scroll-padding-top: 90px; scrollbar-gutter: stable }
+.livePublished .liveToolbar { justify-content: space-between; column-gap: 7px }
+.liveToolbar input { font-size: 13px; height: 32px; text-overflow: ellipsis }
+.liveToolbar &gt; * { min-width: 0 }
+.liveToolbar [aria-label=Weekday] button { padding-inline: 6px }
+.livePublished .bellCard { overflow: clip }
+.livePublished .wingTimeline, .livePublished .bellCard &gt; .cardRuler {
+  position: sticky; top: 0; z-index: 3; background: var(--card);
+}
+.livePublished .wingTimeline [role=tablist] { height: auto; max-width: 100%; overflow-y: hidden }
+@container (max-width: 825px) {
+  .liveNavigation { order: 3; width: 100% }
+  .livePublished &gt; header { gap: 2px; padding-inline: 6px }
+  .liveNavigation button { padding-inline: 5px }
+}
+@container (max-width: 650px) {
+  .livePublished .liveBoard { flex: none }
+  .livePublished .liveContent { overflow: visible }
+  .livePublished &gt; header, .livePublished .wingTimeline, .livePublished .bellCard &gt; .cardRuler { position: static }
+}
+@media (max-height: 520px) {
+  .livePublished .liveBoard { flex: none }
+  .livePublished .liveContent { overflow: visible }
+  .livePublished &gt; header, .livePublished .wingTimeline, .livePublished .bellCard &gt; .cardRuler { position: static }
+}
+.liveBoard {
   --tint: color-mix(in srgb, var(--primary) 10%, var(--card));
   --quiet: color-mix(in srgb, var(--muted) 60%, var(--card));
   --active: #087454;
@@ -312,6 +414,9 @@
 .liveRows.aligned .code { flex: 0 0 var(--badge,auto); max-width: 38% }
 .liveRows.aligned .liveTile &gt; b { flex: 0 1 var(--subject,auto) }
 .liveRows.aligned .location { flex: 0 0 var(--room,auto); justify-content: end; max-width: 26% }
+/* Allow for fractional glyph widths when zoom rounds measured fields down. */
+.liveRows.aligned .liveTile:has(.personName) .code { flex-basis: calc(var(--badge) + 1px) }
+.liveRows.aligned .location { flex-basis: calc(var(--room) + 1px) }
 .liveRows.aligned .upcoming .statusText { display: inline }
 .liveRows.aligned .upcoming &gt; :not(.code,.statusText),.verticalLessons .upcoming &gt; :not(.code,.statusText) { display: none }
 .liveRoster { border-top: 1px solid var(--border); padding: 3px 7px; color: var(--muted-foreground); font-size: 12px }
@@ -351,7 +456,7 @@
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T09:25:57.522Z
+                at 2026-12-21T12:24:03.818Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
