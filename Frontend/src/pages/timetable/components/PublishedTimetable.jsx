@@ -1,3 +1,4 @@
+import { PublishedTimetableTools } from "./PublishedTimetableTools"
 import { useEffect, useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { VirtualizedTimetableBlock } from "./VirtualizedTimetableBlock"
@@ -89,7 +90,12 @@ export function PublishedTimetable({ params, setParams, user, initialInspection 
   const retry = query.isError && <Button variant="outline" size="sm" isDisabled={query.isFetching}
     onPress={()=>query.refetch()}>{query.isFetching?"Retrying…":"Retry"}</Button>
   return <div className={live ? "livePublished" : "min-w-0 space-y-3"}>
-    {(!live || !data?.published) && renderHeader(null)}
+    {(!live || !data?.published) && renderHeader(data?.published && mode !== "today" && (
+      <PublishedTimetableTools key={mode} wings={data.wings} wing={selectedWing} setWing={setWing}
+        teachers={!useGrid && mode === "teacher-wise" ? data.teachers : null}
+        teacherId={teacherId} setTeacherId={setTeacherId} filter={filter} setFilter={setFilter}
+        canExport={canExport} setOutput={setOutput} />
+    ))}
     {query.isError && data?.published && !live && <p role="alert">Updates failed. Showing the last loaded timetable. {retry}</p>}
     {query.isLoading ? <p role="status">Loading published timetable…</p> : query.isError && !data?.published ? <p role="alert">Could not load the published timetable. {retry}</p>
       : !data?.published ? <p>No timetable has been published yet.</p> : <>
@@ -98,19 +104,8 @@ export function PublishedTimetable({ params, setParams, user, initialInspection 
           scope={user.school_id + "/" + user.id} data={data} stale={query.isError}
           renderHeader={renderHeader} retry={retry} initialInspection={initialInspection}/>
       </> : mode === "today" ? (today.length ? <LessonList slots={today} teacherId={user.id}/> : <p>You have no classes today.</p>) : <>
-        <div className="flex flex-wrap items-center gap-2">
-          <select aria-label="Wing" value={selectedWing} onChange={e => setWing(e.target.value)}>
-            <option value="">All wings</option>{data.wings.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
-          </select>
-          <input type="search" aria-label="Search timetable" placeholder="Search timetable" value={filter} onChange={e => setFilter(e.target.value)} />
-          {canExport && <><Button variant="outline" onPress={() => setOutput("print")}>Print</Button>
-            <Button variant="outline" onPress={() => setOutput("export")}>Export</Button></>}
-        </div>
         {useGrid ? (mode === "teacher-wise" ? <TeacherWiseGridView {...gridProps}/> : <ClassWiseGridView {...gridProps}/>) :
           mode === "teacher-wise" ? <>
-            <select aria-label="Teacher" value={teacherId} onChange={e => setTeacherId(e.target.value)}>
-              <option value="">All teachers</option>{data.teachers.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-            </select>
             {data.teachers.filter(t => !teacherId || teacherId === t.id).map((t, index) =>
               <VirtualizedTimetableBlock key={t.id} eager={index === 0} estimatedHeight={32 + (byTeacher.get(t.id)?.length || 0) * 60}>
               <section><h2 className="font-semibold">{t.name}</h2><LessonList teacherId={t.id}

@@ -34,16 +34,16 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">70.87% </span>
+                <span class="strong">68.44% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>146/206</span>
+                <span class='fraction'>141/206</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">63.63% </span>
+                <span class="strong">59.8% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>133/209</span>
+                <span class='fraction'>125/209</span>
             </div>
         
             
@@ -55,9 +55,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">74.84% </span>
+                <span class="strong">71.77% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>122/163</span>
+                <span class='fraction'>117/163</span>
             </div>
         
             
@@ -1146,11 +1146,11 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">86x</span>
 <span class="cline-any cline-yes">86x</span>
-<span class="cline-any cline-yes">41x</span>
-<span class="cline-any cline-yes">41x</span>
-<span class="cline-any cline-yes">41x</span>
-<span class="cline-any cline-yes">41x</span>
-<span class="cline-any cline-yes">41x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1699,7 +1699,7 @@ export const ClassWiseCard = memo(function ClassWiseCard(/** @type {ClassWiseCar
                           "w-full h-full flex items-center justify-center border-r border-border/70 font-bold text-xs tracking-wider",
                           !isLastRow &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >"border-b border-border/70",</span>
                           isToday
-                            ? "bg-primary/15 dark:bg-primary/20 text-foreground font-extrabold"
+                            ? <span class="branch-0 cbranch-no" title="branch not covered" >"bg-primary/15 dark:bg-primary/20 text-foreground font-extrabold"</span>
                             : "bg-primary/5 dark:bg-primary/10 text-muted-foreground"
                         )}
                       &gt;
@@ -1745,12 +1745,12 @@ export const ClassWiseCard = memo(function ClassWiseCard(/** @type {ClassWiseCar
 &nbsp;
                         // Current period calculation
                         let isCurrentPeriod = false
-                        if (isToday &amp;&amp; !isBreak &amp;&amp; period.start_time &amp;&amp; period.end_time) {
-                          const [sh, sm] = period.start_time.split(":").map(Number)
-                          const [eh, em] = period.end_time.split(":").map(Number)
-                          const startM = sh * 60 + sm
-                          const endM = eh * 60 + em
-                          <span class="missing-if-branch" title="if path not taken" >I</span>if (currentMinutes &gt;= startM &amp;&amp; currentMinutes &lt;= endM) {
+                        <span class="missing-if-branch" title="if path not taken" >I</span>if (isToday &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >!isBreak &amp;&amp; <span class="branch-2 cbranch-no" title="branch not covered" >p</span>eriod.start_time &amp;&amp; <span class="branch-3 cbranch-no" title="branch not covered" >p</span>eriod.end_time) {</span>
+                          const [sh, sm] = <span class="cstat-no" title="statement not covered" >period.start_time.split(":").map(Number)</span>
+                          const [eh, em] = <span class="cstat-no" title="statement not covered" >period.end_time.split(":").map(Number)</span>
+                          const startM = <span class="cstat-no" title="statement not covered" >sh * 60 + sm</span>
+                          const endM = <span class="cstat-no" title="statement not covered" >eh * 60 + em</span>
+<span class="cstat-no" title="statement not covered" >                          if (currentMinutes &gt;= startM &amp;&amp; currentMinutes &lt;= endM) {</span>
 <span class="cstat-no" title="statement not covered" >                            isCurrentPeriod = true</span>
                           }
                         }
@@ -1881,7 +1881,7 @@ export const ClassWiseCard = memo(function ClassWiseCard(/** @type {ClassWiseCar
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-26T11:08:37.459Z
+                at 2026-12-27T15:45:31.177Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

@@ -34,30 +34,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">35% </span>
+                <span class="strong">33.17% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>70/200</span>
+                <span class='fraction'>69/208</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">20.43% </span>
+                <span class="strong">19.25% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>38/186</span>
+                <span class='fraction'>36/187</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">16.66% </span>
+                <span class="strong">16.12% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>5/30</span>
+                <span class='fraction'>5/31</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">37.38% </span>
+                <span class="strong">33.91% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>40/107</span>
+                <span class='fraction'>39/115</span>
             </div>
         
             
@@ -208,13 +208,23 @@
 <a name='L132'></a><a href='#L132'>132</a>
 <a name='L133'></a><a href='#L133'>133</a>
 <a name='L134'></a><a href='#L134'>134</a>
-<a name='L135'></a><a href='#L135'>135</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L135'></a><a href='#L135'>135</a>
+<a name='L136'></a><a href='#L136'>136</a>
+<a name='L137'></a><a href='#L137'>137</a>
+<a name='L138'></a><a href='#L138'>138</a>
+<a name='L139'></a><a href='#L139'>139</a>
+<a name='L140'></a><a href='#L140'>140</a>
+<a name='L141'></a><a href='#L141'>141</a>
+<a name='L142'></a><a href='#L142'>142</a>
+<a name='L143'></a><a href='#L143'>143</a>
+<a name='L144'></a><a href='#L144'>144</a>
+<a name='L145'></a><a href='#L145'>145</a>
+<a name='L146'></a><a href='#L146'>146</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
@@ -236,6 +246,16 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -290,9 +310,11 @@
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -350,26 +372,35 @@ import { matrixKeys } from "./matrixTools"
 &nbsp;
 export <span class="cstat-no" title="statement not covered" ><span class="cstat-no" title="statement not covered" ><span class="cstat-no" title="statement not covered" ><span class="cstat-no" title="statement not covered" ><span class="cstat-no" title="statement not covered" ><span class="cstat-no" title="statement not covered" ><span class="cstat-no" title="statement not covered" ><span class="cstat-no" title="statement not covered" >function useMatrixSelection(grade,rows,sections,workspace,unavailable) {</span></span></span></span></span></span></span></span>
   const [keys,setKeys]=useState([]<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span>)</span>
-  const [picking,pick]=useState(false)
   const [preview,showRange]=useState([]<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span>)</span>
   const anchor=useRef(null)
   const drag=useRef(null)<span class="branch-3 cbranch-no" title="branch not covered" ><span class="branch-2 cbranch-no" title="branch not covered" ><span class="branch-1 cbranch-no" title="branch not covered" ></span></span></span>
   const cells=makeCells(grade,rows,sections)
   const index=new Map(cells.map(c=&gt;[c.key,c]))
   const selected=keys<span class="fstat-no" title="function not covered" >.map(k</span>ey=&gt;<span class="cstat-no" title="statement not covered" >index.get(key))</span>.filter(Boolean)<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span>
-  const reset=<span class="fstat-no" title="function not covered" >()=&gt;{<span class="cstat-no" title="statement not covered" >s</span>etKeys([]);<span class="cstat-no" title="statement not covered" >p</span>ick(false);<span class="cstat-no" title="statement not covered" >a</span>nchor.current=null}<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span>
-  const choosing=picking || !!selected.length
+  const reset=<span class="fstat-no" title="function not covered" >()=&gt;{<span class="cstat-no" title="statement not covered" >s</span>etKeys([]);<span class="cstat-no" title="statement not covered" >a</span>nchor.current=null}<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span>
+  const choosing=!!selected.length
   const notify=workspace?.selecting<span class="branch-1 cbranch-no" title="branch not covered" ></span>
   useEffect(()=&gt;{
     notify?.(choosing)
     <span class="missing-if-branch" title="else path not taken" >E</span>if(!choosing) return
 <span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >    function escape(e) {</span></span>
 <span class="cstat-no" title="statement not covered" >      if(e.key==="Escape" &amp;&amp; !document.querySelector('[role="dialog"],[role="menu"]')) {</span>
-<span class="cstat-no" title="statement not covered" >        setKeys([]);<span class="cstat-no" title="statement not covered" >p</span>ick(false);<span class="cstat-no" title="statement not covered" >a</span>nchor.current=null</span>
+<span class="cstat-no" title="statement not covered" >        setKeys([]);<span class="cstat-no" title="statement not covered" >a</span>nchor.current=null</span>
       }
     }
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >    function outside(e) {</span></span>
+<span class="cstat-no" title="statement not covered" >      if(e.target.closest("[data-selection-bar], [role=dialog], [role=menu], td[data-cell], [data-select-group]")<span class="cstat-no" title="statement not covered" >) return</span></span>
+<span class="cstat-no" title="statement not covered" >      setKeys([])</span>
+<span class="cstat-no" title="statement not covered" >      anchor.current=null</span>
+    }
+<span class="cstat-no" title="statement not covered" >    document.addEventListener("pointerdown",outside,true)</span>
 <span class="cstat-no" title="statement not covered" >    document.addEventListener("keydown",escape)<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" ></span></span></span>
-    return ()=&gt;{<span class="cstat-no" title="statement not covered" >notify?.(false);<span class="cstat-no" title="statement not covered" >d</span>ocument.removeEventListener("keydown",escape)}</span>
+    return ()=&gt;{
+<span class="cstat-no" title="statement not covered" >      notify?.(false)</span>
+<span class="cstat-no" title="statement not covered" >      document.removeEventListener("pointerdown",outside,true)</span>
+<span class="cstat-no" title="statement not covered" >      document.removeEventListener("keydown",escape)</span>
+    }
   },[choosing,notify]<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span>)<span class="branch-1 cbranch-no" title="branch not covered" ></span></span>
 <span class="fstat-no" title="function not covered" >  function group(predicate) {</span>
 <span class="cstat-no" title="statement not covered" >    if(unavailable<span class="cstat-no" title="statement not covered" >) return</span></span>
@@ -408,12 +439,12 @@ export <span class="cstat-no" title="statement not covered" ><span class="cstat-
 <span class="cstat-no" title="statement not covered" >    try { <span class="cstat-no" title="statement not covered" >review(pasteCells(cells,items,workspace.clipboard)) </span>}</span>
     catch (<span class="cstat-no" title="statement not covered" >err) {<span class="cstat-no" title="statement not covered" >t</span>oast.error(err.message)}</span>
   }<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span>
-<span class="fstat-no" title="function not covered" >  function clear(items) {<span class="cstat-no" title="statement not covered" >r</span>eview(items.map(c=&gt;({...c,next:null})))}<span class="cstat-no" title="statement not covered" ><span class="branch-13 cbranch-no" title="branch not covered" ><span class="branch-12 cbranch-no" title="branch not covered" ><span class="branch-11 cbranch-no" title="branch not covered" ><span class="branch-10 cbranch-no" title="branch not covered" ><span class="branch-9 cbranch-no" title="branch not covered" ><span class="branch-8 cbranch-no" title="branch not covered" ><span class="branch-7 cbranch-no" title="branch not covered" ><span class="branch-6 cbranch-no" title="branch not covered" ><span class="branch-5 cbranch-no" title="branch not covered" ><span class="branch-4 cbranch-no" title="branch not covered" ><span class="branch-3 cbranch-no" title="branch not covered" ><span class="branch-2 cbranch-no" title="branch not covered" ><span class="branch-1 cbranch-no" title="branch not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span>
+<span class="fstat-no" title="function not covered" >  function clear(items) {<span class="cstat-no" title="statement not covered" >r</span>eview(items.map(c=&gt;({...c,next:null})))}<span class="cstat-no" title="statement not covered" ><span class="branch-12 cbranch-no" title="branch not covered" ><span class="branch-11 cbranch-no" title="branch not covered" ><span class="branch-10 cbranch-no" title="branch not covered" ><span class="branch-9 cbranch-no" title="branch not covered" ><span class="branch-8 cbranch-no" title="branch not covered" ><span class="branch-7 cbranch-no" title="branch not covered" ><span class="branch-6 cbranch-no" title="branch not covered" ><span class="branch-5 cbranch-no" title="branch not covered" ><span class="branch-4 cbranch-no" title="branch not covered" ><span class="branch-3 cbranch-no" title="branch not covered" ><span class="branch-2 cbranch-no" title="branch not covered" ><span class="branch-1 cbranch-no" title="branch not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span></span></span></span></span></span></span></span></span></span></span></span></span>
   const handlers={
     onClickCapture(e) {
       const cell=cellAt(e)
       <span class="missing-if-branch" title="else path not taken" >E</span>if (!cell || unavailable) return
-<span class="cstat-no" title="statement not covered" >      if (picking || selected.length || e.ctrlKey || e.metaKey || e.shiftKey) {</span>
+<span class="cstat-no" title="statement not covered" >      if (selected.length || e.ctrlKey || e.metaKey || e.shiftKey) {</span>
 <span class="cstat-no" title="statement not covered" >        e.stopPropagation()</span>
 <span class="cstat-no" title="statement not covered" >        e.preventDefault()</span>
 <span class="cstat-no" title="statement not covered" >        e.target.closest("td").querySelector("button")?.focus()</span>
@@ -422,7 +453,8 @@ export <span class="cstat-no" title="statement not covered" ><span class="cstat-
     },
     onKeyDownCapture(e) {
       const c=cellAt(e)
-      <span class="missing-if-branch" title="else path not taken" >E</span>if (<span class="branch-1 cbranch-no" title="branch not covered" >!c</span> || unavailable || <span class="branch-2 cbranch-no" title="branch not covered" >e.target.getAttribute("aria-expanded")==="true")</span> return
+      <span class="missing-if-branch" title="else path not taken" >E</span>if (unavailable || <span class="branch-1 cbranch-no" title="branch not covered" >e.target.getAttribute("aria-expanded")==="true")</span> return
+<span class="cstat-no" title="statement not covered" >      if (!c &amp;&amp; (!selected.length || !e.target.closest("[data-select-group],[data-subject-select]"))<span class="cstat-no" title="statement not covered" >) return</span></span>
       const items=<span class="cstat-no" title="statement not covered" >selected.length ? selected : [c]</span>
       const mod=e.ctrlKey || <span class="branch-1 cbranch-no" title="branch not covered" >e.metaKey</span>
       let action
@@ -433,9 +465,10 @@ export <span class="cstat-no" title="statement not covered" ><span class="cstat-
 <span class="cstat-no" title="statement not covered" >      if (mod &amp;&amp; e.key.toLowerCase()==="v" &amp;&amp; workspace.clipboard.length) <span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >action=</span>()=&gt;<span class="cstat-no" title="statement not covered" >p</span>aste(items)</span></span>
 <span class="cstat-no" title="statement not covered" >      if (e.key==="Delete") <span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >action=</span>()=&gt;<span class="cstat-no" title="statement not covered" >c</span>lear(items)</span></span>
 <span class="cstat-no" title="statement not covered" >      if (e.key==="Escape") <span class="cstat-no" title="statement not covered" >action=r</span>eset</span>
-<span class="cstat-no" title="statement not covered" >      if (e.key===" " &amp;&amp; (mod || picking || selected.length)) <span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >action=</span>()=&gt;<span class="cstat-no" title="statement not covered" >s</span>elect(c,e.shiftKey)</span></span>
+<span class="cstat-no" title="statement not covered" >      if (c &amp;&amp; e.key===" " &amp;&amp; (mod || selected.length)) <span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >action=</span>()=&gt;<span class="cstat-no" title="statement not covered" >s</span>elect(c,e.shiftKey)</span></span>
 <span class="cstat-no" title="statement not covered" >      if (e.key==="Enter" &amp;&amp; selected.length) <span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >action=</span>()=&gt;<span class="cstat-no" title="statement not covered" >w</span>orkspace.review({pick:true,cells:selected})</span></span>
 <span class="cstat-no" title="statement not covered" >      if (!action) {</span>
+<span class="cstat-no" title="statement not covered" >        if(!c<span class="cstat-no" title="statement not covered" >) return</span></span>
 <span class="cstat-no" title="statement not covered" >        matrixKeys(e)</span>
 <span class="cstat-no" title="statement not covered" >        if (e.shiftKey &amp;&amp; e.key.startsWith("Arrow")) {</span>
           const next=<span class="cstat-no" title="statement not covered" >index.get(document.activeElement?.closest("td")?.dataset.cell)</span>
@@ -474,7 +507,7 @@ export <span class="cstat-no" title="statement not covered" ><span class="cstat-
     },
     onDragEnd(){ <span class="cstat-no" title="statement not covered" >showRange([]);<span class="cstat-no" title="statement not covered" >d</span>rag.current=null },</span>
   }<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span>
-  return {handlers,group,selected,keys:<span class="branch-0 cbranch-no" title="branch not covered" >preview.</span>length?preview:keys<span class="branch-7 cbranch-no" title="branch not covered" ><span class="branch-6 cbranch-no" title="branch not covered" ><span class="branch-5 cbranch-no" title="branch not covered" ><span class="branch-4 cbranch-no" title="branch not covered" ><span class="branch-3 cbranch-no" title="branch not covered" ><span class="branch-2 cbranch-no" title="branch not covered" ><span class="branch-1 cbranch-no" title="branch not covered" >,picking,pick,reset,copy,paste,clear}<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span></span></span></span></span></span></span>
+  return {handlers,group,selected,keys:<span class="branch-0 cbranch-no" title="branch not covered" >preview.</span>length?preview:keys<span class="branch-4 cbranch-no" title="branch not covered" ><span class="branch-3 cbranch-no" title="branch not covered" ><span class="branch-2 cbranch-no" title="branch not covered" ><span class="branch-1 cbranch-no" title="branch not covered" >,reset,clear}<span class="cstat-no" title="statement not covered" ><span class="missing-if-branch" title="else path not taken" >E</span></span></span></span></span></span>
 }
 &nbsp;</pre></td></tr></table></pre>
 
@@ -483,7 +516,7 @@ export <span class="cstat-no" title="statement not covered" ><span class="cstat-
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-26T11:08:37.459Z
+                at 2026-12-27T15:45:31.177Z
             </div>
         <script src="../../prettify.js"></script>
         <script>
