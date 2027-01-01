@@ -93,7 +93,16 @@ class SectionRoomModeRequest(BaseModel):
     single_room: bool
 
 
+LectureCount = Annotated[int, Field(strict=True, gt=0, le=9007199254740991)]
+
+
+class LectureCounts(BaseModel):
+    weekly: LectureCount | None = None
+    max_daily: LectureCount | None = None
+
+
 class SchoolConfigClassSection(BaseModel):
+    lecture_counts: dict[UUID, LectureCounts] = Field(default_factory=dict)
     single_room: bool = False
     room_number: str | None = None
     room_overrides: dict[UUID, str] = Field(default_factory=dict)
@@ -280,6 +289,7 @@ class SubjectEdit(BaseModel):
 
 class SectionEdit(BaseModel):
     ids: list[str]
+    lecture_counts: dict[str, LectureCounts] | None = None
     parallel: list[str]
     single: bool
     room: DraftRoom | None

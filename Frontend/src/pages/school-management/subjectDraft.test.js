@@ -58,3 +58,16 @@ it("rejects duplicate names, incomplete splits and preserves the original order 
   move(draft,"c","m")
   expect(review(grade,initial(),draft).payload).toMatchObject({order:["c","m"],original_order:["m","c"]})
 })
+
+
+it("restores and clears lecture counts without retaining removed subjects",()=>{
+  const saved={sections:[{id:"a",name:"A",subjects:[math],lecture_counts:{m:{weekly:7,max_daily:2}}}]}
+  const base=makeDraft(saved,[])
+  const draft=makeDraft(saved,[])
+  expect(review(saved,base,draft).count).toBe(0)
+  expect(draft.sections.a.counts.m.weekly).toBe("7")
+  draft.sections.a.counts.m={weekly:"",max_daily:""}
+  expect(review(saved,base,draft).payload.sections.a.lecture_counts).toEqual({})
+  draft.sections.a.ids=[]
+  expect(review(saved,base,draft).payload.sections.a.lecture_counts).toEqual({})
+})

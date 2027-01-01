@@ -17,7 +17,11 @@ export function makeDraft(grade,catalog) {
   for (const sec of grade.sections) {
     const ids=(sec.subjects ?? grade.subjects ?? []).map(s=>s.id)
     const allowed=new Set(ids.flatMap(id=>references(subjects[id])))
-    sections[sec.id]={ids,parallel:(sec.parallel_subject_ids||[]).filter(k=>allowed.has(k)),
+    const counts={}
+    for(const [key,value] of Object.entries(sec.lecture_counts || {})){
+      if(allowed.has(key)) counts[key]={weekly:String(value.weekly ?? ""),max_daily:String(value.max_daily ?? "")}
+    }
+    sections[sec.id]={ids,counts,parallel:(sec.parallel_subject_ids||[]).filter(k=>allowed.has(k)),
       room:sec.room_number||"",single:!!sec.single_room,rooms:{...sec.room_overrides},resolved:[]}
   }
   return {subjects,sections,order:Object.keys(subjects),shared:grade.same_for_all_sections!==false}
@@ -28,7 +32,9 @@ export function unify(draft,source) {
   const selected=source?[draft.sections[source]]:rows
   const ids=[...new Set(selected.flatMap(s=>s.ids))]
   const parallel=[...new Set(selected.flatMap(s=>s.parallel.filter(k=>s.ids.some(id=>references(draft.subjects[id]).includes(k)))))]
+  const counts=Object.assign({},...selected.map(s=>s.counts).reverse())
   for(const row of rows){
+    row.counts=structuredClone(counts)
     row.ids=[...ids]
     row.parallel=[...parallel]
   }
@@ -65,6 +71,13 @@ export function validate(draft) {
     if(names.has(name)) return "A subject with this name already exists."
     names.add(name)
     if(!owners(draft,sub.id).length) continue
+    for(const row of owners(draft,sub.id)){
+      for(const item of [sub,...sub.parts]){
+        const counts=row.counts[item.id]
+        if(counts && Object.values(counts).some(v=>v!=="" && (!/^[1-9]\d*$/.test(v) || !Number.isSafeInteger(Number(v)))))
+          return item.name+" needs positive whole lecture counts or blank fields."
+      }
+    }
     const parts=sub.parts.map(p=>norm(p.name))
     if(parts.length===1 || parts.includes("") || new Set(parts).size!==parts.length)
       return sub.name+" needs at least two distinct, named parts or no split."
@@ -101,7 +114,7 @@ export function review(grade,base,draft) {
   for(const sec of grade.sections){
     const a=base.sections[sec.id],b=draft.sections[sec.id]
     const prefix="Section "+label(sec)+" · "
-    const rooms={}, parallel=[]
+    const rooms={}, parallel=[], lecture_counts={}
     if(a.single!==b.single) changes.push(prefix+(b.single?"Use one room":"Allow different rooms"))
     if(a.room!==b.room) changes.push(prefix+"Default room "+(b.room||"cleared"))
     for(const ref of b.resolved) changes.push(prefix+"Resolve room review for "+sec.room_reviews[ref].name)
@@ -116,6 +129,10 @@ export function review(grade,base,draft) {
       if(!a.ids.includes(id)) changes.push(prefix+"Add "+sub.name)
       for(const item of [sub,...sub.parts]){
         const key=item.id
+        const {weekly="",max_daily=""}=b.counts[key] || {}
+        if(weekly || max_daily) lecture_counts[key]={weekly:weekly?Number(weekly):null,max_daily:max_daily?Number(max_daily):null}
+        if(weekly!==(a.counts[key]?.weekly || "") || max_daily!==(a.counts[key]?.max_daily || ""))
+          changes.push(prefix+item.name+" · Lectures/week "+(weekly || "unset")+" · Max/day "+(max_daily || "unset"))
         if(b.parallel.includes(key)) parallel.push(key)
         if(a.parallel.includes(key)!==b.parallel.includes(key)) changes.push(prefix+item.name+" · Parallel "+(b.parallel.includes(key)?"on":"off"))
         if(!b.single && (b.rooms[key]||"")!==(a.rooms[key]||"")){
@@ -124,7 +141,7 @@ export function review(grade,base,draft) {
         }
       }
     }
-    sections[sec.id]={...b,parallel,rooms,room:b.room.trim()||null}
+    sections[sec.id]={ids:b.ids,single:b.single,resolved:b.resolved,lecture_counts,parallel,rooms,room:b.room.trim()||null}
   }
   return {impact,changes,count:impact.length+changes.length,
     payload:{base:grade,shared,subjects,sections,...(reordered?{order:draft.order,original_order:base.order}:{})}}

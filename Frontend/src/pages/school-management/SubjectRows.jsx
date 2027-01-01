@@ -1,5 +1,7 @@
 import { Fragment, useRef, useState } from "react"
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Ellipsis, GripVertical, Plus, X } from "lucide-react"
+import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
+import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverDialog, PopoverTrigger } from "@/components/ui/popover"
 import { label, move, owners, toggle, placeSubject } from "./subjectDraft"
@@ -81,6 +83,24 @@ function SubjectRow({ctx,sub,group,index}){
   }
   function settings(item){
     return <>
+      {!arrange && [["weekly","Lectures per week"],["max_daily","Maximum lectures per day"]].map(([key,title])=>
+        <td key={key} className={cell+" text-center"}>
+          {assigned && <Input inputMode="numeric" aria-label={title+" for "+item.name} placeholder="—"
+            value={row.counts[item.id]?.[key] ?? ""}
+            className="h-7 w-10 rounded-md border-border bg-background px-1 text-center text-xs tabular-nums text-foreground sm:w-12"
+            onFocus={e=>e.currentTarget.select()}
+            onClick={e=>e.currentTarget.select()}
+            onChange={e=>{
+              const text=e.target.value
+              edit(next=>{
+                for(const sec of targets){
+                  const counts=next.sections[sec.id].counts
+                  counts[item.id]={...counts[item.id],[key]:text}
+                }
+              },item.id+key)
+            }}/>}
+        </td>
+      )}
       <td className={cell+" text-center"}>
         {assigned && <input className={checkbox} type="checkbox" aria-label={item.name+" can run alongside other subjects"}
           checked={row.parallel.includes(item.id)} onChange={e=>edit(next=>{
@@ -162,36 +182,31 @@ function SubjectRow({ctx,sub,group,index}){
   </Fragment>
 }
 
-export function SubjectRows({base,draft,grade,section,edit,arrange,all,term,clearFilter}){
+export function SubjectRows({draft,grade,section,edit,arrange,all,term,clearFilter}){
   const [pinned,pin]=useState("")
   const [collapsed,collapse]=useState([])
   const [expanded,expand]=useState([])
   const [dragged,drag]=useState("")
   const row=draft.sections[section.id]
   const showSections=!draft.shared && grade.sections.length>1
-  const columns=3+Number(!row.single)
+  const columns=(arrange?3:5)+Number(!row.single)
   const ctx={draft,grade,section,edit,arrange,showSections,pin,expanded,expand,columns,drag}
   const listed=draft.order.filter(id=>row.ids.includes(id) || pinned===id || ((all || arrange) && owners(draft,id).length))
-  const groups=[true,false].map(academic=>{
-    const ids=listed.filter(id=>draft.subjects[id].academic===academic)
-    const saved=ids.map(id=>base.subjects[id] || draft.subjects[id])
-    const width=columnNeeds(saved,showSections,row.single,arrange)
-    return {academic,ids,width}
-  })
-  const both=arrange || groups.every(g=>g.ids.length)
-  const difference=groups[0].width-groups[1].width
-  const share=Math.abs(difference)<40?50:50+Math.sign(difference)*(Math.abs(difference)>110?10:5)
+  const groups=[true,false].map(academic=>({
+    academic,ids:listed.filter(id=>draft.subjects[id].academic===academic),
+  }))
+  const width=columnNeeds(showSections,row.single)
   const source=arrange && draft.subjects[dragged]
   return <div className="min-h-0 flex-auto overflow-auto">
-    <div className={"flex flex-wrap gap-px bg-border "+(both?"min-h-full content-stretch":"")}>
-      {groups.map(({academic,ids,width})=>{
+    <div className="flex flex-wrap gap-px bg-border">
+      {groups.map(({academic,ids})=>{
         const name=academic?"Academic":"Non-Academic"
         const group=ids.filter(id=>!term || [draft.subjects[id],...draft.subjects[id].parts].some(s=>s.name.toLowerCase().includes(term)))
         const open=!collapsed.includes(academic) || !!term || arrange
         const eligible=source && (source.academic===academic || !source.parts.length)
         const compact=!ids.length && !arrange
         return <section key={String(academic)} aria-label={name}
-          style={{flex:both?(academic?share:100-share)+" 0 0px":"1 0 100%",minWidth:both?"min(100%, "+width+"px)":"100%"}}
+          style={{flex:"1 0 0px",minWidth:"min(100%, "+width+"px)"}}
           className={"bg-card "+(eligible && source.academic!==academic?"ring-2 ring-inset ring-primary/50":"")}
           onDragOver={e=>{if(eligible){e.preventDefault();e.dataTransfer.dropEffect="move"}}}
           onDrop={e=>{
@@ -201,28 +216,40 @@ export function SubjectRows({base,draft,grade,section,edit,arrange,all,term,clea
             edit(next=>placeSubject(next,dragged,academic,target))
             drag("")
           }}>
-          <table aria-label={name} className="w-full table-fixed border-separate border-spacing-0 text-left text-[13px]">
-            <thead className="sticky top-0 z-10 bg-muted text-xs text-muted-foreground">
+          <div className="flex min-h-9 border-b bg-muted text-xs items-center justify-between gap-1 px-1 sm:px-2">
+            <button type="button" aria-expanded={open && !compact} disabled={!!term || arrange || compact}
+              className="flex min-w-0 items-center gap-1 py-1.5 text-left text-[12px] font-semibold text-foreground enabled:hover:text-primary"
+              onClick={()=>collapse(toggle(collapsed,academic,open))}>
+              {!compact && (open?<ChevronDown className="size-4 shrink-0"/>:<ChevronRight className="size-4 shrink-0"/>)}
+              {name}<span className="font-normal tabular-nums text-muted-foreground">{group.length}</span>
+            </button>
+            {!arrange && <SubjectPicker {...{academic,draft,section,edit}} onAdded={()=>{
+              clearFilter()
+              collapse(toggle(collapsed,academic,false))
+            }}/>}
+          </div>
+          {open && !compact && <table aria-label={name} style={{minWidth:(arrange?220:282)+(showSections?48:0)+(row.single?0:80)}}
+            className="w-full table-fixed border-separate border-spacing-0 text-left text-[13px]">
+            <thead className="sticky top-0 z-10 bg-muted text-[11px] text-muted-foreground sm:text-xs">
               <tr>
-                <th scope="col" colSpan={compact || !open ? columns : 1} className="border-b">
-                  <div className="flex min-h-9 items-center justify-between gap-1 px-1 sm:px-2">
-                    <button type="button" aria-expanded={open && !compact} disabled={!!term || arrange || compact}
-                      className="flex min-w-0 items-center gap-1 py-1.5 text-left text-[12px] font-semibold text-foreground enabled:hover:text-primary"
-                      onClick={()=>collapse(toggle(collapsed,academic,open))}>
-                      {!compact && (open?<ChevronDown className="size-4 shrink-0"/>:<ChevronRight className="size-4 shrink-0"/>)}
-                      {name}<span className="font-normal tabular-nums text-muted-foreground">{group.length}</span>
-                    </button>
-                    {!arrange && <SubjectPicker {...{academic,draft,section,edit}} onAdded={()=>{
-                      clearFilter()
-                      collapse(toggle(collapsed,academic,false))
-                    }}/>}
-                  </div>
-                </th>
-                {!compact && open && <>
-                  <th scope="col" className="w-14 border-b text-center font-medium sm:w-[64px]">Parallel</th>
+                  <th scope="col" className="border-b px-3 py-1 text-left font-medium">Subject</th>
+                  {!arrange && <>
+                    <th scope="col" className="w-[54px] border-b py-1 text-center font-medium sm:w-[92px]">Lectures/<wbr/>Week</th>
+                    <th scope="col" className="w-[46px] border-b text-center font-medium sm:w-[68px]">
+                      <TooltipTrigger>
+                        <button type="button" className="cursor-help underline decoration-dotted underline-offset-2">Max/<wbr/>Day</button>
+                        <Tooltip className="text-left">Maximum number of lectures for this subject in one day.</Tooltip>
+                      </TooltipTrigger>
+                    </th>
+                  </>}
+                  <th scope="col" className="w-[48px] border-b text-center font-medium sm:w-[64px]">
+                    <TooltipTrigger>
+                      <button type="button" className="cursor-help underline decoration-dotted underline-offset-2">Parallel</button>
+                      <Tooltip className="text-left">This subject can run alongside other subjects or be scheduled on its own.</Tooltip>
+                    </TooltipTrigger>
+                  </th>
                   {!row.single && <th scope="col" className="w-[76px] border-b px-3 font-medium sm:w-[84px]">Room</th>}
                   <th scope="col" className={(arrange?"w-[68px]":"w-[36px]")+" border-b"}><span className="sr-only">Actions</span></th>
-                </>}
               </tr>
             </thead>
             <tbody>
@@ -231,7 +258,7 @@ export function SubjectRows({base,draft,grade,section,edit,arrange,all,term,clea
                 {arrange?"Drop a subject here":"No matching subjects."}
               </td></tr>}
             </tbody>
-          </table>
+          </table>}
         </section>
       })}
       {!listed.length && !arrange && <p className="w-full bg-card p-5 text-center text-muted-foreground">Add a subject to get started.</p>}

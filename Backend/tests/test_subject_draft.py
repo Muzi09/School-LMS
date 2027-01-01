@@ -61,3 +61,26 @@ def test_late_failure_rolls_back_entire_draft(db, school_actor):
     assert exc.value.status_code == 400
     db.rollback()
     assert not get_school_full_config(school_actor, db).subjects
+
+
+@pytest.mark.parametrize("value", [0, -2, 1.2, True, "7"])
+def test_invalid_lecture_counts(value):
+    from pydantic import ValidationError
+    from app.schemas.school_config import LectureCounts
+    for key in ("weekly", "max_daily"):
+        with pytest.raises(ValidationError):
+            LectureCounts(**{key: value})
+
+
+def test_section_lecture_counts(db, school_actor):
+    from app.schemas.school_config import LectureCounts
+    draft = sample(db, school_actor)
+    first, second = draft.sections.values()
+    first.lecture_counts = {"new:2": LectureCounts(weekly=7, max_daily=2), "p1": LectureCounts(weekly=3)}
+    second.lecture_counts = {"new:2": LectureCounts(weekly=5)}
+    save_subject_draft(draft.base.id, draft, school_actor, db)
+    db.expire_all()
+    a, b = get_school_full_config(school_actor, db).classes[0].sections
+    assert a.lecture_counts[a.subjects[0].id] == LectureCounts(weekly=7, max_daily=2)
+    assert a.lecture_counts[a.subjects[1].child_subjects[0].id].weekly == 3
+    assert b.lecture_counts[b.subjects[0].id].weekly == 5

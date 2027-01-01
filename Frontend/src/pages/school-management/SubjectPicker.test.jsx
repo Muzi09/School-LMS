@@ -62,3 +62,23 @@ it("prevents cross-category duplicates and creates a non-academic subject for al
   expect(subjects[key]).toMatchObject({name:"Art Club",academic:false})
   expect(sections.B.ids).toContain(key)
 })
+
+
+it.each([true,false])("saves exact weekly lectures and daily caps with sharing %s",async shared=>{
+  const save=vi.spyOn(schoolConfigService,"saveSubjectDraft").mockResolvedValue({success:true})
+  const input=await open(shared,"academic")
+  fireEvent.keyDown(input,{key:"Escape"})
+  await waitFor(()=>expect(screen.queryByLabelText("Search available subjects")).toBeNull())
+  const weekly=screen.getByLabelText("Lectures per week for English")
+  fireEvent.change(weekly,{target:{value:"0"}})
+  expect(screen.getByRole("alert").textContent).toContain("positive whole")
+  fireEvent.change(weekly,{target:{value:"7"}})
+  expect(screen.getByRole("status").textContent).toContain("7 lectures/week")
+  fireEvent.click(weekly)
+  expect([weekly.selectionStart,weekly.selectionEnd]).toEqual([0,1])
+  fireEvent.change(screen.getByLabelText("Maximum lectures per day for English"),{target:{value:"2"}})
+  fireEvent.click(button("Save changes"))
+  const {A,B}=save.mock.calls[0][1].sections
+  expect(A.lecture_counts).toEqual({e:{weekly:7,max_daily:2}})
+  expect(B.lecture_counts).toEqual(shared?A.lecture_counts:{})
+})

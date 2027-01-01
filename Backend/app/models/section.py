@@ -21,6 +21,7 @@ class Section(Base, AuditMixin):
     single_room: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true(), nullable=False)
     room_number: Mapped[str | None] = mapped_column(String(80))
     room_reviews: Mapped[dict | None] = mapped_column(JSON)
+    lecture_counts: Mapped[dict | None] = mapped_column(JSON)
     parallel_subject_ids: Mapped[list | None] = mapped_column(JSON)
 
     id: Mapped[UUID] = mapped_column(

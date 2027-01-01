@@ -583,6 +583,7 @@ def get_school_full_config(
                     room_reviews={} if s.single_room else s.room_reviews or {},
                     room_overrides={cs.subject_id: cs.room_override for cs in active_class_subjects
                                     if cs.section_id == s.id and cs.room_override and not s.single_room},
+                    lecture_counts=s.lecture_counts or {},
                     parallel_subject_ids=s.parallel_subject_ids or [],
                     id=s.id,
                     class_id=s.class_id,
@@ -1168,6 +1169,8 @@ def create_section(
         class_id=class_id,
         name=name_clean,
         order_index=max((s.order_index for s in siblings), default=-1) + 1,
+        lecture_counts=dict(siblings[0].lecture_counts or {})
+        if school_class.same_for_all_sections and siblings else {},
         parallel_subject_ids=list(siblings[0].parallel_subject_ids or [])
         if school_class.same_for_all_sections and siblings else [],
         created_by=current_user.id,
@@ -1443,6 +1446,10 @@ def toggle_class_shared_subjects(
             pid for sec in sources for pid in (sec.parallel_subject_ids or []) if pid in canonical_ids
         })
         for sec in active_sections:
+            sec.lecture_counts = {
+                k: v for source_section in reversed(sources)
+                for k, v in (source_section.lecture_counts or {}).items() if k in canonical_ids
+            }
             sec.parallel_subject_ids = parallel_ids
         school_class.same_for_all_sections = True
 
@@ -1569,6 +1576,7 @@ def assign_class_subjects(
     for sec in db.query(Section).filter_by(
         school_id=current_user.school_id, class_id=class_id, deleted_at=None,
     ):
+        sec.lecture_counts = {k: v for k, v in (sec.lecture_counts or {}).items() if k in assigned_ids}
         sec.parallel_subject_ids = [pid for pid in (sec.parallel_subject_ids or []) if pid in assigned_ids]
 
     school_class.updated_by = current_user.id
@@ -1633,6 +1641,7 @@ def assign_section_subjects(
                   if child.deleted_at is None and child.school_id == current_user.school_id
                   and child.split_class_id == class_id)
     assigned_ids = {str(subject_id) for subject_id in wanted}
+    sec.lecture_counts = {k: v for k, v in (sec.lecture_counts or {}).items() if k in assigned_ids}
     sec.parallel_subject_ids = [pid for pid in (sec.parallel_subject_ids or []) if pid in assigned_ids]
     existing = db.query(ClassSubject).filter_by(
         class_id=class_id, section_id=sec.id, school_id=current_user.school_id, deleted_at=None,
@@ -3044,6 +3053,9 @@ def save_subject_draft(
         raise HTTPException(400, "Missing subject details.")
     if payload.shared and len({(frozenset(s.ids), frozenset(s.parallel)) for s in payload.sections.values()}) != 1:
         raise HTTPException(400, "Shared subjects and parallel settings must match.")
+    if payload.shared and any(item.lecture_counts != next(iter(payload.sections.values())).lecture_counts
+                              for item in payload.sections.values()):
+        raise HTTPException(400, "Shared lecture counts must match across sections.")
     if payload.order is not None:
         expected = set(catalog) | set(payload.subjects)
         if payload.original_order != list(catalog):
@@ -3125,6 +3137,17 @@ def save_subject_draft(
                     raise HTTPException(409, "Room reviews changed. Reopen Manage Subjects.")
                 section.room_reviews = {k: v for k, v in (section.room_reviews or {}).items() if k not in resolved}
                 section.updated_by = current_user.id
+            if item.lecture_counts is not None:
+                if not allowed.issuperset(item.lecture_counts):
+                    raise HTTPException(400, "Add the subject before setting lecture counts.")
+                counts = {
+                    str(ids[k]): value.model_dump(exclude_none=True)
+                    for k, value in item.lecture_counts.items()
+                    if value.weekly is not None or value.max_daily is not None
+                }
+                if counts != (section.lecture_counts or {}):
+                    section.lecture_counts = counts
+                    section.updated_by = current_user.id
             parallel = sorted(str(ids[k]) for k in set(item.parallel))
             if sorted(section.parallel_subject_ids or []) != parallel:
                 section.parallel_subject_ids = parallel

@@ -5,7 +5,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogTitle } from "@/components/ui/dialog"
 import { schoolConfigService } from "@/api/schoolConfigService"
-import { copyList, label, makeDraft, norm, review, toggle, unify, validate } from "./subjectDraft"
+import { copyList, label, makeDraft, norm, references, review, toggle, unify, validate } from "./subjectDraft"
 import { InlineField, selectStyle, SubjectRows } from "./SubjectRows"
 import { subjectDialogWidth } from "./subjectLayout"
 
@@ -38,6 +38,10 @@ export function ManageSubjects({classes,catalog,initialClass,initialSection,clos
   const dialogWidth=subjectDialogWidth(base,section.id)
   const summary=review(grade,base,draft)
   const problem=validate(draft)
+  const weeklyTotal=row.ids.flatMap(id=>references(draft.subjects[id])).reduce((total,id)=>{
+    const count=Number(row.counts[id]?.weekly)
+    return Number.isSafeInteger(count) && count>0 ? total+count : total
+  },0)
   const term=norm(search)
   const dirty=summary.count>0
   const others=grade.sections.filter(s=>s.id!==section.id)
@@ -102,7 +106,7 @@ export function ManageSubjects({classes,catalog,initialClass,initialSection,clos
   }
   function sharing(value){
     if(!value){edit(next=>{next.shared=false});return}
-    const distinct=new Set(Object.values(draft.sections).map(s=>JSON.stringify([[...s.ids].sort(),[...s.parallel].sort()])))
+    const distinct=new Set(Object.values(draft.sections).map(s=>JSON.stringify([[...s.ids].sort(),[...s.parallel].sort(),s.counts])))
     if(distinct.size===1) edit(next=>unify(next,""))
     else {pick(section.id);show("share")}
   }
@@ -133,9 +137,9 @@ export function ManageSubjects({classes,catalog,initialClass,initialSection,clos
       {editor ? <>
         <div className="max-h-[35dvh] shrink-0 overflow-auto">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b px-4 py-1.5">
-            {multiple && <label className={option} title="Subjects and Parallel apply to all sections. Rooms stay separate.">
+            {multiple && <label className={option} title="Subjects, lecture counts and Parallel apply to all sections. Rooms stay separate.">
               <input type="checkbox" className={check} checked={draft.shared}
-                aria-description="Subjects and Parallel apply to all sections. Rooms stay separate."
+                aria-description="Subjects, lecture counts and Parallel apply to all sections. Rooms stay separate."
                 onChange={e=>sharing(e.target.checked)}/>Same subjects across sections
             </label>}
             <label className={option}><input className={check} type="checkbox" checked={row.single}
@@ -168,7 +172,7 @@ export function ManageSubjects({classes,catalog,initialClass,initialSection,clos
             <Button size="sm" variant="outline" onPress={()=>{setArrange(!arrange);filter("")}}><ArrowDownUp/>{arrange?"Done arranging":"Arrange"}</Button>
           </div>
         </div>
-        <SubjectRows key={section.id} {...{grade,section,base,draft,edit,arrange,all,term}} clearFilter={()=>filter("")}/>
+        <SubjectRows key={section.id} {...{grade,section,draft,edit,arrange,all,term}} clearFilter={()=>filter("")}/>
       </>:<div className="min-h-0 flex-auto space-y-4 overflow-y-auto p-5">
         {screen==="share" || screen==="copy"?<>
           <h3 className="text-base font-semibold">{screen==="share"?"Choose the shared list for "+grade.name:"Copy subjects to Section "+label(section)}</h3>
@@ -179,7 +183,7 @@ export function ManageSubjects({classes,catalog,initialClass,initialSection,clos
           {screen==="copy" && [false,true].map(value=><label key={String(value)} className={option}>
             <input type="radio" name="copy-mode" checked={replace===value} onChange={()=>setReplace(value)}/>
             {value?"Replace subject list":"Add missing subjects"}</label>)}
-          <p>{screen==="share"?"All sections will share subjects and Parallel settings.":"Only subjects are copied."} Teachers and rooms stay with their sections. You can review removals before saving.</p>
+          <p>{screen==="share"?"All sections will share subjects, lecture counts and Parallel settings.":"Only subjects are copied."} Teachers and rooms stay with their sections. You can review removals before saving.</p>
         </>:<>
           <h3 className="text-base font-semibold">{screen==="review"?"Review changes":destination?"Save before switching?":"Unsaved changes"}</h3>
           {!!summary.impact.length && <p className="rounded-lg bg-amber-500/10 p-3">Names and categories apply school-wide. Removing subjects or changing split parts can remove teacher and room assignments.</p>}
@@ -188,7 +192,7 @@ export function ManageSubjects({classes,catalog,initialClass,initialSection,clos
       </div>}
       {(error || (editor && problem)) && <p role="alert" className="border-t px-4 py-2 text-destructive">{error||problem}</p>}
       <footer className="flex shrink-0 flex-wrap items-center gap-2 border-t bg-background px-4 py-2">
-        <span role="status" className="mr-auto text-xs text-muted-foreground">{row.ids.length} subjects · {dirty?summary.count+" unsaved "+(summary.count===1?"change":"changes"):"No changes"}</span>
+        <span role="status" className="mr-auto text-xs text-muted-foreground">{row.ids.length} {row.ids.length===1?"subject":"subjects"} · {weeklyTotal} lectures/week · {dirty?summary.count+" unsaved "+(summary.count===1?"change":"changes"):"No changes"}</span>
         {editor?<><Button variant="ghost" size="sm" isDisabled={history.length===1 || saving} onPress={()=>{setHistory(history.slice(0,-1));fail("");setEditingField("")}}><Undo2/>Undo</Button>
           <Button variant="outline" isDisabled={saving} onPress={()=>navigate(null)}>Cancel</Button></>:
           <Button variant="outline" isDisabled={saving} onPress={back}>Back</Button>}
